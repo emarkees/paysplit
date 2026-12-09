@@ -1,0 +1,16 @@
+{
+  "name": "paysplit",
+  "version": "0.1.0",
+  "private": true,
+  "packageManager": "pnpm@11.22.0",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "dev:api": "pnpm --filter @paysplit/api start:dev",
+    "build": "pnpm -r build",
+    "test": "pnpm -r test",
+    "test:e2e": "pnpm --filter @paysplit/api test:e2e",
+    "typecheck": "pnpm -r typecheck"
+  }
+}

@@ -1,0 +1,96 @@
+import { Module, MiddlewareConsumer, NestModule } from '@nestjs/common';
+import { ConfigModule, ConfigService } from '@nestjs/config';
+import { APP_FILTER, APP_GUARD, APP_INTERCEPTOR, APP_PIPE } from '@nestjs/core';
+import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
+import { LoggerModule } from 'nestjs-pino';
+import { ZodSerializerInterceptor, ZodValidationPipe } from 'nestjs-zod';
+import { AppController } from './app.controller';
+import { GlobalExceptionFilter } from './common/filters/global-exception.filter';
+import {
+  REQUEST_ID_HEADER,
+  RequestIdMiddleware,
+  RequestWithContext,
+} from './common/middleware/request-id.middleware';
+import { LOG_REDACTION_PATHS } from './common/security/pii-masker';
+import { SecurityModule } from './common/security/security.module';
+import { validateEnv } from './config/env.schema';
+import { HealthModule } from './health/health.module';
+
+@Module({
+  imports: [
+    ConfigModule.forRoot({
+      isGlobal: true,
+      cache: true,
+      validate: validateEnv,
+    }),
+    LoggerModule.forRootAsync({
+      inject: [ConfigService],
+      useFactory: (config: ConfigService) => {
+        const isProd = config.get<string>('NODE_ENV') === 'production';
+        const isTest = config.get<string>('NODE_ENV') === 'test';
+        return {
+          pinoHttp: {
+            level: isTest ? 'silent' : config.get<string>('LOG_LEVEL', 'info'),
+            redact: {
+              paths: LOG_REDACTION_PATHS,
+              censor: '[REDACTED]',
+            },
+            genReqId: (req) =>
+              (req as RequestWithContext).requestId ??
+              req.headers[REQUEST_ID_HEADER] ??
+              'unknown',
+            customProps: (req) => ({
+              requestId: (req as RequestWithContext).requestId ?? null,
+            }),
+            transport:
+              !isProd && !isTest
+                ? {
+                    target: 'pino-pretty',
+                    options: {
+                      singleLine: true,
+                      colorize: true,
+                    },
+                  }
+                : undefined,
+          },
+        };
+      },
+    }),
+    ThrottlerModule.forRootAsync({
+      inject: [ConfigService],
+      useFactory: (config: ConfigService) => [
+        {
+          name: 'default',
+          ttl: config.get<number>('THROTTLE_TTL_MS', 60000),
+          limit: config.get<number>('THROTTLE_LIMIT', 100),
+        },
+      ],
+    }),
+    SecurityModule,
+    HealthModule,
+  ],
+  controllers: [AppController],
+  providers: [
+    {
+      provide: APP_PIPE,
+      useClass: ZodValidationPipe,
+    },
+    {
+      provide: APP_INTERCEPTOR,
+      useClass: ZodSerializerInterceptor,
+    },
+    {
+      provide: APP_FILTER,
+      useClass: GlobalExceptionFilter,
+    },
+    {
+      provide: APP_GUARD,
+      useClass: ThrottlerGuard,
+    },
+  ],
+})
+export class AppModule implements NestModule {
+  configure(consumer: MiddlewareConsumer): void {
+    consumer.apply(RequestIdMiddleware).forRoutes('*');
+  }
+}
