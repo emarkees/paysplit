@@ -14,6 +14,7 @@ import {
 import { LOG_REDACTION_PATHS } from './common/security/pii-masker';
 import { SecurityModule } from './common/security/security.module';
 import { validateEnv } from './config/env.schema';
+import { DatabaseModule } from './db/database.module';
 import { HealthModule } from './health/health.module';
 
 @Module({
@@ -66,6 +67,7 @@ import { HealthModule } from './health/health.module';
         },
       ],
     }),
+    DatabaseModule,
     SecurityModule,
     HealthModule,
   ],
