@@ -1,6 +1,7 @@
 import { Global, Module } from '@nestjs/common';
 import { JwtModule } from '@nestjs/jwt';
-import { AUDIT_LOGGER, StructuredAuditLogger } from '../audit/audit.port';
+import { AUDIT_LOGGER } from '../audit/audit.port';
+import { PostgresAuditLogger } from '../audit/postgres-audit.logger';
 import { AdminAuthGuard } from '../guards/admin-auth.guard';
 import { CustomerAuthGuard } from '../guards/customer-auth.guard';
 import { KycApprovedGuard } from '../guards/kyc-approved.guard';
@@ -16,10 +17,10 @@ import { PasswordService } from './password.service';
     CustomerAuthGuard,
     KycApprovedGuard,
     AdminAuthGuard,
-    StructuredAuditLogger,
+    PostgresAuditLogger,
     {
       provide: AUDIT_LOGGER,
-      useExisting: StructuredAuditLogger,
+      useExisting: PostgresAuditLogger,
     },
   ],
   exports: [

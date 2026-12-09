@@ -94,5 +94,6 @@ describe('PaySplit API Security & Bootstrap (e2e)', () => {
     expect(res.body.openapi).toBeDefined();
     expect(res.body.info.title).toBe('PaySplit API');
     expect(res.body.paths['/api/v1/health']).toBeDefined();
+    expect(res.body.paths['/api/v1/health/ready']).toBeDefined();
   });
 });
