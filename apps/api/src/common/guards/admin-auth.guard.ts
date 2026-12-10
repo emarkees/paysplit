@@ -2,11 +2,15 @@ import {
   CanActivate,
   ExecutionContext,
   Injectable,
+  Optional,
   UnauthorizedException,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
+import { eq } from 'drizzle-orm';
 import { Request } from 'express';
+import { DatabaseService } from '../../db/database.service';
+import { adminUsers } from '../../db/schema';
 import { AuthenticatedAdmin } from './auth-context.types';
 
 export interface AdminRequest extends Request {
@@ -23,6 +27,7 @@ export class AdminAuthGuard implements CanActivate {
   constructor(
     private readonly jwtService: JwtService,
     private readonly configService: ConfigService,
+    @Optional() private readonly databaseService?: DatabaseService,
   ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
@@ -53,7 +58,35 @@ export class AdminAuthGuard implements CanActivate {
         });
       }
 
-      req.admin = payload;
+      if (this.databaseService) {
+        const [admin] = await this.databaseService.db
+          .select({
+            id: adminUsers.id,
+            email: adminUsers.email,
+            role: adminUsers.role,
+            isActive: adminUsers.isActive,
+          })
+          .from(adminUsers)
+          .where(eq(adminUsers.id, payload.sub))
+          .limit(1);
+
+        if (!admin || !admin.isActive) {
+          throw new UnauthorizedException({
+            code: 'ADMIN_INACTIVE_OR_MISSING',
+            message: 'Administrator account is inactive or unavailable.',
+          });
+        }
+
+        req.admin = {
+          sub: admin.id,
+          email: admin.email,
+          tokenType: 'admin',
+          role: admin.role,
+        };
+      } else {
+        req.admin = payload;
+      }
+
       return true;
     } catch (error) {
       if (error instanceof UnauthorizedException) {

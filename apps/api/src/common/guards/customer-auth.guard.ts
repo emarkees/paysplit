@@ -2,11 +2,15 @@ import {
   CanActivate,
   ExecutionContext,
   Injectable,
+  Optional,
   UnauthorizedException,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
+import { eq } from 'drizzle-orm';
 import { Request } from 'express';
+import { DatabaseService } from '../../db/database.service';
+import { users } from '../../db/schema';
 import { AuthenticatedCustomer } from './auth-context.types';
 
 export interface CustomerRequest extends Request {
@@ -15,14 +19,15 @@ export interface CustomerRequest extends Request {
 }
 
 /**
- * Verifies customer access tokens using the customer-only signing secret.
- * Admin tokens or malformed bearer tokens are explicitly rejected.
+ * Verifies customer access tokens using the customer-only signing secret and
+ * synchronizes authoritative verification/KYC eligibility from PostgreSQL when available.
  */
 @Injectable()
 export class CustomerAuthGuard implements CanActivate {
   constructor(
     private readonly jwtService: JwtService,
     private readonly configService: ConfigService,
+    @Optional() private readonly databaseService?: DatabaseService,
   ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
@@ -50,7 +55,36 @@ export class CustomerAuthGuard implements CanActivate {
         });
       }
 
-      req.user = payload;
+      if (this.databaseService) {
+        const [user] = await this.databaseService.db
+          .select({
+            id: users.id,
+            email: users.email,
+            emailVerifiedAt: users.emailVerifiedAt,
+            kycStatus: users.kycStatus,
+          })
+          .from(users)
+          .where(eq(users.id, payload.sub))
+          .limit(1);
+
+        if (!user) {
+          throw new UnauthorizedException({
+            code: 'USER_NOT_FOUND',
+            message: 'Authenticated customer account no longer exists.',
+          });
+        }
+
+        req.user = {
+          sub: user.id,
+          email: user.email,
+          tokenType: 'customer',
+          emailVerified: user.emailVerifiedAt !== null,
+          kycStatus: user.kycStatus,
+        };
+      } else {
+        req.user = payload;
+      }
+
       return true;
     } catch (error) {
       if (error instanceof UnauthorizedException) {

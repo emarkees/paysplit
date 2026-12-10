@@ -1,10 +1,12 @@
-import { Module, MiddlewareConsumer, NestModule } from '@nestjs/common';
+import { MiddlewareConsumer, Module, NestModule } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { APP_FILTER, APP_GUARD, APP_INTERCEPTOR, APP_PIPE } from '@nestjs/core';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { LoggerModule } from 'nestjs-pino';
 import { ZodSerializerInterceptor, ZodValidationPipe } from 'nestjs-zod';
+import { AdminAuthModule } from './admin-auth/admin-auth.module';
 import { AppController } from './app.controller';
+import { AuthModule } from './auth/auth.module';
 import { GlobalExceptionFilter } from './common/filters/global-exception.filter';
 import {
   REQUEST_ID_HEADER,
@@ -16,6 +18,8 @@ import { SecurityModule } from './common/security/security.module';
 import { validateEnv } from './config/env.schema';
 import { DatabaseModule } from './db/database.module';
 import { HealthModule } from './health/health.module';
+import { KycModule } from './kyc/kyc.module';
+import { NotificationsModule } from './notifications/notifications.module';
 
 @Module({
   imports: [
@@ -69,7 +73,11 @@ import { HealthModule } from './health/health.module';
     }),
     DatabaseModule,
     SecurityModule,
+    NotificationsModule,
     HealthModule,
+    AuthModule,
+    AdminAuthModule,
+    KycModule,
   ],
   controllers: [AppController],
   providers: [

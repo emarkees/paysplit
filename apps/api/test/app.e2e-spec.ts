@@ -1,11 +1,12 @@
 import { INestApplication } from '@nestjs/common';
+import { JwtService } from '@nestjs/jwt';
 import { Test, TestingModule } from '@nestjs/testing';
 import request from 'supertest';
 import { App } from 'supertest/types';
 import { AppModule } from '../src/app.module';
 import { configureApp } from '../src/app.setup';
 
-describe('PaySplit API Security & Bootstrap (e2e)', () => {
+describe('PaySplit API Security, Auth & KYC (e2e)', () => {
   let app: INestApplication<App> | undefined;
 
   beforeAll(async () => {
@@ -86,7 +87,68 @@ describe('PaySplit API Security & Bootstrap (e2e)', () => {
     expect(notFoundRes.body.error.requestId).toBeDefined();
   });
 
-  it('serves OpenAPI specification at /docs-json', async () => {
+  it('rejects unauthenticated requests and customer tokens on admin routes', async () => {
+    const unauthCustomer = await request(app!.getHttpServer())
+      .get('/api/v1/auth/me')
+      .expect(401);
+    expect(unauthCustomer.body.error.code).toBe('AUTH_TOKEN_MISSING');
+
+    const unauthKyc = await request(app!.getHttpServer())
+      .get('/api/v1/kyc/eligibility-check')
+      .expect(401);
+    expect(unauthKyc.body.error.code).toBe('AUTH_TOKEN_MISSING');
+
+    const jwt = new JwtService();
+    const customerSignedToken = await jwt.signAsync(
+      {
+        sub: '00000000-0000-0000-0000-000000000001',
+        email: 'user@example.com',
+        tokenType: 'customer',
+        emailVerified: true,
+        kycStatus: 'approved',
+      },
+      { secret: process.env.JWT_ACCESS_SECRET },
+    );
+
+    const adminAttempt = await request(app!.getHttpServer())
+      .get('/api/v1/admin/profile')
+      .set('Authorization', `Bearer ${customerSignedToken}`)
+      .expect(401);
+    expect(adminAttempt.body.error.code).toBe('ADMIN_TOKEN_INVALID');
+  });
+
+  it('rejects invalid registration payloads via strict ZodValidationPipe before touching DB', async () => {
+    const res = await request(app!.getHttpServer())
+      .post('/api/v1/auth/register')
+      .send({
+        firstName: 'Adeyemi',
+        lastName: 'Olusola',
+        email: 'not-an-email',
+        password: 'weak',
+        confirmPassword: 'other',
+        kycStatus: 'approved',
+      })
+      .expect(400);
+
+    expect(res.body.success).toBe(false);
+    expect(res.body.error.requestId).toBeDefined();
+  });
+
+  it('rejects KYC webhook calls with invalid HMAC signature', async () => {
+    const res = await request(app!.getHttpServer())
+      .post('/api/v1/webhooks/kyc/sandbox_nigeria')
+      .set('x-kyc-signature', 'invalid-signature')
+      .send({
+        eventId: 'evt_bad',
+        providerReference: 'sbx_ng_123',
+        status: 'approved',
+      })
+      .expect(401);
+
+    expect(res.body.error.code).toBe('INVALID_WEBHOOK_SIGNATURE');
+  });
+
+  it('serves OpenAPI specification with auth, admin, and kyc endpoints at /docs-json', async () => {
     const res = await request(app!.getHttpServer())
       .get('/docs-json')
       .expect(200);
@@ -95,5 +157,11 @@ describe('PaySplit API Security & Bootstrap (e2e)', () => {
     expect(res.body.info.title).toBe('PaySplit API');
     expect(res.body.paths['/api/v1/health']).toBeDefined();
     expect(res.body.paths['/api/v1/health/ready']).toBeDefined();
+    expect(res.body.paths['/api/v1/auth/register']).toBeDefined();
+    expect(res.body.paths['/api/v1/auth/login']).toBeDefined();
+    expect(res.body.paths['/api/v1/kyc/verify-identity']).toBeDefined();
+    expect(res.body.paths['/api/v1/kyc/liveness']).toBeDefined();
+    expect(res.body.paths['/api/v1/admin/auth/login']).toBeDefined();
+    expect(res.body.paths['/api/v1/admin/profile']).toBeDefined();
   });
 });
