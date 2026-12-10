@@ -11,6 +11,7 @@ export const envSchema = z.object({
     .default('development'),
   PORT: z.coerce.number().int().min(1).max(65535).default(4000),
   APP_NAME: z.string().trim().min(1).default('PaySplit API'),
+  APP_WEB_URL: z.string().trim().url().default('http://localhost:5173'),
 
   CORS_ORIGINS: z
     .string()
@@ -22,7 +23,8 @@ export const envSchema = z.object({
     .trim()
     .min(1, 'DATABASE_URL is required')
     .refine(
-      (val) => val.startsWith('postgres://') || val.startsWith('postgresql://'),
+      (val) =>
+        val.startsWith('postgres://') || val.startsWith('postgresql://'),
       'DATABASE_URL must be a valid PostgreSQL connection string',
     ),
 
@@ -60,6 +62,31 @@ export const envSchema = z.object({
     .enum(['true', 'false'])
     .optional()
     .transform((val) => (val === undefined ? undefined : val === 'true')),
+
+  // Email Provider
+  EMAIL_PROVIDER: z.enum(['console', 'resend']).default('console'),
+  EMAIL_FROM: z
+    .string()
+    .trim()
+    .min(1)
+    .default('PaySplit <no-reply@paysplit.local>'),
+  RESEND_API_KEY: z.string().trim().optional(),
+
+  // KYC & Liveness Providers (Scope Appendix A & B)
+  KYC_NIGERIA_PROVIDER: z
+    .enum(['sandbox', 'dojah', 'smile_id', 'prembly'])
+    .default('sandbox'),
+  KYC_INTERNATIONAL_PROVIDER: z
+    .enum(['sandbox', 'stripe_identity', 'persona', 'didit'])
+    .default('sandbox'),
+  KYC_WEBHOOK_SECRET: z.string().trim().optional(),
+  DOJAH_BASE_URL: z
+    .string()
+    .trim()
+    .url()
+    .default('https://sandbox.dojah.io'),
+  DOJAH_APP_ID: z.string().trim().optional(),
+  DOJAH_PRIVATE_KEY: z.string().trim().optional(),
 });
 
 export type AppEnv = z.infer<typeof envSchema>;
