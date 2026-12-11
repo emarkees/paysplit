@@ -101,6 +101,9 @@ describe('PaySplit API Security, Auth & KYC (e2e)', () => {
     await request(app!.getHttpServer()).get('/api/v1/salary-account').expect(401);
     await request(app!.getHttpServer()).get('/api/v1/wallets').expect(401);
     await request(app!.getHttpServer()).get('/api/v1/beneficiaries').expect(401);
+    await request(app!.getHttpServer()).get('/api/v1/split-rules').expect(401);
+    await request(app!.getHttpServer()).post('/api/v1/splits/run-now').expect(401);
+    await request(app!.getHttpServer()).get('/api/v1/splits/executions').expect(401);
 
     const jwt = new JwtService();
     const customerSignedToken = await jwt.signAsync(
@@ -173,5 +176,10 @@ describe('PaySplit API Security, Auth & KYC (e2e)', () => {
     expect(res.body.paths['/api/v1/beneficiaries']).toBeDefined();
     expect(res.body.paths['/api/v1/beneficiaries/banks']).toBeDefined();
     expect(res.body.paths['/api/v1/beneficiaries/lookup']).toBeDefined();
+    expect(res.body.paths['/api/v1/split-rules']).toBeDefined();
+    expect(res.body.paths['/api/v1/splits/run-now/preview']).toBeDefined();
+    expect(res.body.paths['/api/v1/splits/run-now']).toBeDefined();
+    expect(res.body.paths['/api/v1/splits/executions']).toBeDefined();
+    expect(res.body.paths['/api/v1/wallets/{id}/move-to-salary']).toBeDefined();
   });
 });
