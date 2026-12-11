@@ -19,9 +19,11 @@ import { SecurityModule } from './common/security/security.module';
 import { validateEnv } from './config/env.schema';
 import { DatabaseModule } from './db/database.module';
 import { HealthModule } from './health/health.module';
+import { JobsModule } from './jobs/jobs.module';
 import { KycModule } from './kyc/kyc.module';
 import { LedgerModule } from './ledger/ledger.module';
 import { NotificationsModule } from './notifications/notifications.module';
+import { PaymentProcessingModule } from './payments/payment-processing.module';
 import { PaymentsModule } from './payments/payments.module';
 import { SalaryAccountsModule } from './salary-accounts/salary-accounts.module';
 import { SplitsModule } from './splits/splits.module';
@@ -90,6 +92,8 @@ import { WalletsModule } from './wallets/wallets.module';
     WalletsModule,
     BeneficiariesModule,
     SplitsModule,
+    PaymentProcessingModule,
+    JobsModule,
   ],
   controllers: [AppController],
   providers: [

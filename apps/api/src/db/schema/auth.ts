@@ -3,6 +3,7 @@ import {
   boolean,
   check,
   index,
+  jsonb,
   pgTable,
   smallint,
   text,
@@ -11,6 +12,13 @@ import {
   varchar,
 } from 'drizzle-orm/pg-core';
 import { adminRoleEnum, kycStatusEnum } from './enums';
+
+export interface UserNotificationPreferences {
+  emailSalaryAlerts: boolean;
+  emailDisbursementReceipts: boolean;
+  emailMonthlySummary: boolean;
+  inAppUpdates: boolean;
+}
 
 export const users = pgTable(
   'users',
@@ -25,6 +33,12 @@ export const users = pgTable(
     phoneNumber: varchar('phone_number', { length: 32 }),
     expectedSalaryDay: smallint('expected_salary_day'),
     kycStatus: kycStatusEnum('kyc_status').default('not_started').notNull(),
+    notificationPreferences: jsonb('notification_preferences')
+      .$type<UserNotificationPreferences>()
+      .default(
+        sql`'{"emailSalaryAlerts":true,"emailDisbursementReceipts":true,"emailMonthlySummary":true,"inAppUpdates":true}'::jsonb`,
+      )
+      .notNull(),
     createdAt: timestamp('created_at', { withTimezone: true })
       .defaultNow()
       .notNull(),

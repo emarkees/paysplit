@@ -12,3 +12,4 @@ process.env.PII_ENCRYPTION_KEY =
 process.env.KYC_WEBHOOK_SECRET = 'test-kyc-webhook-secret';
 process.env.PAYMENT_WEBHOOK_SECRET = 'test-payment-webhook-secret';
 process.env.WALLET_TO_SALARY_SUPPORTED = 'true';
+process.env.ENABLE_BACKGROUND_JOBS = 'false';
