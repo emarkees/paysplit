@@ -5,6 +5,7 @@ import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { LoggerModule } from 'nestjs-pino';
 import { ZodSerializerInterceptor, ZodValidationPipe } from 'nestjs-zod';
 import { AdminAuthModule } from './admin-auth/admin-auth.module';
+import { AdminDashboardModule } from './admin/admin.module';
 import { AppController } from './app.controller';
 import { AuthModule } from './auth/auth.module';
 import { BeneficiariesModule } from './beneficiaries/beneficiaries.module';
@@ -25,6 +26,7 @@ import { LedgerModule } from './ledger/ledger.module';
 import { NotificationsModule } from './notifications/notifications.module';
 import { PaymentProcessingModule } from './payments/payment-processing.module';
 import { PaymentsModule } from './payments/payments.module';
+import { ReportingModule } from './reporting/reporting.module';
 import { SalaryAccountsModule } from './salary-accounts/salary-accounts.module';
 import { SplitsModule } from './splits/splits.module';
 import { WalletsModule } from './wallets/wallets.module';
@@ -94,6 +96,8 @@ import { WalletsModule } from './wallets/wallets.module';
     SplitsModule,
     PaymentProcessingModule,
     JobsModule,
+    ReportingModule,
+    AdminDashboardModule,
   ],
   controllers: [AppController],
   providers: [
