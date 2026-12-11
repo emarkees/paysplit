@@ -106,6 +106,12 @@ describe('PaySplit API Security, Auth & KYC (e2e)', () => {
     await request(app!.getHttpServer()).get('/api/v1/splits/executions').expect(401);
     await request(app!.getHttpServer()).get('/api/v1/notifications').expect(401);
     await request(app!.getHttpServer()).get('/api/v1/notifications/preferences').expect(401);
+    await request(app!.getHttpServer()).get('/api/v1/dashboard').expect(401);
+    await request(app!.getHttpServer()).get('/api/v1/transactions').expect(401);
+    await request(app!.getHttpServer())
+      .get('/api/v1/statements?format=csv&from=2026-01-01&to=2026-01-31')
+      .expect(401);
+    await request(app!.getHttpServer()).get('/api/v1/account/export').expect(401);
 
     const jwt = new JwtService();
     const customerSignedToken = await jwt.signAsync(
@@ -124,6 +130,20 @@ describe('PaySplit API Security, Auth & KYC (e2e)', () => {
       .set('Authorization', `Bearer ${customerSignedToken}`)
       .expect(401);
     expect(adminAttempt.body.error.code).toBe('ADMIN_TOKEN_INVALID');
+
+    await request(app!.getHttpServer())
+      .get('/api/v1/admin/overview')
+      .set('Authorization', `Bearer ${customerSignedToken}`)
+      .expect(401);
+
+    await request(app!.getHttpServer())
+      .post('/api/v1/admin/salary-pay-ins')
+      .set('Authorization', `Bearer ${customerSignedToken}`)
+      .send({
+        userId: '11111111-1111-4111-8111-111111111111',
+        amountMinor: 5000000,
+      })
+      .expect(401);
   });
 
   it('rejects invalid registration payloads via strict ZodValidationPipe before touching DB', async () => {
@@ -202,5 +222,15 @@ describe('PaySplit API Security, Auth & KYC (e2e)', () => {
     expect(res.body.paths['/api/v1/webhooks/payments']).toBeDefined();
     expect(res.body.paths['/api/v1/notifications']).toBeDefined();
     expect(res.body.paths['/api/v1/notifications/preferences']).toBeDefined();
+    expect(res.body.paths['/api/v1/dashboard']).toBeDefined();
+    expect(res.body.paths['/api/v1/transactions']).toBeDefined();
+    expect(res.body.paths['/api/v1/transactions/{id}/receipt']).toBeDefined();
+    expect(res.body.paths['/api/v1/statements']).toBeDefined();
+    expect(res.body.paths['/api/v1/account/export']).toBeDefined();
+    expect(res.body.paths['/api/v1/admin/overview']).toBeDefined();
+    expect(res.body.paths['/api/v1/admin/users']).toBeDefined();
+    expect(res.body.paths['/api/v1/admin/salary-transactions']).toBeDefined();
+    expect(res.body.paths['/api/v1/admin/salary-pay-ins']).toBeDefined();
+    expect(res.body.paths['/api/v1/admin/audit-logs']).toBeDefined();
   });
 });
