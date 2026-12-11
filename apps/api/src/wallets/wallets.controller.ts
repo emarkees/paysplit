@@ -3,6 +3,9 @@ import {
   Controller,
   Delete,
   Get,
+  Headers,
+  HttpCode,
+  HttpStatus,
   Param,
   ParseUUIDPipe,
   Patch,
@@ -10,12 +13,19 @@ import {
   Req,
   UseGuards,
 } from '@nestjs/common';
-import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
+import {
+  ApiBearerAuth,
+  ApiHeader,
+  ApiOperation,
+  ApiTags,
+} from '@nestjs/swagger';
 import { RequestMetadata } from '../auth/auth.service';
 import {
   CustomerAuthGuard,
   CustomerRequest,
 } from '../common/guards/customer-auth.guard';
+import { KycApprovedGuard } from '../common/guards/kyc-approved.guard';
+import { MoveWalletToSalaryDto } from '../splits/dto/split-rules.dto';
 import { CreateWalletDto, UpdateWalletDto } from './dto/wallets.dto';
 import { WalletsService } from './wallets.service';
 
@@ -83,6 +93,33 @@ export class WalletsController {
     return this.walletsService.deleteWallet(
       req.user!.sub,
       id,
+      extractMeta(req),
+    );
+  }
+
+  @Post(':id/move-to-salary')
+  @HttpCode(HttpStatus.OK)
+  @UseGuards(KycApprovedGuard)
+  @ApiHeader({
+    name: 'Idempotency-Key',
+    required: false,
+    description: 'Unique key preventing duplicate Wallet-to-Salary movements',
+  })
+  @ApiOperation({
+    summary:
+      'Move eligible Wallet funds back to dedicated salary account (requires KYC & provider support, FR-11)',
+  })
+  moveToSalaryAccount(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: MoveWalletToSalaryDto,
+    @Headers('idempotency-key') headerKey: string | undefined,
+    @Req() req: CustomerRequest,
+  ) {
+    return this.walletsService.moveToSalaryAccount(
+      req.user!.sub,
+      id,
+      dto,
+      headerKey,
       extractMeta(req),
     );
   }

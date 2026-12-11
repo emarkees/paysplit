@@ -1,9 +1,11 @@
 import {
+  BadRequestException,
   ConflictException,
   Inject,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
+import { randomUUID } from 'node:crypto';
 import { and, desc, eq, isNull, ne, sql } from 'drizzle-orm';
 import { RequestMetadata } from '../auth/auth.service';
 import { AUDIT_LOGGER, AuditLoggerPort } from '../common/audit/audit.port';
@@ -12,15 +14,24 @@ import {
   ledgerAccounts,
   ledgerEntries,
   ledgerTransactions,
+  salaryAccounts,
   splitRules,
   wallets,
 } from '../db/schema';
+import { LedgerService } from '../ledger/ledger.service';
+import {
+  PAYMENT_PROVIDER,
+  PaymentProvider,
+} from '../payments/ports/payment-provider.port';
+import { MoveWalletToSalaryDto } from '../splits/dto/split-rules.dto';
 import { CreateWalletDto, UpdateWalletDto } from './dto/wallets.dto';
 
 @Injectable()
 export class WalletsService {
   constructor(
     private readonly databaseService: DatabaseService,
+    private readonly ledgerService: LedgerService,
+    @Inject(PAYMENT_PROVIDER) private readonly paymentProvider: PaymentProvider,
     @Inject(AUDIT_LOGGER) private readonly auditLogger: AuditLoggerPort,
   ) {}
 
@@ -270,6 +281,166 @@ export class WalletsService {
     });
 
     return { deleted: true, id: walletId };
+  }
+
+  async moveToSalaryAccount(
+    userId: string,
+    walletId: string,
+    dto: MoveWalletToSalaryDto,
+    headerIdempotencyKey: string | undefined,
+    meta: RequestMetadata,
+  ) {
+    if (!this.paymentProvider.supportsWalletToSalaryMovement) {
+      throw new BadRequestException({
+        code: 'FEATURE_UNSUPPORTED_BY_PROVIDER',
+        message:
+          'Moving funds from a Wallet back to the salary account is not supported by the active provider.',
+      });
+    }
+
+    const rawKey =
+      headerIdempotencyKey ?? dto.idempotencyKey ?? `wts-${randomUUID()}`;
+    const idempotencyKey = `wallet-to-salary:${userId}:${walletId}:${rawKey}`;
+
+    const result = await this.databaseService.db.transaction(async (tx) => {
+      await tx.execute(
+        sql`SELECT id FROM ledger_accounts WHERE wallet_id = ${walletId} FOR UPDATE`,
+      );
+
+      const wallet = await this.requireOwnedWallet(userId, walletId);
+
+      const [walletLedger] = await tx
+        .select({ id: ledgerAccounts.id })
+        .from(ledgerAccounts)
+        .where(eq(ledgerAccounts.walletId, wallet.id))
+        .limit(1);
+
+      if (!walletLedger) {
+        throw new NotFoundException({
+          code: 'WALLET_LEDGER_NOT_FOUND',
+          message: 'Wallet ledger account not found.',
+        });
+      }
+
+      const [salaryAccount] = await tx
+        .select()
+        .from(salaryAccounts)
+        .where(eq(salaryAccounts.userId, userId))
+        .limit(1);
+
+      if (!salaryAccount || salaryAccount.status !== 'active') {
+        throw new BadRequestException({
+          code: 'SALARY_ACCOUNT_NOT_ACTIVE',
+          message:
+            'An active salary collection account is required to move Wallet funds.',
+        });
+      }
+
+      const [salaryLedger] = await tx
+        .select({ id: ledgerAccounts.id })
+        .from(ledgerAccounts)
+        .where(eq(ledgerAccounts.salaryAccountId, salaryAccount.id))
+        .limit(1);
+
+      if (!salaryLedger) {
+        throw new NotFoundException({
+          code: 'SALARY_LEDGER_NOT_FOUND',
+          message: 'Salary ledger account not found.',
+        });
+      }
+
+      const [existingTx] = await tx
+        .select()
+        .from(ledgerTransactions)
+        .where(eq(ledgerTransactions.idempotencyKey, idempotencyKey))
+        .limit(1);
+
+      if (existingTx) {
+        const walletBalance = await this.ledgerService.getAvailableBalance(
+          tx,
+          walletLedger.id,
+        );
+        const salaryBalance = await this.ledgerService.getAvailableBalance(
+          tx,
+          salaryLedger.id,
+        );
+        return {
+          deduplicated: true,
+          transactionId: existingTx.id,
+          reference: existingTx.reference,
+          status: existingTx.status,
+          walletAvailableBalanceMinor: walletBalance.toString(),
+          salaryAvailableBalanceMinor: salaryBalance.toString(),
+          amountMinor: dto.amountMinor.toString(),
+          currency: wallet.currency,
+        };
+      }
+
+      const walletBalanceBefore = await this.ledgerService.getAvailableBalance(
+        tx,
+        walletLedger.id,
+      );
+
+      if (dto.amountMinor > walletBalanceBefore) {
+        throw new BadRequestException({
+          code: 'INSUFFICIENT_WALLET_BALANCE',
+          message: `Requested amount (${dto.amountMinor.toString()}) exceeds available Wallet balance (${walletBalanceBefore.toString()}).`,
+        });
+      }
+
+      const ledgerTx = await this.ledgerService.recordWalletToSalaryMovement(
+        tx,
+        {
+          walletLedgerAccountId: walletLedger.id,
+          salaryLedgerAccountId: salaryLedger.id,
+          amountMinor: dto.amountMinor,
+          currency: wallet.currency,
+          idempotencyKey,
+          description: `Internal transfer from Wallet (${wallet.name}) to Salary Account`,
+          metadata: {
+            walletId: wallet.id,
+            salaryAccountId: salaryAccount.id,
+          },
+        },
+      );
+
+      const walletBalanceAfter = await this.ledgerService.getAvailableBalance(
+        tx,
+        walletLedger.id,
+      );
+      const salaryBalanceAfter = await this.ledgerService.getAvailableBalance(
+        tx,
+        salaryLedger.id,
+      );
+
+      return {
+        deduplicated: false,
+        transactionId: ledgerTx.id,
+        reference: ledgerTx.reference,
+        status: ledgerTx.status,
+        walletAvailableBalanceMinor: walletBalanceAfter.toString(),
+        salaryAvailableBalanceMinor: salaryBalanceAfter.toString(),
+        amountMinor: dto.amountMinor.toString(),
+        currency: wallet.currency,
+      };
+    });
+
+    await this.auditLogger.record({
+      actorType: 'customer',
+      actorId: userId,
+      action: 'WALLET_MOVED_TO_SALARY',
+      resourceType: 'wallet',
+      resourceId: walletId,
+      requestId: meta.requestId,
+      ipAddress: meta.ipAddress,
+      metadata: {
+        amountMinor: dto.amountMinor.toString(),
+        transactionId: result.transactionId,
+        deduplicated: result.deduplicated,
+      },
+    });
+
+    return result;
   }
 
   private async requireOwnedWallet(userId: string, walletId: string) {
