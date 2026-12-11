@@ -87,6 +87,18 @@ export const envSchema = z.object({
     .default('https://sandbox.dojah.io'),
   DOJAH_APP_ID: z.string().trim().optional(),
   DOJAH_PRIVATE_KEY: z.string().trim().optional(),
+
+  // Payment Providers (Scope Appendix A & B)
+  PAYMENT_PROVIDER: z.enum(['sandbox', 'paystack']).default('sandbox'),
+  PAYMENT_WEBHOOK_SECRET: z.string().trim().optional(),
+  WALLET_TO_SALARY_SUPPORTED: booleanFromEnv,
+  PAYSTACK_BASE_URL: z
+    .string()
+    .trim()
+    .url()
+    .default('https://api.paystack.co'),
+  PAYSTACK_SECRET_KEY: z.string().trim().optional(),
+  PAYSTACK_WEBHOOK_SECRET: z.string().trim().optional(),
 });
 
 export type AppEnv = z.infer<typeof envSchema>;

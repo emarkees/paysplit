@@ -10,3 +10,5 @@ process.env.ADMIN_JWT_ACCESS_SECRET = 'test-admin-access-secret-min-32-chars';
 process.env.PII_ENCRYPTION_KEY =
   '0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef';
 process.env.KYC_WEBHOOK_SECRET = 'test-kyc-webhook-secret';
+process.env.PAYMENT_WEBHOOK_SECRET = 'test-payment-webhook-secret';
+process.env.WALLET_TO_SALARY_SUPPORTED = 'true';

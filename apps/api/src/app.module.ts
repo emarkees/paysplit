@@ -7,6 +7,7 @@ import { ZodSerializerInterceptor, ZodValidationPipe } from 'nestjs-zod';
 import { AdminAuthModule } from './admin-auth/admin-auth.module';
 import { AppController } from './app.controller';
 import { AuthModule } from './auth/auth.module';
+import { BeneficiariesModule } from './beneficiaries/beneficiaries.module';
 import { GlobalExceptionFilter } from './common/filters/global-exception.filter';
 import {
   REQUEST_ID_HEADER,
@@ -20,6 +21,9 @@ import { DatabaseModule } from './db/database.module';
 import { HealthModule } from './health/health.module';
 import { KycModule } from './kyc/kyc.module';
 import { NotificationsModule } from './notifications/notifications.module';
+import { PaymentsModule } from './payments/payments.module';
+import { SalaryAccountsModule } from './salary-accounts/salary-accounts.module';
+import { WalletsModule } from './wallets/wallets.module';
 
 @Module({
   imports: [
@@ -74,10 +78,14 @@ import { NotificationsModule } from './notifications/notifications.module';
     DatabaseModule,
     SecurityModule,
     NotificationsModule,
+    PaymentsModule,
     HealthModule,
     AuthModule,
     AdminAuthModule,
     KycModule,
+    SalaryAccountsModule,
+    WalletsModule,
+    BeneficiariesModule,
   ],
   controllers: [AppController],
   providers: [
