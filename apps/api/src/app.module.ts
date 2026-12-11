@@ -20,9 +20,11 @@ import { validateEnv } from './config/env.schema';
 import { DatabaseModule } from './db/database.module';
 import { HealthModule } from './health/health.module';
 import { KycModule } from './kyc/kyc.module';
+import { LedgerModule } from './ledger/ledger.module';
 import { NotificationsModule } from './notifications/notifications.module';
 import { PaymentsModule } from './payments/payments.module';
 import { SalaryAccountsModule } from './salary-accounts/salary-accounts.module';
+import { SplitsModule } from './splits/splits.module';
 import { WalletsModule } from './wallets/wallets.module';
 
 @Module({
@@ -79,6 +81,7 @@ import { WalletsModule } from './wallets/wallets.module';
     SecurityModule,
     NotificationsModule,
     PaymentsModule,
+    LedgerModule,
     HealthModule,
     AuthModule,
     AdminAuthModule,
@@ -86,6 +89,7 @@ import { WalletsModule } from './wallets/wallets.module';
     SalaryAccountsModule,
     WalletsModule,
     BeneficiariesModule,
+    SplitsModule,
   ],
   controllers: [AppController],
   providers: [
