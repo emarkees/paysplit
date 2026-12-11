@@ -58,6 +58,7 @@ export const envSchema = z.object({
     .enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent'])
     .default('info'),
   TRUST_PROXY: booleanFromEnv,
+  ENABLE_BACKGROUND_JOBS: booleanFromEnv,
   ENABLE_SWAGGER: z
     .enum(['true', 'false'])
     .optional()
