@@ -104,6 +104,8 @@ describe('PaySplit API Security, Auth & KYC (e2e)', () => {
     await request(app!.getHttpServer()).get('/api/v1/split-rules').expect(401);
     await request(app!.getHttpServer()).post('/api/v1/splits/run-now').expect(401);
     await request(app!.getHttpServer()).get('/api/v1/splits/executions').expect(401);
+    await request(app!.getHttpServer()).get('/api/v1/notifications').expect(401);
+    await request(app!.getHttpServer()).get('/api/v1/notifications/preferences').expect(401);
 
     const jwt = new JwtService();
     const customerSignedToken = await jwt.signAsync(
@@ -155,6 +157,22 @@ describe('PaySplit API Security, Auth & KYC (e2e)', () => {
     expect(res.body.error.code).toBe('INVALID_WEBHOOK_SIGNATURE');
   });
 
+  it('rejects payment webhook calls with invalid HMAC signature', async () => {
+    const res = await request(app!.getHttpServer())
+      .post('/api/v1/webhooks/payments')
+      .set('x-payment-signature', 'invalid-signature')
+      .send({
+        eventId: 'pay_evt_bad',
+        eventType: 'salary_credit',
+        providerReference: 'ref_bad',
+        accountNumber: '9912345678',
+        amountMinor: '60000000',
+      })
+      .expect(401);
+
+    expect(res.body.error.code).toBe('INVALID_WEBHOOK_SIGNATURE');
+  });
+
   it('serves OpenAPI specification with auth, admin, and kyc endpoints at /docs-json', async () => {
     const res = await request(app!.getHttpServer())
       .get('/docs-json')
@@ -181,5 +199,8 @@ describe('PaySplit API Security, Auth & KYC (e2e)', () => {
     expect(res.body.paths['/api/v1/splits/run-now']).toBeDefined();
     expect(res.body.paths['/api/v1/splits/executions']).toBeDefined();
     expect(res.body.paths['/api/v1/wallets/{id}/move-to-salary']).toBeDefined();
+    expect(res.body.paths['/api/v1/webhooks/payments']).toBeDefined();
+    expect(res.body.paths['/api/v1/notifications']).toBeDefined();
+    expect(res.body.paths['/api/v1/notifications/preferences']).toBeDefined();
   });
 });
