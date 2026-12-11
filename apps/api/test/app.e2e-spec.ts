@@ -98,6 +98,10 @@ describe('PaySplit API Security, Auth & KYC (e2e)', () => {
       .expect(401);
     expect(unauthKyc.body.error.code).toBe('AUTH_TOKEN_MISSING');
 
+    await request(app!.getHttpServer()).get('/api/v1/salary-account').expect(401);
+    await request(app!.getHttpServer()).get('/api/v1/wallets').expect(401);
+    await request(app!.getHttpServer()).get('/api/v1/beneficiaries').expect(401);
+
     const jwt = new JwtService();
     const customerSignedToken = await jwt.signAsync(
       {
@@ -163,5 +167,11 @@ describe('PaySplit API Security, Auth & KYC (e2e)', () => {
     expect(res.body.paths['/api/v1/kyc/liveness']).toBeDefined();
     expect(res.body.paths['/api/v1/admin/auth/login']).toBeDefined();
     expect(res.body.paths['/api/v1/admin/profile']).toBeDefined();
+    expect(res.body.paths['/api/v1/salary-account']).toBeDefined();
+    expect(res.body.paths['/api/v1/salary-account/provision']).toBeDefined();
+    expect(res.body.paths['/api/v1/wallets']).toBeDefined();
+    expect(res.body.paths['/api/v1/beneficiaries']).toBeDefined();
+    expect(res.body.paths['/api/v1/beneficiaries/banks']).toBeDefined();
+    expect(res.body.paths['/api/v1/beneficiaries/lookup']).toBeDefined();
   });
 });
