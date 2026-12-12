@@ -14,7 +14,8 @@
     "typecheck": "tsc --noEmit",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
-    "db:seed-admin": "ts-node src/db/seed-admin.ts"
+    "db:seed-admin": "ts-node src/db/seed-admin.ts",
+    "openapi:export": "ts-node src/export-openapi.ts"
   },
   "dependencies": {
     "@nestjs/common": "^11.0.0",
