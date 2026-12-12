@@ -163,6 +163,7 @@ pnpm --filter @paysplit/web gen:api
 ### Run tests
 
 ```sh
+pnpm lint
 pnpm typecheck
 pnpm build
 pnpm test
