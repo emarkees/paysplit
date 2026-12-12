@@ -10,8 +10,23 @@
     "dev:api": "pnpm --filter @paysplit/api start:dev",
     "dev:web": "pnpm --filter @paysplit/web dev",
     "build": "pnpm -r build",
+    "lint": "pnpm run lint:js && pnpm run lint:css",
+    "lint:js": "eslint . --max-warnings=0",
+    "lint:css": "stylelint \"apps/**/*.css\"",
+    "lint:fix": "eslint . --fix && stylelint \"apps/**/*.css\" --fix",
     "test": "pnpm -r test",
     "test:e2e": "pnpm --filter @paysplit/api test:e2e",
     "typecheck": "pnpm -r typecheck"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.5",
+    "eslint": "^9.39.5",
+    "eslint-plugin-jsx-a11y": "^6.10.2",
+    "eslint-plugin-react-hooks": "^5.2.0",
+    "eslint-plugin-react-refresh": "^0.4.26",
+    "globals": "^16.5.0",
+    "stylelint": "^16.26.1",
+    "stylelint-config-standard": "^38.0.0",
+    "typescript-eslint": "^8.75.0"
   }
 }
