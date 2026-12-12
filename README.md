@@ -18,6 +18,7 @@
   - [Prerequisites](#prerequisites)
   - [Setup](#setup)
   - [Install](#install)
+  - [Database Setup & Migrations](#database-setup--migrations)
   - [Usage](#usage)
   - [Run tests](#run-tests)
   - [Deployment](#deployment)
@@ -35,49 +36,52 @@
 
 **PaySplit** automatically distributes confirmed incoming salary payments into internal goal-based **Wallets** and external **Beneficiaries** according to prioritized user-defined split rules, backed by a double-entry financial ledger and real sandbox integrations.
 
-It includes a customer-facing web application and a separate Admin Dashboard, powered by a single OpenAPI-documented backend. Initial launch targets **Nigeria** (BVN/NIN + liveness and Nigerian payment rails), with provider-agnostic interfaces designed for regional expansion. All third-party integrations run strictly in **free sandbox/test mode** (no real money, no live PII).
+It includes a customer-facing web/PWA application and a separate Admin Dashboard, powered by a single OpenAPI-documented NestJS backend (`apps/api`). Initial launch targets **Nigeria** (BVN/NIN + liveness and Nigerian payment rails), with provider-agnostic ports designed for regional expansion. All third-party integrations run strictly in **free sandbox/test mode** (no real money, no live PII).
 
 ## 🛠 Built With <a name="built-with"></a>
 
 ### Tech Stack <a name="tech-stack"></a>
 
 <details>
-  <summary>Client (Planned)</summary>
+  <summary>Client (apps/web — Scaffolded, PWA Ready)</summary>
   <ul>
     <li><a href="https://react.dev/">React</a> + <a href="https://vitejs.dev/">Vite</a> (<a href="https://www.typescriptlang.org/">TypeScript</a>)</li>
-    <li><a href="https://tailwindcss.com/">Tailwind CSS</a> + <a href="https://ui.shadcn.com/">shadcn/ui</a></li>
+    <li><a href="https://tailwindcss.com/">Tailwind CSS v4</a> + <a href="https://ui.shadcn.com/">shadcn/ui</a></li>
+    <li><a href="https://tanstack.com/query">TanStack Query</a> + <code>openapi-fetch</code> / <code>openapi-typescript</code></li>
+    <li><a href="https://vite-pwa-org.netlify.app/">vite-plugin-pwa</a> (Progressive Web App manifest &amp; service worker)</li>
   </ul>
 </details>
 
 <details>
-  <summary>Server (Planned)</summary>
+  <summary>Server (apps/api — Implemented)</summary>
   <ul>
-    <li><a href="https://nestjs.com/">NestJS</a> (TypeScript modular monolith + OpenAPI via <code>@nestjs/swagger</code>)</li>
-    <li><a href="https://github.com/timgit/pg-boss">pg-boss</a> (pay-cycle scheduling, webhook reconciliation, and async jobs)</li>
+    <li><a href="https://nestjs.com/">NestJS v11</a> (TypeScript modular monolith + OpenAPI via <code>@nestjs/swagger</code> &amp; <code>nestjs-zod</code>)</li>
+    <li><a href="https://orm.drizzle.team/">Drizzle ORM</a> + <a href="https://github.com/timgit/pg-boss">pg-boss</a> (pay-cycle reminders, transfer reconciliation, and monthly summaries)</li>
+    <li>Helmet, strict CORS allowlist, Argon2id hashing, AES-256-GCM PII encryption, Pino PII redaction, and rate limiting</li>
   </ul>
 </details>
 
 <details>
-  <summary>Database (Planned)</summary>
+  <summary>Database</summary>
   <ul>
-    <li><a href="https://www.postgresql.org/">PostgreSQL</a> (double-entry ledger with <code>BIGINT</code> minor units, row-level locking, and idempotency constraints)</li>
+    <li><a href="https://www.postgresql.org/">PostgreSQL</a> (22-table schema with <code>BIGINT</code> minor-unit double-entry ledger, row-level locking, and idempotency constraints)</li>
   </ul>
 </details>
 
 <details>
-  <summary>Sandbox Integrations (Nigeria Track — Provider-Agnostic Ports)</summary>
+  <summary>Sandbox Integrations (Provider-Agnostic Ports)</summary>
   <ul>
-    <li><strong>Payments (<code>PaymentProvider</code> port):</strong> Paystack sandbox (virtual accounts / pay-in, bank account lookup, transfers, webhooks)</li>
-    <li><strong>KYC &amp; Liveness (<code>VerificationProvider</code> port):</strong> Dojah, Smile ID, or Prembly sandbox (BVN or NIN + liveness; exact provider TBD during setup)</li>
-    <li><strong>Notifications &amp; Observability:</strong> Free-tier transactional email sandbox + structured logging / Sentry</li>
+    <li><strong>Payments (<code>PaymentProvider</code> port):</strong> <code>SandboxPaymentAdapter</code> &amp; <code>PaystackPaymentAdapter</code> (virtual accounts / pay-in, bank lookup, transfers, HMAC webhooks)</li>
+    <li><strong>KYC &amp; Liveness (<code>VerificationProvider</code> port):</strong> <code>SandboxNigeriaAdapter</code>, <code>SandboxInternationalAdapter</code> &amp; <code>DojahNigeriaAdapter</code> (BVN or NIN + liveness + HMAC webhooks)</li>
+    <li><strong>Notifications (<code>EmailProvider</code> port):</strong> <code>ConsoleEmailAdapter</code> &amp; <code>ResendEmailAdapter</code></li>
   </ul>
 </details>
 
 ### Key Features <a name="key-features"></a>
 
-- **Regional KYC & Backend Eligibility Gating:** Email verification unlocks dashboard access and draft configuration of Wallets, Beneficiaries, and rules, while restricted financial actions remain blocked on the backend until Nigeria BVN/NIN + liveness (or configured international KYC) is approved.
-- **Dedicated Salary Account & Deterministic Split Engine:** Each eligible user gets a virtual salary collection account and can set an expected monthly salary date (`1–31`, informational only). Confirmed salary arrivals (and manual **Run Now** triggers) evaluate active rules in priority order (`1–10`, oldest-first tie-breaker), with a maximum of one fixed-amount or percentage rule per destination (percentages always use the original confirmed salary amount). Rules exceeding remaining funds are recorded as `Skipped — Insufficient Funds`, and unallocated remainder stays in the salary account.
-- **Double-Entry Ledger, Reconciliation & Admin Portal:** Integer minor-unit accounting (`kobo`/`cents`), idempotent transfers with webhook reconciliation, downloadable receipts, CSV/PDF statements, transactional emails, and a separate Admin Dashboard for user/KYC inspection and isolated test salary pay-ins.
+- **Regional KYC & Backend Eligibility Gating:** Email verification unlocks dashboard access and draft configuration of Wallets, Beneficiaries, and rules, while restricted financial actions remain blocked on the backend (`KycApprovedGuard`) until Nigeria BVN/NIN + liveness (or international KYC) is approved.
+- **Dedicated Salary Account & Deterministic Split Engine:** Eligible users receive a virtual salary collection account and can set an expected monthly salary date (`1–31`, informational only). Confirmed salary arrivals and manual **Run Now** triggers evaluate active rules in priority order (`1–10`, oldest-first tie-breaker), with at most one fixed-amount or percentage rule per destination (percentages always use the original confirmed salary amount). Rules exceeding remaining funds are recorded as `skipped_insufficient_funds`, and unallocated remainder stays in the salary account.
+- **Double-Entry Ledger, Reconciliation & Admin Portal:** Integer minor-unit accounting (`kobo`/`cents`), idempotent transfers with `pg-boss` webhook/status reconciliation, downloadable JSON/PDF receipts, CSV/PDF statements, JSON data export, deduplicated notifications, and an isolated Admin Dashboard for user/KYC inspection and test salary pay-ins.
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
@@ -85,7 +89,7 @@ It includes a customer-facing web application and a separate Admin Dashboard, po
 
 ## 🚀 Live Demo <a name="live-demo"></a>
 
-- Deployment pending — the repository is currently at the documentation/pre-scaffolding stage.
+- Deployment pending — configure Render (API), Neon/Supabase (PostgreSQL), and Vercel/Render Static Site (Web).
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
@@ -93,44 +97,88 @@ It includes a customer-facing web application and a separate Admin Dashboard, po
 
 ## 💻 Getting Started <a name="getting-started"></a>
 
-> **Repository Status:** This repository currently contains project documentation and [LICENSE](./LICENSE). Application code (`apps/api`, `apps/web`) has not been scaffolded yet, so install, run, and test commands will be added once the workspace packages are created.
-
 ### Prerequisites
 
-To build and run the planned full-stack workspace, you will need:
-
-- Node.js (LTS) and a package manager (`pnpm` or `npm`)
-- PostgreSQL (local or free-tier managed instance such as Neon or Supabase)
-- Free sandbox accounts for Paystack, a Nigeria KYC/liveness provider (Dojah, Smile ID, or Prembly), and a transactional email provider
+- **Node.js** `>= 20` (tested on `v26.5.0`)
+- **pnpm** (`11.22.0`)
+- **PostgreSQL** (local PostgreSQL or free-tier managed instance on Neon / Supabase)
+- Optional free sandbox credentials: Paystack, Dojah, and Resend (built-in deterministic sandbox adapters work out of the box when `PAYMENT_PROVIDER=sandbox`, `KYC_NIGERIA_PROVIDER=sandbox`, `EMAIL_PROVIDER=console`)
 
 ### Setup
 
-Clone this repository to your desired folder:
+Clone this repository and configure environment variables:
 
 ```sh
 git clone https://github.com/emarkees/paysplit.git
 cd paysplit
+cp .env.example apps/api/.env
+cp apps/web/.env.example apps/web/.env
 ```
+
+Update `apps/api/.env` with your `DATABASE_URL` and 32+ character JWT secrets / 64-hex-char `PII_ENCRYPTION_KEY`.
 
 ### Install
 
-_Pending project scaffolding (`apps/api` and `apps/web`)._
+```sh
+pnpm install
+```
+
+### Database Setup & Migrations
+
+Run Drizzle migrations against your PostgreSQL database:
+
+```sh
+pnpm --filter @paysplit/api db:migrate
+```
+
+*(Optional)* Seed an initial `super_admin` user:
+
+```sh
+SEED_ADMIN_EMAIL=admin@paysplit.local SEED_ADMIN_PASSWORD="StrongAdminPassword!123" pnpm --filter @paysplit/api db:seed-admin
+```
+
+*(If modifying schema files under `apps/api/src/db/schema/`, generate a new migration with `pnpm --filter @paysplit/api db:generate`.)*
 
 ### Usage
 
-_Pending project scaffolding. Once scaffolded, the NestJS backend will expose the OpenAPI specification consumed by the React + Vite frontend._
+Start the backend API (`http://localhost:4000`, Swagger/OpenAPI at `http://localhost:4000/docs`):
+
+```sh
+pnpm dev:api
+```
+
+Start the React + Vite PWA frontend (`http://localhost:5173`):
+
+```sh
+pnpm dev:web
+```
+
+Export the canonical OpenAPI schema and regenerate frontend TypeScript types:
+
+```sh
+pnpm --filter @paysplit/api openapi:export
+pnpm --filter @paysplit/web gen:api
+```
 
 ### Run tests
 
-_Pending project scaffolding._
+```sh
+pnpm typecheck
+pnpm build
+pnpm test
+pnpm test:e2e
+```
 
 ### Deployment
 
-Target free-tier deployment architecture (Scope Appendix A):
+Recommended free-tier hosting architecture:
 
-- **Frontend:** Vercel or Netlify
-- **Backend API & Worker:** Render or Railway
-- **Database:** Neon or Supabase (PostgreSQL)
+- **Database:** [Neon](https://neon.tech/) or [Supabase](https://supabase.com/) (PostgreSQL)
+- **Backend API & `pg-boss` Worker (`apps/api`):** [Render](https://render.com/) Web Service
+  - Build command: `pnpm install && pnpm --filter @paysplit/api build`
+  - Start command: `pnpm --filter @paysplit/api db:migrate && pnpm --filter @paysplit/api start:prod`
+  - Health check path: `/api/v1/health` (or `/api/v1/health/ready`)
+- **Frontend PWA (`apps/web`):** [Vercel](https://vercel.com/) or Render Static Site (set `VITE_API_BASE_URL` to your deployed Render API URL and add the frontend URL to `CORS_ORIGINS` and `APP_WEB_URL` on Render)
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
@@ -150,6 +198,7 @@ Target free-tier deployment architecture (Scope Appendix A):
 
 Items outside v1 scope or pending production confirmation:
 
+- [ ] **Figma UI Implementation:** Full customer onboarding/KYC, dashboard, Wallets, Beneficiaries, split rules/Run Now, receipts/statements, and Admin Portal screens.
 - [ ] **International KYC & Payment Adapters:** Additional regional `VerificationProvider` and `PaymentProvider` adapters beyond the initial Nigeria launch.
 - [ ] **Mobile Application:** Native/cross-platform mobile client consuming the canonical OpenAPI backend.
 - [ ] **Expanded Funding & Schedules (Post-v1):** Linking existing personal bank accounts as alternative salary sources, non-salary inflow splitting, manual external Wallet funding, and non-monthly schedules.
