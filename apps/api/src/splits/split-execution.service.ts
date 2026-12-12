@@ -19,7 +19,6 @@ import {
   splitExecutionItems,
   splitExecutions,
   splitRules,
-  wallets,
 } from '../db/schema';
 import { DbTx, LedgerService } from '../ledger/ledger.service';
 import {
