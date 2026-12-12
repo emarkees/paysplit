@@ -1,0 +1,36 @@
+{
+  "extends": ["stylelint-config-standard"],
+  "rules": {
+    "at-rule-no-unknown": [
+      true,
+      {
+        "ignoreAtRules": [
+          "theme",
+          "custom-variant",
+          "utility",
+          "variant",
+          "source",
+          "plugin",
+          "reference",
+          "config",
+          "apply"
+        ]
+      }
+    ],
+    "at-rule-prelude-no-invalid": [
+      true,
+      {
+        "ignoreAtRules": [
+          "apply",
+          "theme",
+          "custom-variant",
+          "utility",
+          "variant",
+          "source"
+        ]
+      }
+    ],
+    "import-notation": "string"
+  },
+  "ignoreFiles": ["**/dist/**", "**/node_modules/**"]
+}
