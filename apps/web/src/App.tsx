@@ -10,6 +10,9 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { AuthProvider } from '@/context/AuthContext';
+import { HomepagePage } from '@/pages/dashboard/HomepagePage';
+import { NotificationsPage } from '@/pages/dashboard/NotificationsPage';
+import { TabPlaceholderPage } from '@/pages/dashboard/TabPlaceholderPage';
 import { BiometricsLivenessPage } from '@/pages/kyc/BiometricsLivenessPage';
 import { IdentityVerificationPage } from '@/pages/kyc/IdentityVerificationPage';
 import { KycSuccessPage } from '@/pages/kyc/KycSuccessPage';
@@ -18,7 +21,6 @@ import { AccountCreatedPage } from '@/pages/onboarding/AccountCreatedPage';
 import { CheckEmailPage } from '@/pages/onboarding/CheckEmailPage';
 import { ForgotPasswordPage } from '@/pages/onboarding/ForgotPasswordPage';
 import { LoginPage } from '@/pages/onboarding/LoginPage';
-import { OnboardingDashboardPage } from '@/pages/onboarding/OnboardingDashboardPage';
 import { RegisterPage } from '@/pages/onboarding/RegisterPage';
 import { ResetPasswordPage } from '@/pages/onboarding/ResetPasswordPage';
 import { SplashPage } from '@/pages/onboarding/SplashPage';
@@ -61,7 +63,7 @@ function AdminPortalPlaceholder() {
 
 /**
  * Root PaySplit web router connecting customer onboarding, Profile & KYC
- * verification, Setup Checklist, protected dashboard views, and the admin portal.
+ * verification, Setup Checklist, Homepage dashboard, Notifications, and Admin Portal.
  */
 export function App() {
   return (
@@ -148,11 +150,57 @@ export function App() {
               }
             />
 
+            {/* Protected Homepage, Notifications & Primary Tabs */}
             <Route
               path="/dashboard"
               element={
                 <ProtectedRoute>
-                  <OnboardingDashboardPage />
+                  <HomepagePage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/notifications"
+              element={
+                <ProtectedRoute>
+                  <NotificationsPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/history"
+              element={
+                <ProtectedRoute>
+                  <TabPlaceholderPage
+                    title="Transaction History & Receipts"
+                    description="Split execution history, PDF/JSON receipts, and reconciled statements will appear here once you share the History Figma screens."
+                  />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/destinations"
+              element={
+                <ProtectedRoute>
+                  <TabPlaceholderPage
+                    title="Wallets & Beneficiaries"
+                    description="Manage your goal Wallets and external bank Beneficiaries here once you share the Destination Figma screens."
+                    actionLabel="Create Wallet or Beneficiary"
+                    actionTo="/onboarding/setup/wallet"
+                  />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/split-rules"
+              element={
+                <ProtectedRoute>
+                  <TabPlaceholderPage
+                    title="Split Rules & Run Now"
+                    description="View priority rules, pause/resume allocations, and trigger manual Run Now splits once you share the Split Rules Figma screens."
+                    actionLabel="Add Split Rule"
+                    actionTo="/onboarding/setup/split-rule"
+                  />
                 </ProtectedRoute>
               }
             />

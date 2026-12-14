@@ -1,0 +1,367 @@
+import { useCallback, useEffect, useState } from 'react';
+import {
+  Bell,
+  ChevronRight,
+  Eye,
+  EyeOff,
+  LogOut,
+  ShieldCheck,
+} from 'lucide-react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import {
+  fetchDashboardSummary,
+  formatMinorNaira,
+  maskAccountDigits,
+  type DashboardSummaryData,
+} from '@/api/dashboard-api';
+import {
+  listInAppNotifications,
+  type InAppNotification,
+} from '@/api/notifications-api';
+import { listBeneficiaries, listSplitRules } from '@/api/setup-api';
+import {
+  CashFlowChartCard,
+  type CashFlowRange,
+} from '@/components/dashboard/CashFlowChartCard';
+import { CompleteSetupModal } from '@/components/dashboard/CompleteSetupModal';
+import { SalaryAccountModal } from '@/components/dashboard/SalaryAccountModal';
+import { SalaryPartitionCard } from '@/components/dashboard/SalaryPartitionCard';
+import { AppBottomNav } from '@/components/layout/AppBottomNav';
+import { useAuth } from '@/context/useAuth';
+
+interface HomepageLocationState {
+  setupCompletedMessage?: string;
+}
+
+function getDateRangeParams(range: CashFlowRange): {
+  from: string;
+  to: string;
+} {
+  const now = new Date();
+  const to = now.toISOString().slice(0, 10);
+
+  if (range === '30d') {
+    const start = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
+    return { from: start.toISOString().slice(0, 10), to };
+  }
+
+  if (range === '6m') {
+    const start = new Date(now.getFullYear(), now.getMonth() - 5, 1);
+    return { from: start.toISOString().slice(0, 10), to };
+  }
+
+  const monthStart = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
+  return { from: monthStart.toISOString().slice(0, 10), to };
+}
+
+function formatGreetingDate(date: Date): string {
+  return date.toLocaleDateString('en-US', {
+    weekday: 'long',
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+  });
+}
+
+/**
+ * Main customer Homepage matching the Figma Homepage & Setup Progress overlays.
+ * Uses the dark hero Frame 2147228524 (`#000000` -> `#121212` + `#33A7F5` radial glows),
+ * Salary Account Balance card, Complete Onboarding banner, Salary Partition ring, and Cash Flow chart.
+ */
+export function HomepagePage() {
+  const location = useLocation();
+  const navigate = useNavigate();
+  const { user, signOut } = useAuth();
+  const state = (location.state as HomepageLocationState | null) ?? {};
+
+  const [range, setRange] = useState<CashFlowRange>('6m');
+  const [dashboard, setDashboard] = useState<DashboardSummaryData | null>(null);
+  const [notifications, setNotifications] = useState<InAppNotification[]>([]);
+  const [rulesCount, setRulesCount] = useState(0);
+  const [beneficiariesCount, setBeneficiariesCount] = useState(0);
+  const [hideBalance, setHideBalance] = useState(false);
+
+  const [setupModalOpen, setSetupModalOpen] = useState(false);
+  const [accountModalOpen, setAccountModalOpen] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+
+  const loadHomepageData = useCallback(async (selectedRange: CashFlowRange) => {
+    setErrorMessage(null);
+    const query = getDateRangeParams(selectedRange);
+
+    try {
+      const [dashResult, notificationsResult, rulesList, beneficiariesList] =
+        await Promise.all([
+          fetchDashboardSummary(query),
+          listInAppNotifications(),
+          listSplitRules(),
+          listBeneficiaries(),
+        ]);
+
+      setDashboard(dashResult);
+      setNotifications(notificationsResult);
+      setRulesCount(rulesList.length);
+      setBeneficiariesCount(beneficiariesList.length);
+    } catch (err) {
+      setErrorMessage(
+        err instanceof Error
+          ? err.message
+          : 'Unable to load dashboard data right now.',
+      );
+    }
+  }, []);
+
+  useEffect(() => {
+    void loadHomepageData(range);
+  }, [loadHomepageData, range]);
+
+  async function handleSignOut() {
+    await signOut();
+    navigate('/login', { replace: true });
+  }
+
+  const profileCompleted = Boolean(user?.countryCode && user?.phoneNumber);
+  const kycApproved = Boolean(
+    user?.emailVerified && user?.kycStatus === 'approved',
+  );
+  const setupCompleted =
+    kycApproved &&
+    rulesCount > 0 &&
+    ((dashboard?.wallets.length ?? 0) > 0 || beneficiariesCount > 0);
+
+  const setupPercent: 34 | 50 | 100 = !kycApproved
+    ? 34
+    : !setupCompleted
+      ? 50
+      : 100;
+
+  const unreadNotifications = notifications.filter((item) => !item.readAt);
+  const latestNotification = unreadNotifications[0] ?? notifications[0] ?? null;
+
+  const walletsSplitTotalMinor = (dashboard?.recentSplits ?? []).reduce(
+    (sum, item) => sum + BigInt(item.allocatedToWalletsMinor || '0'),
+    0n,
+  );
+  const beneficiariesSplitTotalMinor = (dashboard?.recentSplits ?? []).reduce(
+    (sum, item) => sum + BigInt(item.transferredToBeneficiariesMinor || '0'),
+    0n,
+  );
+  const remainderMinor = BigInt(
+    dashboard?.summary.salaryRemainingMinor ?? '0',
+  );
+  const salaryReceivedMinor = BigInt(
+    dashboard?.summary.salaryReceivedMinor ?? '0',
+  );
+
+  const initials =
+    `${user?.firstName?.[0] ?? 'P'}${user?.lastName?.[0] ?? ''}`.toUpperCase();
+
+  return (
+    <div className="flex min-h-screen w-full justify-center bg-slate-100 sm:p-6">
+      <div className="flex min-h-screen w-full max-w-[430px] flex-col justify-between overflow-hidden bg-slate-50 sm:min-h-[820px] sm:rounded-3xl sm:border sm:border-slate-200 sm:shadow-sm">
+        <div className="flex-1 pb-6">
+          {/* Top Hero Section matching Figma Frame 2147228524 (`390x372`) */}
+          <section className="relative overflow-hidden bg-[linear-gradient(180deg,#000000_0%,#121212_100%)] px-5 pb-7 pt-6 text-white">
+            {/* Soft #33A7F5 radial glow accents from Figma Colors panel */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -right-12 -top-12 size-64 rounded-full bg-[radial-gradient(circle,rgba(51,167,245,0.38)_0%,rgba(51,167,245,0)_74.9%)]"
+            />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -left-16 bottom-6 size-56 rounded-full bg-[radial-gradient(circle,rgba(51,167,245,0.22)_0%,rgba(51,167,245,0)_75%)]"
+            />
+
+            <header className="relative z-10 flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <div className="flex size-10 items-center justify-center rounded-full bg-[#33A7F5]/20 text-sm font-bold text-[#33A7F5] ring-1 ring-[#33A7F5]/40">
+                  {initials}
+                </div>
+                <div>
+                  <h1 className="text-sm font-bold text-white">
+                    Hello, {user?.firstName ?? 'there'}!
+                  </h1>
+                  <p className="text-[11px] text-slate-400">
+                    {formatGreetingDate(new Date())}
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-2">
+                <Link
+                  to="/notifications"
+                  aria-label="Open notifications"
+                  className="relative inline-flex size-9 items-center justify-center rounded-full bg-white/10 text-white transition-colors hover:bg-white/20"
+                >
+                  <Bell className="size-4" />
+                  {unreadNotifications.length > 0 ? (
+                    <span className="absolute right-2 top-2 size-2 rounded-full bg-[#33A7F5]" />
+                  ) : null}
+                </Link>
+
+                <button
+                  type="button"
+                  onClick={handleSignOut}
+                  aria-label="Sign out"
+                  className="inline-flex size-9 items-center justify-center rounded-full bg-white/10 text-slate-300 transition-colors hover:bg-white/20 hover:text-white"
+                >
+                  <LogOut className="size-4" />
+                </button>
+              </div>
+            </header>
+
+            {/* Latest Notification Bar */}
+            <div className="relative z-10 mt-5 rounded-2xl border border-white/10 bg-white/5 px-4 py-3 backdrop-blur-xs">
+              <div className="flex items-center justify-between text-xs">
+                <span className="inline-flex items-center gap-1.5 font-medium text-white">
+                  <Bell className="size-3.5 text-[#33A7F5]" />
+                  Notification
+                </span>
+                <Link
+                  to="/notifications"
+                  className="inline-flex items-center gap-0.5 font-medium text-[#33A7F5] hover:underline"
+                >
+                  <span>View</span>
+                  <ChevronRight className="size-3.5" />
+                </Link>
+              </div>
+              <p className="mt-1.5 line-clamp-2 text-[11px] leading-relaxed text-slate-300">
+                {latestNotification
+                  ? latestNotification.body
+                  : 'Split alerts, salary credit confirmations, and wallet updates will appear here.'}
+              </p>
+            </div>
+
+            {/* White Salary Account Balance Card */}
+            <div className="relative z-10 mt-4 rounded-2xl bg-white p-4 text-slate-900 shadow-sm">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-medium text-slate-500">
+                  Salary Account Balance
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setHideBalance((prev) => !prev)}
+                  aria-label={hideBalance ? 'Show balance' : 'Hide balance'}
+                  className="inline-flex size-7 items-center justify-center rounded-full text-slate-500 hover:bg-slate-100"
+                >
+                  {hideBalance ? (
+                    <EyeOff className="size-4" />
+                  ) : (
+                    <Eye className="size-4" />
+                  )}
+                </button>
+              </div>
+
+              <p className="mt-1 text-2xl font-bold tracking-tight text-slate-900">
+                {hideBalance
+                  ? '₦••••••'
+                  : formatMinorNaira(
+                      dashboard?.summary.salaryRemainingMinor ?? '0',
+                    )}
+              </p>
+
+              <div className="mt-2.5 flex items-center justify-between border-t border-slate-100 pt-2.5 text-[11px]">
+                <span className="text-slate-500">
+                  {dashboard?.salaryAccount
+                    ? `${maskAccountDigits(dashboard.salaryAccount.accountNumber)} ${dashboard.salaryAccount.accountName}`
+                    : 'Dedicated salary account not active'}
+                </span>
+
+                <button
+                  type="button"
+                  onClick={() => setAccountModalOpen(true)}
+                  className="font-semibold text-[#33A7F5] hover:underline"
+                >
+                  View Account Details
+                </button>
+              </div>
+            </div>
+          </section>
+
+          <div className="space-y-4 px-5 pt-4">
+            {state.setupCompletedMessage ? (
+              <div
+                role="status"
+                className="rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs font-medium text-emerald-800"
+              >
+                {state.setupCompletedMessage}
+              </div>
+            ) : null}
+
+            {errorMessage ? (
+              <div
+                role="alert"
+                className="rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-xs text-red-700"
+              >
+                {errorMessage}
+              </div>
+            ) : null}
+
+            {/* Complete Onboarding Banner shown until 100% completed */}
+            {setupPercent < 100 ? (
+              <button
+                type="button"
+                onClick={() => setSetupModalOpen(true)}
+                className="flex w-full items-center justify-between gap-3 rounded-2xl border border-sky-200 bg-white p-4 text-left shadow-xs transition-colors hover:bg-sky-50/40"
+              >
+                <div className="flex items-start gap-3">
+                  <span className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-xl bg-sky-50 text-[#33A7F5]">
+                    <ShieldCheck className="size-4" />
+                  </span>
+                  <div>
+                    <p className="text-xs font-bold text-[#33A7F5]">
+                      Complete Onboarding ({setupPercent}%)
+                    </p>
+                    <p className="mt-0.5 text-[11px] leading-relaxed text-slate-600">
+                      {!kycApproved
+                        ? 'Verify your account to unlock splitting and get a dedicated account number.'
+                        : 'Finish your Setup Checklist to configure income, wallets, and split rules.'}
+                    </p>
+                  </div>
+                </div>
+                <ChevronRight className="size-4 shrink-0 text-slate-400" />
+              </button>
+            ) : null}
+
+            <SalaryPartitionCard
+              walletsTotalMinor={walletsSplitTotalMinor}
+              beneficiariesTotalMinor={beneficiariesSplitTotalMinor}
+              remainderMinor={remainderMinor}
+              salaryReceivedMinor={salaryReceivedMinor}
+            />
+
+            <CashFlowChartCard
+              salaryReceivedMinor={
+                dashboard?.summary.salaryReceivedMinor ?? '0'
+              }
+              recentSplits={dashboard?.recentSplits ?? []}
+              range={range}
+              onRangeChange={setRange}
+            />
+          </div>
+        </div>
+
+        <AppBottomNav />
+      </div>
+
+      <CompleteSetupModal
+        open={setupModalOpen}
+        percentComplete={setupPercent}
+        profileCompleted={profileCompleted}
+        kycApproved={kycApproved}
+        setupCompleted={setupCompleted}
+        onClose={() => setSetupModalOpen(false)}
+      />
+
+      <SalaryAccountModal
+        open={accountModalOpen}
+        kycApproved={kycApproved}
+        profileCompleted={profileCompleted}
+        onClose={() => setAccountModalOpen(false)}
+        onProvisioned={() => {
+          void loadHomepageData(range);
+        }}
+      />
+    </div>
+  );
+}
