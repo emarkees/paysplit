@@ -1,9 +1,12 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
   HttpCode,
   HttpStatus,
+  Param,
+  ParseUUIDPipe,
   Patch,
   Post,
   Req,
@@ -18,6 +21,8 @@ import {
 import { RequestWithContext } from '../common/middleware/request-id.middleware';
 import { AuthService, RequestMetadata } from './auth.service';
 import {
+  ChangePasswordDto,
+  DeleteAccountDto,
   ExpectedSalaryDateDto,
   ForgotPasswordDto,
   LoginDto,
@@ -26,6 +31,7 @@ import {
   ResendVerificationDto,
   ResetPasswordDto,
   SetupProfileDto,
+  UpdateCustomerProfileDto,
   VerifyEmailDto,
 } from './dto/auth.dto';
 
@@ -138,6 +144,90 @@ export class AuthController {
     @Req() req: CustomerRequest,
   ) {
     return this.authService.updateExpectedSalaryDate(
+      req.user!.sub,
+      dto,
+      extractMeta(req),
+    );
+  }
+
+  @Patch('me')
+  @UseGuards(CustomerAuthGuard)
+  @ApiBearerAuth('customer-jwt')
+  @ApiOperation({ summary: 'Update customer profile details and payday estimate' })
+  updateCustomerProfile(
+    @Body() dto: UpdateCustomerProfileDto,
+    @Req() req: CustomerRequest,
+  ) {
+    return this.authService.updateCustomerProfile(
+      req.user!.sub,
+      dto,
+      extractMeta(req),
+    );
+  }
+
+  @Post('change-password')
+  @HttpCode(HttpStatus.OK)
+  @UseGuards(CustomerAuthGuard)
+  @ApiBearerAuth('customer-jwt')
+  @Throttle({ default: { limit: 10, ttl: 60000 } })
+  @ApiOperation({ summary: 'Change authenticated customer password' })
+  changePassword(
+    @Body() dto: ChangePasswordDto,
+    @Req() req: CustomerRequest,
+  ) {
+    return this.authService.changePassword(
+      req.user!.sub,
+      dto,
+      extractMeta(req),
+      req.header('x-refresh-token'),
+    );
+  }
+
+  @Get('sessions')
+  @UseGuards(CustomerAuthGuard)
+  @ApiBearerAuth('customer-jwt')
+  @ApiOperation({ summary: 'List active signed-in device sessions' })
+  listActiveSessions(@Req() req: CustomerRequest) {
+    return this.authService.listActiveSessions(
+      req.user!.sub,
+      req.header('x-refresh-token'),
+    );
+  }
+
+  @Delete('sessions/:familyId')
+  @UseGuards(CustomerAuthGuard)
+  @ApiBearerAuth('customer-jwt')
+  @ApiOperation({ summary: 'Sign out a specific active device session' })
+  revokeSession(
+    @Param('familyId', ParseUUIDPipe) familyId: string,
+    @Req() req: CustomerRequest,
+  ) {
+    return this.authService.revokeSession(
+      req.user!.sub,
+      familyId,
+      extractMeta(req),
+    );
+  }
+
+  @Post('logout-all')
+  @HttpCode(HttpStatus.OK)
+  @UseGuards(CustomerAuthGuard)
+  @ApiBearerAuth('customer-jwt')
+  @ApiOperation({ summary: 'Sign out all active devices for the customer' })
+  logoutAllDevices(@Req() req: CustomerRequest) {
+    return this.authService.logoutAllDevices(req.user!.sub, extractMeta(req));
+  }
+
+  @Post('delete-account')
+  @HttpCode(HttpStatus.OK)
+  @UseGuards(CustomerAuthGuard)
+  @ApiBearerAuth('customer-jwt')
+  @ApiOperation({ summary: 'Close customer account after password & zero-balance verification' })
+  deleteAccount(
+    @Body() dto: DeleteAccountDto,
+    @Req() req: CustomerRequest,
+  ) {
+    return this.authService.deleteAccount(
       req.user!.sub,
       dto,
       extractMeta(req),
