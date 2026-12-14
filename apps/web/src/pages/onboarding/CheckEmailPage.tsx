@@ -152,7 +152,7 @@ export function CheckEmailPage() {
             <Input
               id="email-token"
               type="text"
-              placeholder="Paste token from your inbox or dev logs"
+              placeholder="Paste token from your inbox"
               value={token}
               onChange={(event) => setToken(event.target.value)}
               className="h-12 rounded-xl border-slate-200 bg-slate-50/70 text-sm text-slate-900 placeholder:text-slate-400 focus-visible:bg-white"
