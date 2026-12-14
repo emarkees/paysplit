@@ -1,7 +1,17 @@
 const CUSTOMER_ACCESS_KEY = 'paysplit_customer_access_token';
 const CUSTOMER_REFRESH_KEY = 'paysplit_customer_refresh_token';
+const REMEMBERED_CUSTOMER_KEY = 'paysplit_remembered_customer';
 const ADMIN_ACCESS_KEY = 'paysplit_admin_access_token';
 const ADMIN_REFRESH_KEY = 'paysplit_admin_refresh_token';
+
+/**
+ * Minimal non-sensitive identity shown on the returning-user Login screen
+ * (supports the Figma "Not <FirstName>? Switch Account" flow without caching secrets).
+ */
+export interface RememberedCustomer {
+  firstName: string;
+  email: string;
+}
 
 export const tokenStorage = {
   getCustomerAccessToken(): string | null {
@@ -17,6 +27,36 @@ export const tokenStorage = {
   clearCustomerTokens(): void {
     localStorage.removeItem(CUSTOMER_ACCESS_KEY);
     localStorage.removeItem(CUSTOMER_REFRESH_KEY);
+  },
+
+  getRememberedCustomer(): RememberedCustomer | null {
+    const raw = localStorage.getItem(REMEMBERED_CUSTOMER_KEY);
+    if (!raw) {
+      return null;
+    }
+
+    try {
+      const parsed = JSON.parse(raw) as Partial<RememberedCustomer>;
+      if (
+        typeof parsed.firstName === 'string' &&
+        typeof parsed.email === 'string' &&
+        parsed.email.length > 0
+      ) {
+        return {
+          firstName: parsed.firstName,
+          email: parsed.email,
+        };
+      }
+      return null;
+    } catch {
+      return null;
+    }
+  },
+  setRememberedCustomer(customer: RememberedCustomer): void {
+    localStorage.setItem(REMEMBERED_CUSTOMER_KEY, JSON.stringify(customer));
+  },
+  clearRememberedCustomer(): void {
+    localStorage.removeItem(REMEMBERED_CUSTOMER_KEY);
   },
 
   getAdminAccessToken(): string | null {
