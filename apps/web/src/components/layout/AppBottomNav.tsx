@@ -19,19 +19,21 @@ export function AppBottomNav() {
   return (
     <nav
       aria-label="Primary navigation"
-      className="sticky bottom-0 z-20 grid grid-cols-4 border-t border-slate-200 bg-white/95 px-2 py-2 backdrop-blur-xs"
+      className="sticky bottom-0 z-20 grid grid-cols-4 border-t border-slate-200/80 bg-white/95 px-3 py-2 backdrop-blur-xs"
     >
       {NAV_ITEMS.map(({ label, to, Icon }) => {
-        const isActive = location.pathname === to;
+        const isActive =
+          location.pathname === to ||
+          (to !== '/dashboard' && location.pathname.startsWith(`${to}/`));
 
         return (
           <Link
             key={to}
             to={to}
             className={cn(
-              'flex flex-col items-center justify-center gap-1 rounded-xl py-1.5 text-[11px] font-medium transition-colors',
+              'flex flex-col items-center justify-center gap-1 rounded-2xl py-1.5 text-[11px] font-medium transition-colors',
               isActive
-                ? 'text-[#33A7F5]'
+                ? 'bg-[#D6EDFD]/45 font-semibold text-[#33A7F5]'
                 : 'text-slate-400 hover:text-slate-700',
             )}
           >
