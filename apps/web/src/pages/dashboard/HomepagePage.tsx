@@ -173,7 +173,11 @@ export function HomepagePage() {
             />
 
             <header className="relative z-10 flex items-center justify-between">
-              <div className="flex items-center gap-3">
+              <Link
+                to="/profile"
+                aria-label="Open profile settings"
+                className="flex items-center gap-3 rounded-xl py-0.5 pr-2 transition-opacity hover:opacity-90"
+              >
                 <div className="flex size-10 items-center justify-center rounded-full bg-[#33A7F5]/20 text-sm font-bold text-[#33A7F5] ring-1 ring-[#33A7F5]/40">
                   {initials}
                 </div>
@@ -185,7 +189,7 @@ export function HomepagePage() {
                     {formatGreetingDate(new Date())}
                   </p>
                 </div>
-              </div>
+              </Link>
 
               <div className="flex items-center gap-2">
                 <Link

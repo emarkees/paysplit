@@ -10,20 +10,30 @@ import {
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
-import { and, eq, gt, isNull } from 'drizzle-orm';
+import { and, desc, eq, gt, inArray, isNull, ne, sql } from 'drizzle-orm';
 import { AUDIT_LOGGER, AuditLoggerPort } from '../common/audit/audit.port';
 import { AuthenticatedCustomer } from '../common/guards/auth-context.types';
 import { PasswordService } from '../common/security/password.service';
-import { generateOpaqueToken, sha256Hex } from '../common/security/token.utils';
+import {
+  generateNumericOtp,
+  generateOpaqueToken,
+  sha256Hex,
+} from '../common/security/token.utils';
 import { DatabaseService } from '../db/database.service';
 import {
   emailVerificationTokens,
+  ledgerAccounts,
+  ledgerEntries,
+  ledgerTransactions,
   passwordResetTokens,
   refreshTokens,
+  splitRules,
   users,
 } from '../db/schema';
 import { EMAIL_PROVIDER, EmailProvider } from '../notifications/email.port';
 import {
+  ChangePasswordDto,
+  DeleteAccountDto,
   ExpectedSalaryDateDto,
   ForgotPasswordDto,
   LoginDto,
@@ -33,6 +43,7 @@ import {
   ResendVerificationDto,
   ResetPasswordDto,
   SetupProfileDto,
+  UpdateCustomerProfileDto,
   VerifyEmailDto,
 } from './dto/auth.dto';
 
@@ -72,8 +83,8 @@ export class AuthService {
     }
 
     const passwordHash = await this.passwordService.hash(dto.password);
-    const rawToken = generateOpaqueToken(32);
-    const tokenHash = sha256Hex(rawToken);
+    const otpCode = generateNumericOtp(6);
+    const tokenHash = sha256Hex(`${dto.email}:${otpCode}`);
     const expiresAt = new Date(Date.now() + EMAIL_VERIFY_TTL_MS);
 
     const createdUser = await this.databaseService.db.transaction(
@@ -110,13 +121,13 @@ export class AuthService {
     );
 
     const webUrl = this.configService.getOrThrow<string>('APP_WEB_URL');
-    const verifyUrl = `${webUrl}/verify-email?token=${encodeURIComponent(rawToken)}`;
+    const verifyUrl = `${webUrl}/verify-email?email=${encodeURIComponent(createdUser.email)}&token=${encodeURIComponent(otpCode)}`;
 
     await this.emailProvider.sendEmail({
       to: createdUser.email,
-      subject: 'Welcome to PaySplit — Verify your email',
-      text: `Hi ${createdUser.firstName}, verify your PaySplit email by visiting: ${verifyUrl}`,
-      html: `<p>Hi ${createdUser.firstName},</p><p>Verify your PaySplit email address to get started:</p><p><a href="${verifyUrl}">Verify Email</a></p>`,
+      subject: `${otpCode} is your PaySplit verification code`,
+      text: `Hi ${createdUser.firstName},\n\nYour 6-digit PaySplit verification code is: ${otpCode}\n\nOr click this link to verify immediately: ${verifyUrl}`,
+      html: `<div style="font-family:sans-serif;max-width:480px;margin:0 auto;padding:24px;"><p>Hi ${createdUser.firstName},</p><p>Use this 6-digit code to verify your PaySplit email address:</p><div style="margin:20px 0;padding:16px;border-radius:12px;background:#f1f5f9;text-align:center;font-size:28px;font-weight:700;letter-spacing:8px;color:#0f172a;">${otpCode}</div><p>Or <a href="${verifyUrl}">verify automatically with one click</a>.</p></div>`,
       idempotencyKey: `welcome-verify:${createdUser.id}`,
     });
 
@@ -145,7 +156,9 @@ export class AuthService {
   }
 
   async verifyEmail(dto: VerifyEmailDto, meta: RequestMetadata) {
-    const tokenHash = sha256Hex(dto.token);
+    const candidateHashes = dto.email
+      ? [sha256Hex(`${dto.email}:${dto.token}`), sha256Hex(dto.token)]
+      : [sha256Hex(dto.token)];
     const now = new Date();
 
     const [record] = await this.databaseService.db
@@ -156,7 +169,7 @@ export class AuthService {
         consumedAt: emailVerificationTokens.consumedAt,
       })
       .from(emailVerificationTokens)
-      .where(eq(emailVerificationTokens.tokenHash, tokenHash))
+      .where(inArray(emailVerificationTokens.tokenHash, candidateHashes))
       .limit(1);
 
     if (!record || record.consumedAt !== null || record.expiresAt <= now) {
@@ -209,8 +222,8 @@ export class AuthService {
       .limit(1);
 
     if (user && user.emailVerifiedAt === null) {
-      const rawToken = generateOpaqueToken(32);
-      const tokenHash = sha256Hex(rawToken);
+      const otpCode = generateNumericOtp(6);
+      const tokenHash = sha256Hex(`${user.email}:${otpCode}`);
       const now = new Date();
       const expiresAt = new Date(now.getTime() + EMAIL_VERIFY_TTL_MS);
 
@@ -233,13 +246,13 @@ export class AuthService {
       });
 
       const webUrl = this.configService.getOrThrow<string>('APP_WEB_URL');
-      const verifyUrl = `${webUrl}/verify-email?token=${encodeURIComponent(rawToken)}`;
+      const verifyUrl = `${webUrl}/verify-email?email=${encodeURIComponent(user.email)}&token=${encodeURIComponent(otpCode)}`;
 
       await this.emailProvider.sendEmail({
         to: user.email,
-        subject: 'PaySplit — Verify your email address',
-        text: `Hi ${user.firstName}, verify your PaySplit email by visiting: ${verifyUrl}`,
-        html: `<p>Hi ${user.firstName},</p><p><a href="${verifyUrl}">Verify Email</a></p>`,
+        subject: `${otpCode} is your PaySplit verification code`,
+        text: `Hi ${user.firstName},\n\nYour new 6-digit PaySplit verification code is: ${otpCode}\n\nOr click this link to verify immediately: ${verifyUrl}`,
+        html: `<div style="font-family:sans-serif;max-width:480px;margin:0 auto;padding:24px;"><p>Hi ${user.firstName},</p><p>Your new 6-digit verification code is:</p><div style="margin:20px 0;padding:16px;border-radius:12px;background:#f1f5f9;text-align:center;font-size:28px;font-weight:700;letter-spacing:8px;color:#0f172a;">${otpCode}</div><p>Or <a href="${verifyUrl}">verify automatically with one click</a>.</p></div>`,
         idempotencyKey: `resend-verify:${user.id}:${tokenHash.slice(0, 16)}`,
       });
 
@@ -503,8 +516,8 @@ export class AuthService {
       .limit(1);
 
     if (user) {
-      const rawToken = generateOpaqueToken(32);
-      const tokenHash = sha256Hex(rawToken);
+      const otpCode = generateNumericOtp(6);
+      const tokenHash = sha256Hex(`${user.email}:${otpCode}`);
       const now = new Date();
       const expiresAt = new Date(now.getTime() + PASSWORD_RESET_TTL_MS);
 
@@ -527,13 +540,13 @@ export class AuthService {
       });
 
       const webUrl = this.configService.getOrThrow<string>('APP_WEB_URL');
-      const resetUrl = `${webUrl}/reset-password?token=${encodeURIComponent(rawToken)}`;
+      const resetUrl = `${webUrl}/reset-password?email=${encodeURIComponent(user.email)}&token=${encodeURIComponent(otpCode)}`;
 
       await this.emailProvider.sendEmail({
         to: user.email,
-        subject: 'PaySplit — Password reset request',
-        text: `Hi ${user.firstName}, reset your PaySplit password here: ${resetUrl}`,
-        html: `<p>Hi ${user.firstName},</p><p><a href="${resetUrl}">Reset Password</a></p>`,
+        subject: `${otpCode} is your PaySplit password reset code`,
+        text: `Hi ${user.firstName},\n\nYour 6-digit password reset code is: ${otpCode}\n\nOr open this link to reset your password: ${resetUrl}`,
+        html: `<div style="font-family:sans-serif;max-width:480px;margin:0 auto;padding:24px;"><p>Hi ${user.firstName},</p><p>Use this 6-digit code to reset your PaySplit password:</p><div style="margin:20px 0;padding:16px;border-radius:12px;background:#f1f5f9;text-align:center;font-size:28px;font-weight:700;letter-spacing:8px;color:#0f172a;">${otpCode}</div><p>Or <a href="${resetUrl}">reset your password directly</a>.</p></div>`,
         idempotencyKey: `pwd-reset:${user.id}:${tokenHash.slice(0, 16)}`,
       });
 
@@ -555,7 +568,9 @@ export class AuthService {
   }
 
   async resetPassword(dto: ResetPasswordDto, meta: RequestMetadata) {
-    const tokenHash = sha256Hex(dto.token);
+    const candidateHashes = dto.email
+      ? [sha256Hex(`${dto.email}:${dto.token}`), sha256Hex(dto.token)]
+      : [sha256Hex(dto.token)];
     const now = new Date();
 
     const [record] = await this.databaseService.db
@@ -566,7 +581,7 @@ export class AuthService {
       .from(passwordResetTokens)
       .where(
         and(
-          eq(passwordResetTokens.tokenHash, tokenHash),
+          inArray(passwordResetTokens.tokenHash, candidateHashes),
           isNull(passwordResetTokens.consumedAt),
           gt(passwordResetTokens.expiresAt, now),
         ),
@@ -750,6 +765,427 @@ export class AuthService {
       ...updated,
       note: 'Expected salary date is an estimate and does not independently trigger a split.',
     };
+  }
+
+  async updateCustomerProfile(
+    userId: string,
+    dto: UpdateCustomerProfileDto,
+    meta: RequestMetadata,
+  ) {
+    let normalizedPhone: string | undefined;
+    if (dto.countryCode && dto.phoneNumber) {
+      const parsed = normalizeCountryPhone(dto.countryCode, dto.phoneNumber);
+      if (!parsed) {
+        throw new BadRequestException({
+          code: 'INVALID_PHONE_NUMBER',
+          message: 'Phone number does not match the selected country format.',
+        });
+      }
+      normalizedPhone = parsed;
+    }
+
+    const now = new Date();
+    const [updated] = await this.databaseService.db
+      .update(users)
+      .set({
+        ...(dto.firstName !== undefined ? { firstName: dto.firstName } : {}),
+        ...(dto.lastName !== undefined ? { lastName: dto.lastName } : {}),
+        ...(dto.countryCode !== undefined
+          ? { countryCode: dto.countryCode }
+          : {}),
+        ...(normalizedPhone !== undefined
+          ? { phoneNumber: normalizedPhone }
+          : {}),
+        ...(dto.expectedSalaryDay !== undefined
+          ? { expectedSalaryDay: dto.expectedSalaryDay }
+          : {}),
+        updatedAt: now,
+      })
+      .where(eq(users.id, userId))
+      .returning({ id: users.id });
+
+    if (!updated) {
+      throw new NotFoundException({
+        code: 'USER_NOT_FOUND',
+        message: 'Customer account not found.',
+      });
+    }
+
+    await this.auditLogger.record({
+      actorType: 'customer',
+      actorId: userId,
+      action: 'CUSTOMER_PROFILE_UPDATED',
+      resourceType: 'user',
+      resourceId: userId,
+      requestId: meta.requestId,
+      ipAddress: meta.ipAddress,
+    });
+
+    return this.getMe(userId);
+  }
+
+  async changePassword(
+    userId: string,
+    dto: ChangePasswordDto,
+    meta: RequestMetadata,
+    currentRefreshToken?: string,
+  ) {
+    const [user] = await this.databaseService.db
+      .select({
+        id: users.id,
+        passwordHash: users.passwordHash,
+      })
+      .from(users)
+      .where(eq(users.id, userId))
+      .limit(1);
+
+    if (!user) {
+      throw new NotFoundException({
+        code: 'USER_NOT_FOUND',
+        message: 'Customer account not found.',
+      });
+    }
+
+    const matches = await this.passwordService.verify(
+      user.passwordHash,
+      dto.currentPassword,
+    );
+    if (!matches) {
+      throw new UnauthorizedException({
+        code: 'CURRENT_PASSWORD_INCORRECT',
+        message: 'Current password is incorrect.',
+      });
+    }
+
+    const currentFamilyId = await this.resolveSessionFamilyId(
+      userId,
+      currentRefreshToken,
+    );
+
+    const newHash = await this.passwordService.hash(dto.newPassword);
+    const now = new Date();
+
+    await this.databaseService.db.transaction(async (tx) => {
+      await tx
+        .update(users)
+        .set({ passwordHash: newHash, updatedAt: now })
+        .where(eq(users.id, userId));
+
+      await tx
+        .update(refreshTokens)
+        .set({ revokedAt: now })
+        .where(
+          currentFamilyId
+            ? and(
+                eq(refreshTokens.userId, userId),
+                isNull(refreshTokens.revokedAt),
+                ne(refreshTokens.familyId, currentFamilyId),
+              )
+            : and(
+                eq(refreshTokens.userId, userId),
+                isNull(refreshTokens.revokedAt),
+              ),
+        );
+    });
+
+    await this.auditLogger.record({
+      actorType: 'customer',
+      actorId: userId,
+      action: 'USER_PASSWORD_CHANGED',
+      resourceType: 'user',
+      resourceId: userId,
+      requestId: meta.requestId,
+      ipAddress: meta.ipAddress,
+    });
+
+    return {
+      message: currentFamilyId
+        ? 'Password updated successfully. Other active sessions have been signed out.'
+        : 'Password updated successfully.',
+    };
+  }
+
+  async listActiveSessions(userId: string, currentRefreshToken?: string) {
+    const now = new Date();
+    const currentFamilyId = await this.resolveSessionFamilyId(
+      userId,
+      currentRefreshToken,
+    );
+
+    const rows = await this.databaseService.db
+      .select({
+        id: refreshTokens.id,
+        familyId: refreshTokens.familyId,
+        ipAddress: refreshTokens.ipAddress,
+        userAgent: refreshTokens.userAgent,
+        createdAt: refreshTokens.createdAt,
+        expiresAt: refreshTokens.expiresAt,
+      })
+      .from(refreshTokens)
+      .where(
+        and(
+          eq(refreshTokens.userId, userId),
+          isNull(refreshTokens.revokedAt),
+          gt(refreshTokens.expiresAt, now),
+        ),
+      )
+      .orderBy(desc(refreshTokens.createdAt));
+
+    const seenFamilies = new Set<string>();
+    const sessions = [];
+    for (const row of rows) {
+      if (seenFamilies.has(row.familyId)) {
+        continue;
+      }
+      seenFamilies.add(row.familyId);
+      sessions.push({
+        familyId: row.familyId,
+        deviceName: this.formatDeviceLabel(row.userAgent),
+        userAgent: row.userAgent,
+        ipAddress: row.ipAddress ?? 'Unknown IP',
+        lastActiveAt: row.createdAt,
+        expiresAt: row.expiresAt,
+        isCurrent:
+          currentFamilyId !== null
+            ? row.familyId === currentFamilyId
+            : sessions.length === 0,
+      });
+    }
+
+    return { sessions };
+  }
+
+  async revokeSession(
+    userId: string,
+    familyId: string,
+    meta: RequestMetadata,
+  ) {
+    const now = new Date();
+    const revoked = await this.databaseService.db
+      .update(refreshTokens)
+      .set({ revokedAt: now })
+      .where(
+        and(
+          eq(refreshTokens.userId, userId),
+          eq(refreshTokens.familyId, familyId),
+          isNull(refreshTokens.revokedAt),
+        ),
+      )
+      .returning({ id: refreshTokens.id });
+
+    if (revoked.length === 0) {
+      throw new NotFoundException({
+        code: 'SESSION_NOT_FOUND',
+        message: 'Active session not found.',
+      });
+    }
+
+    await this.auditLogger.record({
+      actorType: 'customer',
+      actorId: userId,
+      action: 'SESSION_REVOKED',
+      resourceType: 'refresh_token_family',
+      resourceId: familyId,
+      requestId: meta.requestId,
+      ipAddress: meta.ipAddress,
+    });
+
+    return { revoked: true, familyId };
+  }
+
+  async logoutAllDevices(userId: string, meta: RequestMetadata) {
+    const now = new Date();
+    await this.databaseService.db
+      .update(refreshTokens)
+      .set({ revokedAt: now })
+      .where(
+        and(
+          eq(refreshTokens.userId, userId),
+          isNull(refreshTokens.revokedAt),
+        ),
+      );
+
+    await this.auditLogger.record({
+      actorType: 'customer',
+      actorId: userId,
+      action: 'ALL_SESSIONS_REVOKED',
+      resourceType: 'user',
+      resourceId: userId,
+      requestId: meta.requestId,
+      ipAddress: meta.ipAddress,
+    });
+
+    return { message: 'All active devices have been signed out.' };
+  }
+
+  async deleteAccount(
+    userId: string,
+    dto: DeleteAccountDto,
+    meta: RequestMetadata,
+  ) {
+    const [user] = await this.databaseService.db
+      .select({
+        id: users.id,
+        passwordHash: users.passwordHash,
+      })
+      .from(users)
+      .where(eq(users.id, userId))
+      .limit(1);
+
+    if (!user) {
+      throw new NotFoundException({
+        code: 'USER_NOT_FOUND',
+        message: 'Customer account not found.',
+      });
+    }
+
+    const matches = await this.passwordService.verify(
+      user.passwordHash,
+      dto.currentPassword,
+    );
+    if (!matches) {
+      throw new UnauthorizedException({
+        code: 'CURRENT_PASSWORD_INCORRECT',
+        message: 'Current password is incorrect.',
+      });
+    }
+
+    const nonZeroAccounts = await this.databaseService.db
+      .select({
+        accountId: ledgerAccounts.id,
+        balance: sql<string>`COALESCE(SUM(CASE WHEN ${ledgerEntries.entryType} = 'credit' THEN ${ledgerEntries.amountMinor} ELSE -${ledgerEntries.amountMinor} END), 0)`,
+      })
+      .from(ledgerAccounts)
+      .leftJoin(ledgerEntries, eq(ledgerEntries.accountId, ledgerAccounts.id))
+      .leftJoin(
+        ledgerTransactions,
+        and(
+          eq(ledgerEntries.transactionId, ledgerTransactions.id),
+          eq(ledgerTransactions.status, 'posted'),
+        ),
+      )
+      .where(eq(ledgerAccounts.userId, userId))
+      .groupBy(ledgerAccounts.id);
+
+    const hasRemainingFunds = nonZeroAccounts.some(
+      (account) => BigInt(account.balance ?? '0') > 0n,
+    );
+    if (hasRemainingFunds) {
+      throw new ConflictException({
+        code: 'ACCOUNT_BALANCE_NON_ZERO',
+        message:
+          'Please transfer or clear your remaining wallet and salary balances before deleting your account.',
+      });
+    }
+
+    const now = new Date();
+    const disabledPasswordHash = await this.passwordService.hash(
+      generateOpaqueToken(48),
+    );
+    const closedEmail = `closed+${user.id}@deleted.paysplit.local`;
+
+    await this.databaseService.db.transaction(async (tx) => {
+      await tx
+        .update(splitRules)
+        .set({ status: 'paused', updatedAt: now })
+        .where(
+          and(
+            eq(splitRules.userId, userId),
+            eq(splitRules.status, 'active'),
+          ),
+        );
+
+      await tx
+        .update(refreshTokens)
+        .set({ revokedAt: now })
+        .where(
+          and(
+            eq(refreshTokens.userId, userId),
+            isNull(refreshTokens.revokedAt),
+          ),
+        );
+
+      await tx
+        .update(users)
+        .set({
+          firstName: 'Closed',
+          lastName: 'Account',
+          email: closedEmail,
+          phoneNumber: null,
+          passwordHash: disabledPasswordHash,
+          updatedAt: now,
+        })
+        .where(eq(users.id, userId));
+    });
+
+    await this.auditLogger.record({
+      actorType: 'customer',
+      actorId: userId,
+      action: 'USER_ACCOUNT_CLOSED',
+      resourceType: 'user',
+      resourceId: userId,
+      requestId: meta.requestId,
+      ipAddress: meta.ipAddress,
+    });
+
+    return {
+      closed: true,
+      message: 'Your PaySplit account has been closed.',
+    };
+  }
+
+  private async resolveSessionFamilyId(
+    userId: string,
+    rawRefreshToken?: string,
+  ): Promise<string | null> {
+    if (!rawRefreshToken) {
+      return null;
+    }
+
+    const tokenHash = sha256Hex(rawRefreshToken);
+    const [row] = await this.databaseService.db
+      .select({ familyId: refreshTokens.familyId })
+      .from(refreshTokens)
+      .where(
+        and(
+          eq(refreshTokens.userId, userId),
+          eq(refreshTokens.tokenHash, tokenHash),
+          isNull(refreshTokens.revokedAt),
+        ),
+      )
+      .limit(1);
+
+    return row?.familyId ?? null;
+  }
+
+  private formatDeviceLabel(userAgent: string | null): string {
+    if (!userAgent) {
+      return 'PaySplit Web Session';
+    }
+    const ua = userAgent.toLowerCase();
+    const browser = ua.includes('edg/')
+      ? 'Edge'
+      : ua.includes('chrome/')
+        ? 'Chrome'
+        : ua.includes('firefox/')
+          ? 'Firefox'
+          : ua.includes('safari/')
+            ? 'Safari'
+            : 'Browser';
+    const os = ua.includes('iphone')
+      ? 'iPhone'
+      : ua.includes('ipad')
+        ? 'iPad'
+        : ua.includes('android')
+          ? 'Android'
+          : ua.includes('windows')
+            ? 'Windows'
+            : ua.includes('mac os')
+              ? 'macOS'
+              : ua.includes('linux')
+                ? 'Linux'
+                : 'Device';
+    return `${browser} on ${os}`;
   }
 
   private computeOnboardingStep(user: {

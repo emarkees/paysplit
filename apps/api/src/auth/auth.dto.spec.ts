@@ -1,8 +1,12 @@
 import {
+  changePasswordSchema,
   expectedSalaryDateSchema,
   normalizeCountryPhone,
   registerSchema,
+  resetPasswordSchema,
   setupProfileSchema,
+  updateCustomerProfileSchema,
+  verifyEmailSchema,
 } from './dto/auth.dto';
 
 describe('auth.dto schemas & phone validation', () => {
@@ -64,5 +68,54 @@ describe('auth.dto schemas & phone validation', () => {
     expect(
       expectedSalaryDateSchema.safeParse({ expectedSalaryDay: 32 }).success,
     ).toBe(false);
+  });
+
+  it('validates profile updates and password change payloads', () => {
+    expect(
+      updateCustomerProfileSchema.safeParse({
+        firstName: 'Paul',
+        countryCode: 'NG',
+        phoneNumber: '08034567890',
+        expectedSalaryDay: 28,
+      }).success,
+    ).toBe(true);
+
+    expect(updateCustomerProfileSchema.safeParse({}).success).toBe(false);
+
+    expect(
+      changePasswordSchema.safeParse({
+        currentPassword: 'OldPassword!2025',
+        newPassword: 'NewPassword!2026',
+      }).success,
+    ).toBe(true);
+
+    expect(
+      changePasswordSchema.safeParse({
+        currentPassword: 'SamePassword!2026',
+        newPassword: 'SamePassword!2026',
+      }).success,
+    ).toBe(false);
+
+    expect(
+      verifyEmailSchema.safeParse({
+        email: 'Progress@Gmail.com',
+        token: '141234',
+      }).success,
+    ).toBe(true);
+
+    expect(
+      verifyEmailSchema.safeParse({
+        token: '14123',
+      }).success,
+    ).toBe(false);
+
+    expect(
+      resetPasswordSchema.safeParse({
+        email: 'progress@gmail.com',
+        token: '141234',
+        newPassword: 'NewPassword!2026',
+        confirmPassword: 'NewPassword!2026',
+      }).success,
+    ).toBe(true);
   });
 });

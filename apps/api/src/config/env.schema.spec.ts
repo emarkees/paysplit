@@ -17,6 +17,14 @@ describe('validateEnv', () => {
     expect(parsed.PORT).toBe(4000);
     expect(parsed.THROTTLE_LIMIT).toBe(100);
     expect(parsed.TRUST_PROXY).toBe(false);
+
+    const gmailParsed = validateEnv({
+      ...validEnv,
+      EMAIL_PROVIDER: 'gmail',
+      GMAIL_USER: 'paysplit@gmail.com',
+      GMAIL_APP_PASSWORD: 'abcd efgh ijkl mnop',
+    });
+    expect(gmailParsed.EMAIL_PROVIDER).toBe('gmail');
   });
 
   it('fails fast when required secrets or encryption key are invalid', () => {

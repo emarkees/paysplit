@@ -32,6 +32,13 @@ import { RegisterPage } from '@/pages/onboarding/RegisterPage';
 import { ResetPasswordPage } from '@/pages/onboarding/ResetPasswordPage';
 import { SplashPage } from '@/pages/onboarding/SplashPage';
 import { VerifyEmailPage } from '@/pages/onboarding/VerifyEmailPage';
+import { AccountDetailsPage } from '@/pages/profile/AccountDetailsPage';
+import { ChangePasswordPage } from '@/pages/profile/ChangePasswordPage';
+import { DeviceManagementPage } from '@/pages/profile/DeviceManagementPage';
+import { NotificationPreferencesPage } from '@/pages/profile/NotificationPreferencesPage';
+import { ProfileDetailsPage } from '@/pages/profile/ProfileDetailsPage';
+import { ProfilePage } from '@/pages/profile/ProfilePage';
+import { TwoFactorPage } from '@/pages/profile/TwoFactorPage';
 import { CreateBeneficiaryStepPage } from '@/pages/setup/CreateBeneficiaryStepPage';
 import { CreateSplitRuleStepPage } from '@/pages/setup/CreateSplitRuleStepPage';
 import { CreateWalletStepPage } from '@/pages/setup/CreateWalletStepPage';
@@ -235,6 +242,64 @@ export function App() {
               element={
                 <ProtectedRoute>
                   <SplitRuleDetailPage />
+                </ProtectedRoute>
+              }
+            />
+
+            {/* Customer Profile & Settings Routes */}
+            <Route
+              path="/profile"
+              element={
+                <ProtectedRoute>
+                  <ProfilePage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/profile/details"
+              element={
+                <ProtectedRoute>
+                  <ProfileDetailsPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/profile/account-details"
+              element={
+                <ProtectedRoute>
+                  <AccountDetailsPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/profile/notifications"
+              element={
+                <ProtectedRoute>
+                  <NotificationPreferencesPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/profile/change-password"
+              element={
+                <ProtectedRoute>
+                  <ChangePasswordPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/profile/devices"
+              element={
+                <ProtectedRoute>
+                  <DeviceManagementPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/profile/two-factor"
+              element={
+                <ProtectedRoute>
+                  <TwoFactorPage />
                 </ProtectedRoute>
               }
             />

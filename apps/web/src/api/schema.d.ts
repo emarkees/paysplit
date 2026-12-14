@@ -150,7 +150,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Verify customer email using verification token */
+        /** Verify customer email using 6-digit OTP code or token */
         post: operations["AuthController_verifyEmail"];
         delete?: never;
         options?: never;
@@ -274,7 +274,8 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        patch?: never;
+        /** Update customer profile details and payday estimate */
+        patch: operations["AuthController_updateCustomerProfile"];
         trace?: never;
     };
     "/api/v1/auth/profile": {
@@ -309,6 +310,91 @@ export interface paths {
         head?: never;
         /** Set or update expected monthly salary day 1-31 (FR-08) */
         patch: operations["AuthController_updateExpectedSalaryDate"];
+        trace?: never;
+    };
+    "/api/v1/auth/change-password": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Change authenticated customer password */
+        post: operations["AuthController_changePassword"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/sessions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List active signed-in device sessions */
+        get: operations["AuthController_listActiveSessions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/sessions/{familyId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Sign out a specific active device session */
+        delete: operations["AuthController_revokeSession"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/logout-all": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Sign out all active devices for the customer */
+        post: operations["AuthController_logoutAllDevices"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/delete-account": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Close customer account after password & zero-balance verification */
+        post: operations["AuthController_deleteAccount"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/v1/admin/auth/login": {
@@ -1113,6 +1199,8 @@ export interface components {
             emailDisbursementReceipts?: boolean;
             emailMonthlySummary?: boolean;
             inAppUpdates?: boolean;
+            pushNotifications?: boolean;
+            smsNotifications?: boolean;
         };
         RegisterDto: {
             firstName: string;
@@ -1122,6 +1210,7 @@ export interface components {
             confirmPassword: string;
         };
         VerifyEmailDto: {
+            email?: string;
             token: string;
         };
         ResendVerificationDto: {
@@ -1138,6 +1227,7 @@ export interface components {
             email: string;
         };
         ResetPasswordDto: {
+            email?: string;
             token: string;
             newPassword: unknown & unknown & unknown & unknown;
             confirmPassword: string;
@@ -1148,6 +1238,21 @@ export interface components {
         };
         ExpectedSalaryDateDto: {
             expectedSalaryDay: number;
+        };
+        UpdateCustomerProfileDto: {
+            firstName?: string;
+            lastName?: string;
+            countryCode?: string;
+            phoneNumber?: string;
+            expectedSalaryDay?: number | null;
+        };
+        ChangePasswordDto: {
+            currentPassword: string;
+            newPassword: unknown & unknown & unknown & unknown;
+            confirmPassword?: string;
+        };
+        DeleteAccountDto: {
+            currentPassword: string;
         };
         AdminLoginDto: {
             email: string;
@@ -1801,6 +1906,27 @@ export interface operations {
             };
         };
     };
+    AuthController_updateCustomerProfile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateCustomerProfileDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     AuthController_setupProfile: {
         parameters: {
             query?: never;
@@ -1832,6 +1958,101 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["ExpectedSalaryDateDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AuthController_changePassword: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChangePasswordDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AuthController_listActiveSessions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AuthController_revokeSession: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                familyId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AuthController_logoutAllDevices: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AuthController_deleteAccount: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DeleteAccountDto"];
             };
         };
         responses: {
