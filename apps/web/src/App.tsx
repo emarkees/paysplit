@@ -13,6 +13,10 @@ import { AuthProvider } from '@/context/AuthContext';
 import { HomepagePage } from '@/pages/dashboard/HomepagePage';
 import { NotificationsPage } from '@/pages/dashboard/NotificationsPage';
 import { TabPlaceholderPage } from '@/pages/dashboard/TabPlaceholderPage';
+import { BeneficiaryDetailPage } from '@/pages/destinations/BeneficiaryDetailPage';
+import { DestinationsPage } from '@/pages/destinations/DestinationsPage';
+import { WalletActivitiesPage } from '@/pages/destinations/WalletActivitiesPage';
+import { WalletDetailPage } from '@/pages/destinations/WalletDetailPage';
 import { HistoryPage } from '@/pages/history/HistoryPage';
 import { TransactionDetailPage } from '@/pages/history/TransactionDetailPage';
 import { BiometricsLivenessPage } from '@/pages/kyc/BiometricsLivenessPage';
@@ -189,12 +193,31 @@ export function App() {
               path="/destinations"
               element={
                 <ProtectedRoute>
-                  <TabPlaceholderPage
-                    title="Wallets & Beneficiaries"
-                    description="Manage your goal Wallets and external bank Beneficiaries here once you share the Destination Figma screens."
-                    actionLabel="Create Wallet or Beneficiary"
-                    actionTo="/onboarding/setup/wallet"
-                  />
+                  <DestinationsPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/destinations/activities"
+              element={
+                <ProtectedRoute>
+                  <WalletActivitiesPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/destinations/wallets/:id"
+              element={
+                <ProtectedRoute>
+                  <WalletDetailPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/destinations/beneficiaries/:id"
+              element={
+                <ProtectedRoute>
+                  <BeneficiaryDetailPage />
                 </ProtectedRoute>
               }
             />
