@@ -18,6 +18,8 @@ export interface UserNotificationPreferences {
   emailDisbursementReceipts: boolean;
   emailMonthlySummary: boolean;
   inAppUpdates: boolean;
+  pushNotifications?: boolean;
+  smsNotifications?: boolean;
 }
 
 export const users = pgTable(
