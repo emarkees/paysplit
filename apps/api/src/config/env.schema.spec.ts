@@ -18,13 +18,12 @@ describe('validateEnv', () => {
     expect(parsed.THROTTLE_LIMIT).toBe(100);
     expect(parsed.TRUST_PROXY).toBe(false);
 
-    const gmailParsed = validateEnv({
+    const resendParsed = validateEnv({
       ...validEnv,
-      EMAIL_PROVIDER: 'gmail',
-      GMAIL_USER: 'paysplit@gmail.com',
-      GMAIL_APP_PASSWORD: 'abcd efgh ijkl mnop',
+      EMAIL_PROVIDER: 'resend',
+      RESEND_API_KEY: 're_test_key',
     });
-    expect(gmailParsed.EMAIL_PROVIDER).toBe('gmail');
+    expect(resendParsed.EMAIL_PROVIDER).toBe('resend');
   });
 
   it('fails fast when required secrets or encryption key are invalid', () => {
