@@ -1,5 +1,6 @@
-import { Check, Star } from 'lucide-react';
+import { Star } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
+import { SuccessBadge } from '@/components/onboarding/SuccessBadge';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/context/useAuth';
@@ -36,9 +37,7 @@ export function AccountCreatedPage() {
         />
 
         <div className="relative flex flex-col items-center">
-          <div className="flex size-24 items-center justify-center rounded-full bg-gradient-to-b from-[#1d9bf0] to-[#0b3b66] shadow-lg shadow-sky-500/20">
-            <Check className="size-11 stroke-[3] text-white" />
-          </div>
+          <SuccessBadge />
 
           <h1 className="mt-6 text-center text-2xl font-bold tracking-tight text-slate-900">
             Welcome to PaySplit, {displayName}
