@@ -99,3 +99,23 @@ function extractReadableMessage(
 
   return fallbackMessage;
 }
+
+export interface OpenApiResult {
+  data?: unknown;
+  error?: unknown;
+  response: Response;
+}
+
+/**
+ * Shared helper for `openapi-fetch` responses. Throws a structured `ApiClientError`
+ * when the backend returned a non-2xx response payload.
+ */
+export function unwrapApiResult<T>(
+  result: OpenApiResult,
+  fallbackMessage: string,
+): T {
+  if (result.error !== undefined) {
+    throw toApiClientError(result.error, fallbackMessage, result.response.status);
+  }
+  return result.data as T;
+}
