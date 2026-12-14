@@ -71,6 +71,9 @@ importers:
       drizzle-orm:
         specifier: ^0.45.4
         version: 0.45.4(@opentelemetry/api@1.10.0)(@types/pg@8.23.1)(pg@8.23.1)
+      express:
+        specifier: 5.2.1
+        version: 5.2.1(supports-color@10.2.2)
       helmet:
         specifier: ^8.3.0
         version: 8.3.0
