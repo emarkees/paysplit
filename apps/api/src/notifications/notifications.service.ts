@@ -204,8 +204,20 @@ export class NotificationsService {
       });
     }
 
+    const optional = {
+      emailSalaryAlerts: user.notificationPreferences.emailSalaryAlerts,
+      emailDisbursementReceipts:
+        user.notificationPreferences.emailDisbursementReceipts,
+      emailMonthlySummary: user.notificationPreferences.emailMonthlySummary,
+      inAppUpdates: user.notificationPreferences.inAppUpdates,
+      pushNotifications:
+        user.notificationPreferences.pushNotifications ??
+        user.notificationPreferences.inAppUpdates,
+      smsNotifications: user.notificationPreferences.smsNotifications ?? false,
+    };
+
     return {
-      optional: user.notificationPreferences,
+      optional,
       mandatoryNotices: [
         'security_alerts',
         'verification_updates',
@@ -232,6 +244,12 @@ export class NotificationsService {
         : {}),
       ...(dto.inAppUpdates !== undefined
         ? { inAppUpdates: dto.inAppUpdates }
+        : {}),
+      ...(dto.pushNotifications !== undefined
+        ? { pushNotifications: dto.pushNotifications }
+        : {}),
+      ...(dto.smsNotifications !== undefined
+        ? { smsNotifications: dto.smsNotifications }
         : {}),
     };
 

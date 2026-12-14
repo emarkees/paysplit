@@ -5,6 +5,8 @@ describe('Notifications DTOs', () => {
     expect(
       updateNotificationPreferencesSchema.safeParse({
         emailMonthlySummary: false,
+        pushNotifications: true,
+        smsNotifications: false,
       }).success,
     ).toBe(true);
 
