@@ -1,8 +1,10 @@
 import {
+  changePasswordSchema,
   expectedSalaryDateSchema,
   normalizeCountryPhone,
   registerSchema,
   setupProfileSchema,
+  updateCustomerProfileSchema,
 } from './dto/auth.dto';
 
 describe('auth.dto schemas & phone validation', () => {
@@ -63,6 +65,33 @@ describe('auth.dto schemas & phone validation', () => {
     ).toBe(false);
     expect(
       expectedSalaryDateSchema.safeParse({ expectedSalaryDay: 32 }).success,
+    ).toBe(false);
+  });
+
+  it('validates profile updates and password change payloads', () => {
+    expect(
+      updateCustomerProfileSchema.safeParse({
+        firstName: 'Paul',
+        countryCode: 'NG',
+        phoneNumber: '08034567890',
+        expectedSalaryDay: 28,
+      }).success,
+    ).toBe(true);
+
+    expect(updateCustomerProfileSchema.safeParse({}).success).toBe(false);
+
+    expect(
+      changePasswordSchema.safeParse({
+        currentPassword: 'OldPassword!2025',
+        newPassword: 'NewPassword!2026',
+      }).success,
+    ).toBe(true);
+
+    expect(
+      changePasswordSchema.safeParse({
+        currentPassword: 'SamePassword!2026',
+        newPassword: 'SamePassword!2026',
+      }).success,
     ).toBe(false);
   });
 });
