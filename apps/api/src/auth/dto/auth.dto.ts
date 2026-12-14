@@ -35,7 +35,14 @@ export const registerSchema = z
 export class RegisterDto extends createZodDto(registerSchema) {}
 
 export const verifyEmailSchema = z.strictObject({
-  token: z.string().trim().min(16, 'Verification token is invalid'),
+  email: emailSchema.optional(),
+  token: z
+    .string()
+    .trim()
+    .refine(
+      (value) => /^\d{6}$/.test(value) || value.length >= 16,
+      'Enter the 6-digit verification code from your email',
+    ),
 });
 
 export class VerifyEmailDto extends createZodDto(verifyEmailSchema) {}
@@ -69,7 +76,14 @@ export class ForgotPasswordDto extends createZodDto(forgotPasswordSchema) {}
 
 export const resetPasswordSchema = z
   .strictObject({
-    token: z.string().trim().min(16, 'Reset token is invalid'),
+    email: emailSchema.optional(),
+    token: z
+      .string()
+      .trim()
+      .refine(
+        (value) => /^\d{6}$/.test(value) || value.length >= 16,
+        'Enter the 6-digit reset code from your email',
+      ),
     newPassword: strongPasswordSchema,
     confirmPassword: z.string().min(1, 'Confirm password is required'),
   })
