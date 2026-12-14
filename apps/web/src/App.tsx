@@ -10,6 +10,10 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { AuthProvider } from '@/context/AuthContext';
+import { BiometricsLivenessPage } from '@/pages/kyc/BiometricsLivenessPage';
+import { IdentityVerificationPage } from '@/pages/kyc/IdentityVerificationPage';
+import { KycSuccessPage } from '@/pages/kyc/KycSuccessPage';
+import { ProfileBasicsPage } from '@/pages/kyc/ProfileBasicsPage';
 import { AccountCreatedPage } from '@/pages/onboarding/AccountCreatedPage';
 import { CheckEmailPage } from '@/pages/onboarding/CheckEmailPage';
 import { ForgotPasswordPage } from '@/pages/onboarding/ForgotPasswordPage';
@@ -52,8 +56,8 @@ function AdminPortalPlaceholder() {
 }
 
 /**
- * Root PaySplit web router connecting customer onboarding, protected
- * customer screens, and the separate admin portal route.
+ * Root PaySplit web router connecting customer onboarding, Profile & KYC
+ * verification screens, protected dashboard views, and the separate admin portal.
  */
 export function App() {
   return (
@@ -72,12 +76,12 @@ export function App() {
             <Route path="/reset-password" element={<ResetPasswordPage />} />
             <Route path="/onboarding/welcome" element={<AccountCreatedPage />} />
 
-            {/* Protected Customer Onboarding & Dashboard Routes */}
+            {/* Protected Profile & KYC Verification Flow */}
             <Route
               path="/onboarding/profile"
               element={
                 <ProtectedRoute>
-                  <OnboardingDashboardPage section="profile" />
+                  <ProfileBasicsPage />
                 </ProtectedRoute>
               }
             />
@@ -85,7 +89,23 @@ export function App() {
               path="/onboarding/kyc"
               element={
                 <ProtectedRoute>
-                  <OnboardingDashboardPage section="kyc" />
+                  <IdentityVerificationPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/onboarding/kyc/liveness"
+              element={
+                <ProtectedRoute>
+                  <BiometricsLivenessPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/onboarding/kyc/success"
+              element={
+                <ProtectedRoute>
+                  <KycSuccessPage />
                 </ProtectedRoute>
               }
             />
@@ -93,7 +113,7 @@ export function App() {
               path="/dashboard"
               element={
                 <ProtectedRoute>
-                  <OnboardingDashboardPage section="overview" />
+                  <OnboardingDashboardPage />
                 </ProtectedRoute>
               }
             />

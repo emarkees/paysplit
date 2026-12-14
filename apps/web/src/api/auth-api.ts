@@ -1,4 +1,4 @@
-import { toApiClientError } from './api-error';
+import { unwrapApiResult } from './api-error';
 import { customerApi } from './client';
 import type { components } from './schema';
 
@@ -70,26 +70,6 @@ export interface MessageResponse {
 export interface VerifyEmailResponse {
   verified: boolean;
   message: string;
-}
-
-interface OpenApiResult {
-  data?: unknown;
-  error?: unknown;
-  response: Response;
-}
-
-/**
- * Unwraps an `openapi-fetch` response and converts any backend error payload
- * into a structured `ApiClientError` with HTTP status and machine error code.
- */
-function unwrapApiResult<T>(
-  result: OpenApiResult,
-  fallbackMessage: string,
-): T {
-  if (result.error !== undefined) {
-    throw toApiClientError(result.error, fallbackMessage, result.response.status);
-  }
-  return result.data as T;
 }
 
 /**
