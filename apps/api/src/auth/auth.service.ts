@@ -10,11 +10,15 @@ import {
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
-import { and, desc, eq, gt, isNull, ne, sql } from 'drizzle-orm';
+import { and, desc, eq, gt, inArray, isNull, ne, sql } from 'drizzle-orm';
 import { AUDIT_LOGGER, AuditLoggerPort } from '../common/audit/audit.port';
 import { AuthenticatedCustomer } from '../common/guards/auth-context.types';
 import { PasswordService } from '../common/security/password.service';
-import { generateOpaqueToken, sha256Hex } from '../common/security/token.utils';
+import {
+  generateNumericOtp,
+  generateOpaqueToken,
+  sha256Hex,
+} from '../common/security/token.utils';
 import { DatabaseService } from '../db/database.service';
 import {
   emailVerificationTokens,
@@ -79,8 +83,8 @@ export class AuthService {
     }
 
     const passwordHash = await this.passwordService.hash(dto.password);
-    const rawToken = generateOpaqueToken(32);
-    const tokenHash = sha256Hex(rawToken);
+    const otpCode = generateNumericOtp(6);
+    const tokenHash = sha256Hex(`${dto.email}:${otpCode}`);
     const expiresAt = new Date(Date.now() + EMAIL_VERIFY_TTL_MS);
 
     const createdUser = await this.databaseService.db.transaction(
@@ -117,13 +121,13 @@ export class AuthService {
     );
 
     const webUrl = this.configService.getOrThrow<string>('APP_WEB_URL');
-    const verifyUrl = `${webUrl}/verify-email?token=${encodeURIComponent(rawToken)}`;
+    const verifyUrl = `${webUrl}/verify-email?email=${encodeURIComponent(createdUser.email)}&token=${encodeURIComponent(otpCode)}`;
 
     await this.emailProvider.sendEmail({
       to: createdUser.email,
-      subject: 'Welcome to PaySplit — Verify your email',
-      text: `Hi ${createdUser.firstName}, verify your PaySplit email by visiting: ${verifyUrl}`,
-      html: `<p>Hi ${createdUser.firstName},</p><p>Verify your PaySplit email address to get started:</p><p><a href="${verifyUrl}">Verify Email</a></p>`,
+      subject: `${otpCode} is your PaySplit verification code`,
+      text: `Hi ${createdUser.firstName},\n\nYour 6-digit PaySplit verification code is: ${otpCode}\n\nOr click this link to verify immediately: ${verifyUrl}`,
+      html: `<div style="font-family:sans-serif;max-width:480px;margin:0 auto;padding:24px;"><p>Hi ${createdUser.firstName},</p><p>Use this 6-digit code to verify your PaySplit email address:</p><div style="margin:20px 0;padding:16px;border-radius:12px;background:#f1f5f9;text-align:center;font-size:28px;font-weight:700;letter-spacing:8px;color:#0f172a;">${otpCode}</div><p>Or <a href="${verifyUrl}">verify automatically with one click</a>.</p></div>`,
       idempotencyKey: `welcome-verify:${createdUser.id}`,
     });
 
@@ -152,7 +156,9 @@ export class AuthService {
   }
 
   async verifyEmail(dto: VerifyEmailDto, meta: RequestMetadata) {
-    const tokenHash = sha256Hex(dto.token);
+    const candidateHashes = dto.email
+      ? [sha256Hex(`${dto.email}:${dto.token}`), sha256Hex(dto.token)]
+      : [sha256Hex(dto.token)];
     const now = new Date();
 
     const [record] = await this.databaseService.db
@@ -163,7 +169,7 @@ export class AuthService {
         consumedAt: emailVerificationTokens.consumedAt,
       })
       .from(emailVerificationTokens)
-      .where(eq(emailVerificationTokens.tokenHash, tokenHash))
+      .where(inArray(emailVerificationTokens.tokenHash, candidateHashes))
       .limit(1);
 
     if (!record || record.consumedAt !== null || record.expiresAt <= now) {
@@ -216,8 +222,8 @@ export class AuthService {
       .limit(1);
 
     if (user && user.emailVerifiedAt === null) {
-      const rawToken = generateOpaqueToken(32);
-      const tokenHash = sha256Hex(rawToken);
+      const otpCode = generateNumericOtp(6);
+      const tokenHash = sha256Hex(`${user.email}:${otpCode}`);
       const now = new Date();
       const expiresAt = new Date(now.getTime() + EMAIL_VERIFY_TTL_MS);
 
@@ -240,13 +246,13 @@ export class AuthService {
       });
 
       const webUrl = this.configService.getOrThrow<string>('APP_WEB_URL');
-      const verifyUrl = `${webUrl}/verify-email?token=${encodeURIComponent(rawToken)}`;
+      const verifyUrl = `${webUrl}/verify-email?email=${encodeURIComponent(user.email)}&token=${encodeURIComponent(otpCode)}`;
 
       await this.emailProvider.sendEmail({
         to: user.email,
-        subject: 'PaySplit — Verify your email address',
-        text: `Hi ${user.firstName}, verify your PaySplit email by visiting: ${verifyUrl}`,
-        html: `<p>Hi ${user.firstName},</p><p><a href="${verifyUrl}">Verify Email</a></p>`,
+        subject: `${otpCode} is your PaySplit verification code`,
+        text: `Hi ${user.firstName},\n\nYour new 6-digit PaySplit verification code is: ${otpCode}\n\nOr click this link to verify immediately: ${verifyUrl}`,
+        html: `<div style="font-family:sans-serif;max-width:480px;margin:0 auto;padding:24px;"><p>Hi ${user.firstName},</p><p>Your new 6-digit verification code is:</p><div style="margin:20px 0;padding:16px;border-radius:12px;background:#f1f5f9;text-align:center;font-size:28px;font-weight:700;letter-spacing:8px;color:#0f172a;">${otpCode}</div><p>Or <a href="${verifyUrl}">verify automatically with one click</a>.</p></div>`,
         idempotencyKey: `resend-verify:${user.id}:${tokenHash.slice(0, 16)}`,
       });
 
@@ -510,8 +516,8 @@ export class AuthService {
       .limit(1);
 
     if (user) {
-      const rawToken = generateOpaqueToken(32);
-      const tokenHash = sha256Hex(rawToken);
+      const otpCode = generateNumericOtp(6);
+      const tokenHash = sha256Hex(`${user.email}:${otpCode}`);
       const now = new Date();
       const expiresAt = new Date(now.getTime() + PASSWORD_RESET_TTL_MS);
 
@@ -534,13 +540,13 @@ export class AuthService {
       });
 
       const webUrl = this.configService.getOrThrow<string>('APP_WEB_URL');
-      const resetUrl = `${webUrl}/reset-password?token=${encodeURIComponent(rawToken)}`;
+      const resetUrl = `${webUrl}/reset-password?email=${encodeURIComponent(user.email)}&token=${encodeURIComponent(otpCode)}`;
 
       await this.emailProvider.sendEmail({
         to: user.email,
-        subject: 'PaySplit — Password reset request',
-        text: `Hi ${user.firstName}, reset your PaySplit password here: ${resetUrl}`,
-        html: `<p>Hi ${user.firstName},</p><p><a href="${resetUrl}">Reset Password</a></p>`,
+        subject: `${otpCode} is your PaySplit password reset code`,
+        text: `Hi ${user.firstName},\n\nYour 6-digit password reset code is: ${otpCode}\n\nOr open this link to reset your password: ${resetUrl}`,
+        html: `<div style="font-family:sans-serif;max-width:480px;margin:0 auto;padding:24px;"><p>Hi ${user.firstName},</p><p>Use this 6-digit code to reset your PaySplit password:</p><div style="margin:20px 0;padding:16px;border-radius:12px;background:#f1f5f9;text-align:center;font-size:28px;font-weight:700;letter-spacing:8px;color:#0f172a;">${otpCode}</div><p>Or <a href="${resetUrl}">reset your password directly</a>.</p></div>`,
         idempotencyKey: `pwd-reset:${user.id}:${tokenHash.slice(0, 16)}`,
       });
 
@@ -562,7 +568,9 @@ export class AuthService {
   }
 
   async resetPassword(dto: ResetPasswordDto, meta: RequestMetadata) {
-    const tokenHash = sha256Hex(dto.token);
+    const candidateHashes = dto.email
+      ? [sha256Hex(`${dto.email}:${dto.token}`), sha256Hex(dto.token)]
+      : [sha256Hex(dto.token)];
     const now = new Date();
 
     const [record] = await this.databaseService.db
@@ -573,7 +581,7 @@ export class AuthService {
       .from(passwordResetTokens)
       .where(
         and(
-          eq(passwordResetTokens.tokenHash, tokenHash),
+          inArray(passwordResetTokens.tokenHash, candidateHashes),
           isNull(passwordResetTokens.consumedAt),
           gt(passwordResetTokens.expiresAt, now),
         ),

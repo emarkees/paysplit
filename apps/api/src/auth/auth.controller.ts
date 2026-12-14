@@ -57,8 +57,8 @@ export class AuthController {
 
   @Post('verify-email')
   @HttpCode(HttpStatus.OK)
-  @Throttle({ default: { limit: 15, ttl: 60000 } })
-  @ApiOperation({ summary: 'Verify customer email using verification token' })
+  @Throttle({ default: { limit: 8, ttl: 60000 } })
+  @ApiOperation({ summary: 'Verify customer email using 6-digit OTP code or token' })
   verifyEmail(@Body() dto: VerifyEmailDto, @Req() req: RequestWithContext) {
     return this.authService.verifyEmail(dto, extractMeta(req));
   }
