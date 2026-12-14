@@ -23,6 +23,10 @@ import { RegisterPage } from '@/pages/onboarding/RegisterPage';
 import { ResetPasswordPage } from '@/pages/onboarding/ResetPasswordPage';
 import { SplashPage } from '@/pages/onboarding/SplashPage';
 import { VerifyEmailPage } from '@/pages/onboarding/VerifyEmailPage';
+import { CreateBeneficiaryStepPage } from '@/pages/setup/CreateBeneficiaryStepPage';
+import { CreateSplitRuleStepPage } from '@/pages/setup/CreateSplitRuleStepPage';
+import { CreateWalletStepPage } from '@/pages/setup/CreateWalletStepPage';
+import { IncomeInfoPage } from '@/pages/setup/IncomeInfoPage';
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -57,7 +61,7 @@ function AdminPortalPlaceholder() {
 
 /**
  * Root PaySplit web router connecting customer onboarding, Profile & KYC
- * verification screens, protected dashboard views, and the separate admin portal.
+ * verification, Setup Checklist, protected dashboard views, and the admin portal.
  */
 export function App() {
   return (
@@ -109,6 +113,41 @@ export function App() {
                 </ProtectedRoute>
               }
             />
+
+            {/* Protected 4-Step Setup Checklist Flow */}
+            <Route
+              path="/onboarding/setup"
+              element={
+                <ProtectedRoute>
+                  <IncomeInfoPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/onboarding/setup/wallet"
+              element={
+                <ProtectedRoute>
+                  <CreateWalletStepPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/onboarding/setup/beneficiary"
+              element={
+                <ProtectedRoute>
+                  <CreateBeneficiaryStepPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/onboarding/setup/split-rule"
+              element={
+                <ProtectedRoute>
+                  <CreateSplitRuleStepPage />
+                </ProtectedRoute>
+              }
+            />
+
             <Route
               path="/dashboard"
               element={

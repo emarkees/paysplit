@@ -85,7 +85,7 @@ export function KycSuccessPage() {
             asChild
             className="h-12 w-full rounded-xl bg-[#33A7F5] text-sm font-semibold text-white shadow-none hover:bg-[#2396e3]"
           >
-            <Link to="/dashboard">Continue to Setup Checklist</Link>
+            <Link to="/onboarding/setup">Continue to Setup Checklist</Link>
           </Button>
         </footer>
       </main>

@@ -1,7 +1,18 @@
 import { useEffect, useState } from 'react';
-import { ArrowRight, LogOut, ShieldCheck, UserCheck } from 'lucide-react';
-import { Link, useNavigate } from 'react-router-dom';
+import {
+  ArrowRight,
+  GitBranch,
+  LogOut,
+  ShieldCheck,
+  UserCheck,
+} from 'lucide-react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { fetchKycStatus, type KycStatusResponse } from '@/api/kyc-api';
+import {
+  listBeneficiaries,
+  listSplitRules,
+  listWallets,
+} from '@/api/setup-api';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -13,32 +24,58 @@ import {
 } from '@/components/ui/card';
 import { useAuth } from '@/context/useAuth';
 
+interface DashboardLocationState {
+  setupCompletedMessage?: string;
+}
+
 /**
- * Authenticated customer dashboard landing screen showing live profile & KYC
- * progress until the Dashboard, Wallets, Beneficiaries, and Split Rules Figma screens are added.
+ * Authenticated customer dashboard landing screen showing live profile, KYC,
+ * and Setup Checklist counts until the main Dashboard, Wallets, and Split Rules screens are added.
  */
 export function OnboardingDashboardPage() {
+  const location = useLocation();
   const navigate = useNavigate();
   const { user, signOut } = useAuth();
+  const state = (location.state as DashboardLocationState | null) ?? {};
+
   const [kycOverview, setKycOverview] = useState<KycStatusResponse | null>(
     null,
   );
+  const [setupCounts, setSetupCounts] = useState({
+    wallets: 0,
+    beneficiaries: 0,
+    rules: 0,
+  });
 
   useEffect(() => {
     let active = true;
 
-    async function loadStatus() {
+    async function loadOverview() {
       try {
-        const result = await fetchKycStatus();
-        if (active) {
-          setKycOverview(result);
+        const [kycResult, walletsList, beneficiariesList, rulesList] =
+          await Promise.all([
+            fetchKycStatus(),
+            listWallets(),
+            listBeneficiaries(),
+            listSplitRules(),
+          ]);
+
+        if (!active) {
+          return;
         }
+
+        setKycOverview(kycResult);
+        setSetupCounts({
+          wallets: walletsList.length,
+          beneficiaries: beneficiariesList.length,
+          rules: rulesList.length,
+        });
       } catch {
         // Non-blocking overview fetch.
       }
     }
 
-    void loadStatus();
+    void loadOverview();
     return () => {
       active = false;
     };
@@ -88,12 +125,21 @@ export function OnboardingDashboardPage() {
           </div>
         </header>
 
+        {state.setupCompletedMessage ? (
+          <div
+            role="status"
+            className="rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs font-medium text-emerald-800"
+          >
+            {state.setupCompletedMessage}
+          </div>
+        ) : null}
+
         <Card>
           <CardHeader>
             <div className="flex items-center gap-2">
               <UserCheck className="size-5 text-[#33A7F5]" />
               <CardTitle className="text-base">
-                Profile &amp; Identity Verification
+                Step 1: Profile &amp; Identity Verification
               </CardTitle>
             </div>
             <CardDescription>
@@ -144,15 +190,60 @@ export function OnboardingDashboardPage() {
         <Card>
           <CardHeader>
             <div className="flex items-center gap-2">
-              <ShieldCheck className="size-5 text-[#33A7F5]" />
+              <GitBranch className="size-5 text-[#33A7F5]" />
               <CardTitle className="text-base">
-                Setup Checklist (Dashboard, Wallets &amp; Split Rules Next)
+                Step 2: Setup Checklist (Salary Partitions)
               </CardTitle>
             </div>
             <CardDescription>
-              {kycApproved
-                ? 'Your identity is approved. Ready for the Setup Checklist, Dashboard, Salary Account, Wallets, Beneficiaries, and Split Rules screens.'
-                : 'Complete KYC approval first to unlock automated salary splitting and external beneficiary transfers.'}
+              Configure your expected payday, first Wallet, external
+              Beneficiary, and first automated Split Rule.
+            </CardDescription>
+          </CardHeader>
+
+          <CardContent className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-wrap gap-2 text-xs">
+              <Badge variant="outline">
+                Payday:{' '}
+                {user?.expectedSalaryDay
+                  ? `Day ${user.expectedSalaryDay}`
+                  : 'Not set'}
+              </Badge>
+              <Badge variant="outline">Wallets: {setupCounts.wallets}</Badge>
+              <Badge variant="outline">
+                Beneficiaries: {setupCounts.beneficiaries}
+              </Badge>
+              <Badge variant="outline">
+                Split Rules: {setupCounts.rules}
+              </Badge>
+            </div>
+
+            <Button
+              asChild
+              size="sm"
+              className="gap-1.5 bg-[#33A7F5] text-white hover:bg-[#2396e3]"
+            >
+              <Link to="/onboarding/setup">
+                {setupCounts.rules > 0
+                  ? 'Add Another Partition'
+                  : 'Start Setup Checklist'}
+                <ArrowRight className="size-3.5" />
+              </Link>
+            </Button>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <div className="flex items-center gap-2">
+              <ShieldCheck className="size-5 text-[#33A7F5]" />
+              <CardTitle className="text-base">
+                Main Dashboard &amp; Statements Coming Next
+              </CardTitle>
+            </div>
+            <CardDescription>
+              Share the Dashboard, Wallets, Beneficiaries, Run Now, and
+              Transactions Figma screens whenever ready.
             </CardDescription>
           </CardHeader>
         </Card>
