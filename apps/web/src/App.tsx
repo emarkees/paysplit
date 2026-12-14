@@ -12,13 +12,14 @@ import {
 import { AuthProvider } from '@/context/AuthContext';
 import { HomepagePage } from '@/pages/dashboard/HomepagePage';
 import { NotificationsPage } from '@/pages/dashboard/NotificationsPage';
-import { TabPlaceholderPage } from '@/pages/dashboard/TabPlaceholderPage';
 import { BeneficiaryDetailPage } from '@/pages/destinations/BeneficiaryDetailPage';
 import { DestinationsPage } from '@/pages/destinations/DestinationsPage';
 import { WalletActivitiesPage } from '@/pages/destinations/WalletActivitiesPage';
 import { WalletDetailPage } from '@/pages/destinations/WalletDetailPage';
 import { HistoryPage } from '@/pages/history/HistoryPage';
 import { TransactionDetailPage } from '@/pages/history/TransactionDetailPage';
+import { SplitRuleDetailPage } from '@/pages/splits/SplitRuleDetailPage';
+import { SplitRulesPage } from '@/pages/splits/SplitRulesPage';
 import { BiometricsLivenessPage } from '@/pages/kyc/BiometricsLivenessPage';
 import { IdentityVerificationPage } from '@/pages/kyc/IdentityVerificationPage';
 import { KycSuccessPage } from '@/pages/kyc/KycSuccessPage';
@@ -225,12 +226,15 @@ export function App() {
               path="/split-rules"
               element={
                 <ProtectedRoute>
-                  <TabPlaceholderPage
-                    title="Split Rules & Run Now"
-                    description="View priority rules, pause/resume allocations, and trigger manual Run Now splits once you share the Split Rules Figma screens."
-                    actionLabel="Add Split Rule"
-                    actionTo="/onboarding/setup/split-rule"
-                  />
+                  <SplitRulesPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/split-rules/:id"
+              element={
+                <ProtectedRoute>
+                  <SplitRuleDetailPage />
                 </ProtectedRoute>
               }
             />
