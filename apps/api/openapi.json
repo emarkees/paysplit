@@ -515,7 +515,7 @@
             "description": ""
           }
         },
-        "summary": "Verify customer email using verification token",
+        "summary": "Verify customer email using 6-digit OTP code or token",
         "tags": [
           "Customer Auth & Profile"
         ]
@@ -2871,9 +2871,11 @@
       "VerifyEmailDto": {
         "type": "object",
         "properties": {
+          "email": {
+            "type": "string"
+          },
           "token": {
-            "type": "string",
-            "minLength": 16
+            "type": "string"
           }
         },
         "required": [
@@ -2938,9 +2940,11 @@
       "ResetPasswordDto": {
         "type": "object",
         "properties": {
+          "email": {
+            "type": "string"
+          },
           "token": {
-            "type": "string",
-            "minLength": 16
+            "type": "string"
           },
           "newPassword": {
             "minLength": 8,

@@ -150,7 +150,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Verify customer email using verification token */
+        /** Verify customer email using 6-digit OTP code or token */
         post: operations["AuthController_verifyEmail"];
         delete?: never;
         options?: never;
@@ -1210,6 +1210,7 @@ export interface components {
             confirmPassword: string;
         };
         VerifyEmailDto: {
+            email?: string;
             token: string;
         };
         ResendVerificationDto: {
@@ -1226,6 +1227,7 @@ export interface components {
             email: string;
         };
         ResetPasswordDto: {
+            email?: string;
             token: string;
             newPassword: unknown & unknown & unknown & unknown;
             confirmPassword: string;
