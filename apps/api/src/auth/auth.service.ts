@@ -10,7 +10,7 @@ import {
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
-import { and, eq, gt, isNull } from 'drizzle-orm';
+import { and, desc, eq, gt, isNull, ne, sql } from 'drizzle-orm';
 import { AUDIT_LOGGER, AuditLoggerPort } from '../common/audit/audit.port';
 import { AuthenticatedCustomer } from '../common/guards/auth-context.types';
 import { PasswordService } from '../common/security/password.service';
@@ -18,12 +18,18 @@ import { generateOpaqueToken, sha256Hex } from '../common/security/token.utils';
 import { DatabaseService } from '../db/database.service';
 import {
   emailVerificationTokens,
+  ledgerAccounts,
+  ledgerEntries,
+  ledgerTransactions,
   passwordResetTokens,
   refreshTokens,
+  splitRules,
   users,
 } from '../db/schema';
 import { EMAIL_PROVIDER, EmailProvider } from '../notifications/email.port';
 import {
+  ChangePasswordDto,
+  DeleteAccountDto,
   ExpectedSalaryDateDto,
   ForgotPasswordDto,
   LoginDto,
@@ -33,6 +39,7 @@ import {
   ResendVerificationDto,
   ResetPasswordDto,
   SetupProfileDto,
+  UpdateCustomerProfileDto,
   VerifyEmailDto,
 } from './dto/auth.dto';
 
@@ -750,6 +757,427 @@ export class AuthService {
       ...updated,
       note: 'Expected salary date is an estimate and does not independently trigger a split.',
     };
+  }
+
+  async updateCustomerProfile(
+    userId: string,
+    dto: UpdateCustomerProfileDto,
+    meta: RequestMetadata,
+  ) {
+    let normalizedPhone: string | undefined;
+    if (dto.countryCode && dto.phoneNumber) {
+      const parsed = normalizeCountryPhone(dto.countryCode, dto.phoneNumber);
+      if (!parsed) {
+        throw new BadRequestException({
+          code: 'INVALID_PHONE_NUMBER',
+          message: 'Phone number does not match the selected country format.',
+        });
+      }
+      normalizedPhone = parsed;
+    }
+
+    const now = new Date();
+    const [updated] = await this.databaseService.db
+      .update(users)
+      .set({
+        ...(dto.firstName !== undefined ? { firstName: dto.firstName } : {}),
+        ...(dto.lastName !== undefined ? { lastName: dto.lastName } : {}),
+        ...(dto.countryCode !== undefined
+          ? { countryCode: dto.countryCode }
+          : {}),
+        ...(normalizedPhone !== undefined
+          ? { phoneNumber: normalizedPhone }
+          : {}),
+        ...(dto.expectedSalaryDay !== undefined
+          ? { expectedSalaryDay: dto.expectedSalaryDay }
+          : {}),
+        updatedAt: now,
+      })
+      .where(eq(users.id, userId))
+      .returning({ id: users.id });
+
+    if (!updated) {
+      throw new NotFoundException({
+        code: 'USER_NOT_FOUND',
+        message: 'Customer account not found.',
+      });
+    }
+
+    await this.auditLogger.record({
+      actorType: 'customer',
+      actorId: userId,
+      action: 'CUSTOMER_PROFILE_UPDATED',
+      resourceType: 'user',
+      resourceId: userId,
+      requestId: meta.requestId,
+      ipAddress: meta.ipAddress,
+    });
+
+    return this.getMe(userId);
+  }
+
+  async changePassword(
+    userId: string,
+    dto: ChangePasswordDto,
+    meta: RequestMetadata,
+    currentRefreshToken?: string,
+  ) {
+    const [user] = await this.databaseService.db
+      .select({
+        id: users.id,
+        passwordHash: users.passwordHash,
+      })
+      .from(users)
+      .where(eq(users.id, userId))
+      .limit(1);
+
+    if (!user) {
+      throw new NotFoundException({
+        code: 'USER_NOT_FOUND',
+        message: 'Customer account not found.',
+      });
+    }
+
+    const matches = await this.passwordService.verify(
+      user.passwordHash,
+      dto.currentPassword,
+    );
+    if (!matches) {
+      throw new UnauthorizedException({
+        code: 'CURRENT_PASSWORD_INCORRECT',
+        message: 'Current password is incorrect.',
+      });
+    }
+
+    const currentFamilyId = await this.resolveSessionFamilyId(
+      userId,
+      currentRefreshToken,
+    );
+
+    const newHash = await this.passwordService.hash(dto.newPassword);
+    const now = new Date();
+
+    await this.databaseService.db.transaction(async (tx) => {
+      await tx
+        .update(users)
+        .set({ passwordHash: newHash, updatedAt: now })
+        .where(eq(users.id, userId));
+
+      await tx
+        .update(refreshTokens)
+        .set({ revokedAt: now })
+        .where(
+          currentFamilyId
+            ? and(
+                eq(refreshTokens.userId, userId),
+                isNull(refreshTokens.revokedAt),
+                ne(refreshTokens.familyId, currentFamilyId),
+              )
+            : and(
+                eq(refreshTokens.userId, userId),
+                isNull(refreshTokens.revokedAt),
+              ),
+        );
+    });
+
+    await this.auditLogger.record({
+      actorType: 'customer',
+      actorId: userId,
+      action: 'USER_PASSWORD_CHANGED',
+      resourceType: 'user',
+      resourceId: userId,
+      requestId: meta.requestId,
+      ipAddress: meta.ipAddress,
+    });
+
+    return {
+      message: currentFamilyId
+        ? 'Password updated successfully. Other active sessions have been signed out.'
+        : 'Password updated successfully.',
+    };
+  }
+
+  async listActiveSessions(userId: string, currentRefreshToken?: string) {
+    const now = new Date();
+    const currentFamilyId = await this.resolveSessionFamilyId(
+      userId,
+      currentRefreshToken,
+    );
+
+    const rows = await this.databaseService.db
+      .select({
+        id: refreshTokens.id,
+        familyId: refreshTokens.familyId,
+        ipAddress: refreshTokens.ipAddress,
+        userAgent: refreshTokens.userAgent,
+        createdAt: refreshTokens.createdAt,
+        expiresAt: refreshTokens.expiresAt,
+      })
+      .from(refreshTokens)
+      .where(
+        and(
+          eq(refreshTokens.userId, userId),
+          isNull(refreshTokens.revokedAt),
+          gt(refreshTokens.expiresAt, now),
+        ),
+      )
+      .orderBy(desc(refreshTokens.createdAt));
+
+    const seenFamilies = new Set<string>();
+    const sessions = [];
+    for (const row of rows) {
+      if (seenFamilies.has(row.familyId)) {
+        continue;
+      }
+      seenFamilies.add(row.familyId);
+      sessions.push({
+        familyId: row.familyId,
+        deviceName: this.formatDeviceLabel(row.userAgent),
+        userAgent: row.userAgent,
+        ipAddress: row.ipAddress ?? 'Unknown IP',
+        lastActiveAt: row.createdAt,
+        expiresAt: row.expiresAt,
+        isCurrent:
+          currentFamilyId !== null
+            ? row.familyId === currentFamilyId
+            : sessions.length === 0,
+      });
+    }
+
+    return { sessions };
+  }
+
+  async revokeSession(
+    userId: string,
+    familyId: string,
+    meta: RequestMetadata,
+  ) {
+    const now = new Date();
+    const revoked = await this.databaseService.db
+      .update(refreshTokens)
+      .set({ revokedAt: now })
+      .where(
+        and(
+          eq(refreshTokens.userId, userId),
+          eq(refreshTokens.familyId, familyId),
+          isNull(refreshTokens.revokedAt),
+        ),
+      )
+      .returning({ id: refreshTokens.id });
+
+    if (revoked.length === 0) {
+      throw new NotFoundException({
+        code: 'SESSION_NOT_FOUND',
+        message: 'Active session not found.',
+      });
+    }
+
+    await this.auditLogger.record({
+      actorType: 'customer',
+      actorId: userId,
+      action: 'SESSION_REVOKED',
+      resourceType: 'refresh_token_family',
+      resourceId: familyId,
+      requestId: meta.requestId,
+      ipAddress: meta.ipAddress,
+    });
+
+    return { revoked: true, familyId };
+  }
+
+  async logoutAllDevices(userId: string, meta: RequestMetadata) {
+    const now = new Date();
+    await this.databaseService.db
+      .update(refreshTokens)
+      .set({ revokedAt: now })
+      .where(
+        and(
+          eq(refreshTokens.userId, userId),
+          isNull(refreshTokens.revokedAt),
+        ),
+      );
+
+    await this.auditLogger.record({
+      actorType: 'customer',
+      actorId: userId,
+      action: 'ALL_SESSIONS_REVOKED',
+      resourceType: 'user',
+      resourceId: userId,
+      requestId: meta.requestId,
+      ipAddress: meta.ipAddress,
+    });
+
+    return { message: 'All active devices have been signed out.' };
+  }
+
+  async deleteAccount(
+    userId: string,
+    dto: DeleteAccountDto,
+    meta: RequestMetadata,
+  ) {
+    const [user] = await this.databaseService.db
+      .select({
+        id: users.id,
+        passwordHash: users.passwordHash,
+      })
+      .from(users)
+      .where(eq(users.id, userId))
+      .limit(1);
+
+    if (!user) {
+      throw new NotFoundException({
+        code: 'USER_NOT_FOUND',
+        message: 'Customer account not found.',
+      });
+    }
+
+    const matches = await this.passwordService.verify(
+      user.passwordHash,
+      dto.currentPassword,
+    );
+    if (!matches) {
+      throw new UnauthorizedException({
+        code: 'CURRENT_PASSWORD_INCORRECT',
+        message: 'Current password is incorrect.',
+      });
+    }
+
+    const nonZeroAccounts = await this.databaseService.db
+      .select({
+        accountId: ledgerAccounts.id,
+        balance: sql<string>`COALESCE(SUM(CASE WHEN ${ledgerEntries.entryType} = 'credit' THEN ${ledgerEntries.amountMinor} ELSE -${ledgerEntries.amountMinor} END), 0)`,
+      })
+      .from(ledgerAccounts)
+      .leftJoin(ledgerEntries, eq(ledgerEntries.accountId, ledgerAccounts.id))
+      .leftJoin(
+        ledgerTransactions,
+        and(
+          eq(ledgerEntries.transactionId, ledgerTransactions.id),
+          eq(ledgerTransactions.status, 'posted'),
+        ),
+      )
+      .where(eq(ledgerAccounts.userId, userId))
+      .groupBy(ledgerAccounts.id);
+
+    const hasRemainingFunds = nonZeroAccounts.some(
+      (account) => BigInt(account.balance ?? '0') > 0n,
+    );
+    if (hasRemainingFunds) {
+      throw new ConflictException({
+        code: 'ACCOUNT_BALANCE_NON_ZERO',
+        message:
+          'Please transfer or clear your remaining wallet and salary balances before deleting your account.',
+      });
+    }
+
+    const now = new Date();
+    const disabledPasswordHash = await this.passwordService.hash(
+      generateOpaqueToken(48),
+    );
+    const closedEmail = `closed+${user.id}@deleted.paysplit.local`;
+
+    await this.databaseService.db.transaction(async (tx) => {
+      await tx
+        .update(splitRules)
+        .set({ status: 'paused', updatedAt: now })
+        .where(
+          and(
+            eq(splitRules.userId, userId),
+            eq(splitRules.status, 'active'),
+          ),
+        );
+
+      await tx
+        .update(refreshTokens)
+        .set({ revokedAt: now })
+        .where(
+          and(
+            eq(refreshTokens.userId, userId),
+            isNull(refreshTokens.revokedAt),
+          ),
+        );
+
+      await tx
+        .update(users)
+        .set({
+          firstName: 'Closed',
+          lastName: 'Account',
+          email: closedEmail,
+          phoneNumber: null,
+          passwordHash: disabledPasswordHash,
+          updatedAt: now,
+        })
+        .where(eq(users.id, userId));
+    });
+
+    await this.auditLogger.record({
+      actorType: 'customer',
+      actorId: userId,
+      action: 'USER_ACCOUNT_CLOSED',
+      resourceType: 'user',
+      resourceId: userId,
+      requestId: meta.requestId,
+      ipAddress: meta.ipAddress,
+    });
+
+    return {
+      closed: true,
+      message: 'Your PaySplit account has been closed.',
+    };
+  }
+
+  private async resolveSessionFamilyId(
+    userId: string,
+    rawRefreshToken?: string,
+  ): Promise<string | null> {
+    if (!rawRefreshToken) {
+      return null;
+    }
+
+    const tokenHash = sha256Hex(rawRefreshToken);
+    const [row] = await this.databaseService.db
+      .select({ familyId: refreshTokens.familyId })
+      .from(refreshTokens)
+      .where(
+        and(
+          eq(refreshTokens.userId, userId),
+          eq(refreshTokens.tokenHash, tokenHash),
+          isNull(refreshTokens.revokedAt),
+        ),
+      )
+      .limit(1);
+
+    return row?.familyId ?? null;
+  }
+
+  private formatDeviceLabel(userAgent: string | null): string {
+    if (!userAgent) {
+      return 'PaySplit Web Session';
+    }
+    const ua = userAgent.toLowerCase();
+    const browser = ua.includes('edg/')
+      ? 'Edge'
+      : ua.includes('chrome/')
+        ? 'Chrome'
+        : ua.includes('firefox/')
+          ? 'Firefox'
+          : ua.includes('safari/')
+            ? 'Safari'
+            : 'Browser';
+    const os = ua.includes('iphone')
+      ? 'iPhone'
+      : ua.includes('ipad')
+        ? 'iPad'
+        : ua.includes('android')
+          ? 'Android'
+          : ua.includes('windows')
+            ? 'Windows'
+            : ua.includes('mac os')
+              ? 'macOS'
+              : ua.includes('linux')
+                ? 'Linux'
+                : 'Device';
+    return `${browser} on ${os}`;
   }
 
   private computeOnboardingStep(user: {
