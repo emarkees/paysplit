@@ -1,7 +1,24 @@
 import { unwrapApiResult } from './api-error';
 import { customerApi } from './client';
+import type { components } from './schema';
 
 export type NotificationStatus = 'pending' | 'sent' | 'failed' | 'read';
+export type UpdateNotificationPreferencesPayload =
+  components['schemas']['UpdateNotificationPreferencesDto'];
+
+export interface OptionalNotificationPreferences {
+  emailSalaryAlerts: boolean;
+  emailDisbursementReceipts: boolean;
+  emailMonthlySummary: boolean;
+  inAppUpdates: boolean;
+  pushNotifications: boolean;
+  smsNotifications: boolean;
+}
+
+export interface NotificationPreferencesData {
+  optional: OptionalNotificationPreferences;
+  mandatoryNotices: string[];
+}
 
 export interface InAppNotification {
   id: string;
@@ -51,5 +68,31 @@ export async function markAllNotificationsAsRead(): Promise<{ updated: boolean }
   return unwrapApiResult<{ updated: boolean }>(
     result,
     'Unable to mark notifications as read.',
+  );
+}
+
+/**
+ * Loads the customer's notification channel preferences (FR-24).
+ */
+export async function fetchNotificationPreferences(): Promise<NotificationPreferencesData> {
+  const result = await customerApi.GET('/api/v1/notifications/preferences');
+  return unwrapApiResult<NotificationPreferencesData>(
+    result,
+    'Unable to load notification preferences.',
+  );
+}
+
+/**
+ * Updates optional notification channels for push, SMS, and email alerts (FR-24).
+ */
+export async function updateNotificationPreferences(
+  body: UpdateNotificationPreferencesPayload,
+): Promise<NotificationPreferencesData> {
+  const result = await customerApi.PATCH('/api/v1/notifications/preferences', {
+    body,
+  });
+  return unwrapApiResult<NotificationPreferencesData>(
+    result,
+    'Unable to update notification preferences.',
   );
 }
