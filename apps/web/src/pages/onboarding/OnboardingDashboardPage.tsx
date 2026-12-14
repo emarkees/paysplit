@@ -1,7 +1,7 @@
-import { useState, type FormEvent } from 'react';
-import { LogOut, ShieldCheck, UserCheck } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
-import { updateCustomerProfile } from '@/api/auth-api';
+import { useEffect, useState } from 'react';
+import { ArrowRight, LogOut, ShieldCheck, UserCheck } from 'lucide-react';
+import { Link, useNavigate } from 'react-router-dom';
+import { fetchKycStatus, type KycStatusResponse } from '@/api/kyc-api';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -11,77 +11,55 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { useAuth } from '@/context/useAuth';
 
-interface OnboardingDashboardPageProps {
-  section?: 'overview' | 'profile' | 'kyc';
-}
-
 /**
- * Authenticated customer onboarding landing screen until Dashboard and KYC
- * Figma screens are added. Persists real profile details via `PATCH /api/v1/auth/profile`.
+ * Authenticated customer dashboard landing screen showing live profile & KYC
+ * progress until the Dashboard, Wallets, Beneficiaries, and Split Rules Figma screens are added.
  */
-export function OnboardingDashboardPage({
-  section = 'overview',
-}: OnboardingDashboardPageProps) {
+export function OnboardingDashboardPage() {
   const navigate = useNavigate();
-  const { user, refreshUser, signOut } = useAuth();
-
-  const [countryCode, setCountryCode] = useState(
-    () => user?.countryCode ?? 'NG',
-  );
-  const [phoneNumber, setPhoneNumber] = useState(
-    () => user?.phoneNumber ?? '',
-  );
-  const [isSavingProfile, setIsSavingProfile] = useState(false);
-  const [profileError, setProfileError] = useState<string | null>(null);
-  const [profileSavedMessage, setProfileSavedMessage] = useState<string | null>(
+  const { user, signOut } = useAuth();
+  const [kycOverview, setKycOverview] = useState<KycStatusResponse | null>(
     null,
   );
 
-  async function handleSaveProfile(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setProfileError(null);
-    setProfileSavedMessage(null);
+  useEffect(() => {
+    let active = true;
 
-    if (!countryCode.trim() || !phoneNumber.trim()) {
-      setProfileError('Please enter your country code and phone number.');
-      return;
+    async function loadStatus() {
+      try {
+        const result = await fetchKycStatus();
+        if (active) {
+          setKycOverview(result);
+        }
+      } catch {
+        // Non-blocking overview fetch.
+      }
     }
 
-    setIsSavingProfile(true);
-    try {
-      await updateCustomerProfile({
-        countryCode: countryCode.trim().toUpperCase(),
-        phoneNumber: phoneNumber.trim(),
-      });
-      await refreshUser();
-      setProfileSavedMessage('Profile details saved successfully.');
-    } catch (err) {
-      setProfileError(
-        err instanceof Error ? err.message : 'Unable to save profile details.',
-      );
-    } finally {
-      setIsSavingProfile(false);
-    }
-  }
+    void loadStatus();
+    return () => {
+      active = false;
+    };
+  }, []);
 
   async function handleSignOut() {
     await signOut();
     navigate('/login', { replace: true });
   }
 
-  const onboardingStepLabel = user?.onboardingStep ?? 'profile_setup';
+  const profileCompleted = Boolean(user?.countryCode && user?.phoneNumber);
+  const kycApproved =
+    (kycOverview?.kycStatus ?? user?.kycStatus) === 'approved';
 
   return (
     <div className="min-h-screen bg-slate-50 p-4 sm:p-8">
       <div className="mx-auto max-w-2xl space-y-6">
         <header className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-5">
           <div>
-            <p className="text-xs font-medium uppercase tracking-wider text-primary">
-              PaySplit Onboarding
+            <p className="text-xs font-medium uppercase tracking-wider text-[#33A7F5]">
+              PaySplit Account
             </p>
             <h1 className="mt-0.5 text-xl font-bold text-slate-900">
               Hello, {user?.firstName} {user?.lastName}
@@ -91,7 +69,11 @@ export function OnboardingDashboardPage({
 
           <div className="flex items-center gap-2">
             <Badge variant="secondary" className="capitalize">
-              KYC: {user?.kycStatus?.replace('_', ' ') ?? 'not started'}
+              KYC:{' '}
+              {(kycOverview?.kycStatus ?? user?.kycStatus)?.replace(
+                '_',
+                ' ',
+              ) ?? 'not started'}
             </Badge>
             <Button
               type="button"
@@ -108,92 +90,69 @@ export function OnboardingDashboardPage({
 
         <Card>
           <CardHeader>
-            <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2">
-                <UserCheck className="size-5 text-primary" />
-                <CardTitle className="text-base">
-                  Step 1: Country &amp; Phone Setup
-                </CardTitle>
-              </div>
-              <Badge variant="outline">{onboardingStepLabel}</Badge>
+            <div className="flex items-center gap-2">
+              <UserCheck className="size-5 text-[#33A7F5]" />
+              <CardTitle className="text-base">
+                Profile &amp; Identity Verification
+              </CardTitle>
             </div>
             <CardDescription>
-              Saved to <code>PATCH /api/v1/auth/profile</code>. Initial launch
-              uses Nigeria (<code>NG</code>) for BVN/NIN &amp; local bank rails.
+              {kycOverview?.nextStep ??
+                'Complete your profile basics and identity check to unlock dedicated salary accounts and payouts.'}
             </CardDescription>
           </CardHeader>
 
-          <CardContent>
-            <form onSubmit={handleSaveProfile} className="space-y-4" noValidate>
-              <div className="grid gap-4 sm:grid-cols-3">
-                <div className="space-y-1.5">
-                  <Label htmlFor="profile-country" className="text-xs">
-                    Country (ISO-2)
-                  </Label>
-                  <Input
-                    id="profile-country"
-                    maxLength={2}
-                    placeholder="NG"
-                    value={countryCode}
-                    onChange={(event) =>
-                      setCountryCode(event.target.value.toUpperCase())
-                    }
-                    className="h-11 rounded-xl"
-                  />
-                </div>
+          <CardContent className="flex flex-wrap items-center justify-between gap-3">
+            <div className="text-xs text-slate-600">
+              <p>
+                Country &amp; Phone:{' '}
+                <strong className="text-slate-900">
+                  {profileCompleted
+                    ? `${user?.countryCode} (${user?.phoneNumber})`
+                    : 'Not completed'}
+                </strong>
+              </p>
+            </div>
 
-                <div className="space-y-1.5 sm:col-span-2">
-                  <Label htmlFor="profile-phone" className="text-xs">
-                    Phone Number
-                  </Label>
-                  <Input
-                    id="profile-phone"
-                    type="tel"
-                    placeholder="e.g. 08012345678 or +2348012345678"
-                    value={phoneNumber}
-                    onChange={(event) => setPhoneNumber(event.target.value)}
-                    className="h-11 rounded-xl"
-                  />
-                </div>
-              </div>
-
-              {profileError ? (
-                <p role="alert" className="text-xs text-red-600">
-                  {profileError}
-                </p>
-              ) : null}
-
-              {profileSavedMessage ? (
-                <p role="status" className="text-xs text-emerald-700">
-                  {profileSavedMessage}
-                </p>
-              ) : null}
-
-              <Button
-                type="submit"
-                disabled={isSavingProfile}
-                className="h-11 rounded-xl px-6 text-sm font-semibold shadow-none"
-              >
-                {isSavingProfile ? 'Saving...' : 'Save Profile'}
+            <div className="flex flex-wrap gap-2">
+              <Button asChild variant="outline" size="sm">
+                <Link to="/onboarding/profile">Edit Profile Basics</Link>
               </Button>
-            </form>
+
+              {!kycApproved ? (
+                <Button
+                  asChild
+                  size="sm"
+                  className="gap-1.5 bg-[#33A7F5] text-white hover:bg-[#2396e3]"
+                >
+                  <Link
+                    to={
+                      profileCompleted
+                        ? '/onboarding/kyc'
+                        : '/onboarding/profile'
+                    }
+                  >
+                    Continue KYC
+                    <ArrowRight className="size-3.5" />
+                  </Link>
+                </Button>
+              ) : null}
+            </div>
           </CardContent>
         </Card>
 
         <Card>
           <CardHeader>
             <div className="flex items-center gap-2">
-              <ShieldCheck className="size-5 text-primary" />
+              <ShieldCheck className="size-5 text-[#33A7F5]" />
               <CardTitle className="text-base">
-                {section === 'kyc'
-                  ? 'Identity Verification & Dashboard Next'
-                  : 'Next Up: Identity Verification & Dashboard'}
+                Setup Checklist (Dashboard, Wallets &amp; Split Rules Next)
               </CardTitle>
             </div>
             <CardDescription>
-              Once you share the KYC and Dashboard Figma screens, we will build
-              BVN/NIN + liveness verification, dedicated salary account details,
-              Wallets, Beneficiaries, and Split Rules right here.
+              {kycApproved
+                ? 'Your identity is approved. Ready for the Setup Checklist, Dashboard, Salary Account, Wallets, Beneficiaries, and Split Rules screens.'
+                : 'Complete KYC approval first to unlock automated salary splitting and external beneficiary transfers.'}
             </CardDescription>
           </CardHeader>
         </Card>
