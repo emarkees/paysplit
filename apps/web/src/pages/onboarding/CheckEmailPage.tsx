@@ -1,8 +1,13 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import { MailCheck } from 'lucide-react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { requestPasswordReset, resendVerificationEmail, verifyCustomerEmail } from '@/api/auth-api';
+import {
+  requestPasswordReset,
+  resendVerificationEmail,
+  verifyCustomerEmail,
+} from '@/api/auth-api';
 import { OnboardingShell } from '@/components/onboarding/OnboardingShell';
+import { OtpCodeInput } from '@/components/onboarding/OtpCodeInput';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -13,29 +18,65 @@ interface CheckEmailState {
   purpose?: 'verify-email' | 'reset-password';
 }
 
+const PENDING_EMAIL_KEY = 'paysplit_pending_email_check';
 const RESEND_COOLDOWN_SECONDS = 30;
 
+function readSavedPendingState(): CheckEmailState {
+  try {
+    const raw = sessionStorage.getItem(PENDING_EMAIL_KEY);
+    if (!raw) {
+      return {};
+    }
+    return JSON.parse(raw) as CheckEmailState;
+  } catch {
+    return {};
+  }
+}
+
 /**
- * Matches the Figma "Check Your Email" screen (`media_1797094399770_74f08d97.png`).
- * Because the current backend sends a single-use token link to the inbox,
- * users can click that link directly or paste the token here to verify/continue.
+ * Matches the Figma "Check Your Email" 6-digit OTP screen (`media_1797256287321_c7f3b650.png`).
+ * Supports pasting or auto-filling a copied 6-digit email code and immediately
+ * triggers verification once all 6 digits are entered.
  */
 export function CheckEmailPage() {
   const location = useLocation();
   const navigate = useNavigate();
-  const state = (location.state as CheckEmailState | null) ?? {};
+  const routeState = (location.state as CheckEmailState | null) ?? {};
+  const fallbackState = readSavedPendingState();
 
-  const email = state.email ?? '';
-  const firstName = state.firstName ?? '';
-  const purpose = state.purpose ?? 'verify-email';
+  const initialEmail = routeState.email ?? fallbackState.email ?? '';
+  const firstName = routeState.firstName ?? fallbackState.firstName ?? '';
+  const purpose =
+    routeState.purpose ?? fallbackState.purpose ?? 'verify-email';
   const isResetFlow = purpose === 'reset-password';
 
-  const [token, setToken] = useState('');
+  const [emailInput, setEmailInput] = useState(initialEmail);
+  const [otpCode, setOtpCode] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isResending, setIsResending] = useState(false);
   const [cooldownSeconds, setCooldownSeconds] = useState(0);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
+
+  const submittingCodeRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    if (!routeState.email) {
+      return;
+    }
+    try {
+      sessionStorage.setItem(
+        PENDING_EMAIL_KEY,
+        JSON.stringify({
+          email: routeState.email,
+          firstName: routeState.firstName ?? '',
+          purpose: routeState.purpose ?? 'verify-email',
+        }),
+      );
+    } catch {
+      // Ignore sessionStorage restrictions.
+    }
+  }, [routeState.email, routeState.firstName, routeState.purpose]);
 
   useEffect(() => {
     if (cooldownSeconds <= 0) {
@@ -51,8 +92,72 @@ export function CheckEmailPage() {
     };
   }, [cooldownSeconds]);
 
+  const submitVerificationCode = useCallback(
+    async (rawCode: string) => {
+      const cleanedCode = rawCode.replace(/\D/g, '');
+      const normalizedEmail = emailInput.trim().toLowerCase();
+
+      if (!/^\d{6}$/.test(cleanedCode)) {
+        setErrorMessage('Please enter the 6-digit code sent to your email.');
+        return;
+      }
+
+      if (!normalizedEmail) {
+        setErrorMessage('Please enter your email address before verifying.');
+        return;
+      }
+
+      if (submittingCodeRef.current === cleanedCode) {
+        return;
+      }
+
+      setErrorMessage(null);
+      setStatusMessage(null);
+
+      if (isResetFlow) {
+        navigate(
+          `/reset-password?email=${encodeURIComponent(normalizedEmail)}&token=${encodeURIComponent(cleanedCode)}`,
+        );
+        return;
+      }
+
+      submittingCodeRef.current = cleanedCode;
+      setIsSubmitting(true);
+      try {
+        const result = await verifyCustomerEmail({
+          email: normalizedEmail,
+          token: cleanedCode,
+        });
+        try {
+          sessionStorage.removeItem(PENDING_EMAIL_KEY);
+        } catch {
+          // Ignore storage errors.
+        }
+        navigate('/onboarding/welcome', {
+          replace: true,
+          state: {
+            firstName,
+            email: normalizedEmail,
+            verifiedMessage: result.message,
+          },
+        });
+      } catch (err) {
+        setErrorMessage(
+          err instanceof Error
+            ? err.message
+            : 'Verification code is invalid or expired.',
+        );
+      } finally {
+        submittingCodeRef.current = null;
+        setIsSubmitting(false);
+      }
+    },
+    [emailInput, firstName, isResetFlow, navigate],
+  );
+
   async function handleResend() {
-    if (!email) {
+    const normalizedEmail = emailInput.trim().toLowerCase();
+    if (!normalizedEmail) {
       setErrorMessage('Return to the previous step and enter your email first.');
       return;
     }
@@ -63,8 +168,8 @@ export function CheckEmailPage() {
 
     try {
       const response = isResetFlow
-        ? await requestPasswordReset({ email })
-        : await resendVerificationEmail({ email });
+        ? await requestPasswordReset({ email: normalizedEmail })
+        : await resendVerificationEmail({ email: normalizedEmail });
 
       setStatusMessage(response.message);
       setCooldownSeconds(RESEND_COOLDOWN_SECONDS);
@@ -72,7 +177,7 @@ export function CheckEmailPage() {
       setErrorMessage(
         err instanceof Error
           ? err.message
-          : 'Unable to resend the email right now.',
+          : 'Unable to resend the code right now.',
       );
     } finally {
       setIsResending(false);
@@ -81,42 +186,7 @@ export function CheckEmailPage() {
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setErrorMessage(null);
-    setStatusMessage(null);
-
-    const trimmedToken = token.trim();
-    if (trimmedToken.length < 16) {
-      setErrorMessage(
-        'Please paste the full verification token from your email (or click the link inside the email).',
-      );
-      return;
-    }
-
-    if (isResetFlow) {
-      navigate(`/reset-password?token=${encodeURIComponent(trimmedToken)}`);
-      return;
-    }
-
-    setIsSubmitting(true);
-    try {
-      const result = await verifyCustomerEmail({ token: trimmedToken });
-      navigate('/onboarding/welcome', {
-        replace: true,
-        state: {
-          firstName,
-          email,
-          verifiedMessage: result.message,
-        },
-      });
-    } catch (err) {
-      setErrorMessage(
-        err instanceof Error
-          ? err.message
-          : 'Verification token is invalid or expired.',
-      );
-    } finally {
-      setIsSubmitting(false);
-    }
+    await submitVerificationCode(otpCode);
   }
 
   return (
@@ -126,7 +196,7 @@ export function CheckEmailPage() {
     >
       <div className="space-y-6">
         <div className="flex flex-col items-center text-center">
-          <div className="mb-4 inline-flex size-12 items-center justify-center rounded-2xl bg-sky-50 text-primary">
+          <div className="mb-4 inline-flex size-12 items-center justify-center rounded-2xl bg-sky-50 text-[#33A7F5]">
             <MailCheck className="size-6" />
           </div>
 
@@ -135,37 +205,56 @@ export function CheckEmailPage() {
           </h1>
 
           <p className="mt-1.5 text-sm text-slate-500">
-            {isResetFlow
-              ? 'We have sent a password reset link to '
-              : 'We have sent a verification link to '}
-            <span className="font-medium text-primary">
-              {email || 'your email address'}
+            We have sent 6 digits code to{' '}
+            <span className="font-medium text-[#33A7F5]">
+              {emailInput || 'your email address'}
             </span>
           </p>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-4" noValidate>
-          <div className="space-y-1.5">
-            <Label htmlFor="email-token" className="text-xs text-slate-700">
-              {isResetFlow ? 'Reset Token (optional)' : 'Verification Token'}
-            </Label>
-            <Input
-              id="email-token"
-              type="text"
-              placeholder="Paste token from your inbox"
-              value={token}
-              onChange={(event) => setToken(event.target.value)}
-              className="h-12 rounded-xl border-slate-200 bg-slate-50/70 text-sm text-slate-900 placeholder:text-slate-400 focus-visible:bg-white"
+        <form onSubmit={handleSubmit} className="space-y-5" noValidate>
+          {!initialEmail ? (
+            <div className="space-y-1.5">
+              <Label htmlFor="check-email-address" className="text-xs text-slate-700">
+                Email Address
+              </Label>
+              <Input
+                id="check-email-address"
+                type="email"
+                placeholder="Enter your email address"
+                value={emailInput}
+                onChange={(event) => setEmailInput(event.target.value)}
+                className="h-11 rounded-xl border-slate-200 bg-slate-50/70 text-sm focus-visible:bg-white"
+              />
+            </div>
+          ) : null}
+
+          <div className="space-y-2">
+            <OtpCodeInput
+              value={otpCode}
+              onChange={(next) => {
+                setErrorMessage(null);
+                setOtpCode(next);
+              }}
+              onComplete={(fullCode) => {
+                void submitVerificationCode(fullCode);
+              }}
+              disabled={isSubmitting}
+              hasError={Boolean(errorMessage)}
             />
+            <p className="text-center text-[11px] text-slate-400">
+              Copy the 6-digit code from your inbox — pasting or returning here
+              auto-fills and verifies it.
+            </p>
           </div>
 
           <div className="text-center text-xs text-slate-500">
-            <span>Didn&apos;t get an email? </span>
+            <span>Didn&apos;t get a code? </span>
             <button
               type="button"
-              disabled={isResending || cooldownSeconds > 0 || !email}
+              disabled={isResending || cooldownSeconds > 0 || !emailInput.trim()}
               onClick={handleResend}
-              className="font-semibold text-primary hover:underline disabled:cursor-not-allowed disabled:opacity-50"
+              className="font-semibold text-[#33A7F5] underline underline-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
             >
               {cooldownSeconds > 0
                 ? `Resend in ${cooldownSeconds}s`
@@ -195,25 +284,23 @@ export function CheckEmailPage() {
 
           <Button
             type="submit"
-            disabled={isSubmitting}
-            className="h-12 w-full rounded-xl text-sm font-semibold shadow-none"
+            disabled={isSubmitting || otpCode.length < 6}
+            className="h-12 w-full rounded-xl bg-[#33A7F5] text-sm font-semibold text-white shadow-none hover:bg-[#2196E3]"
           >
             {isSubmitting
               ? 'Verifying...'
               : isResetFlow
-                ? 'Continue to Reset Password'
+                ? 'Continue'
                 : 'Verify Email'}
           </Button>
         </form>
 
-        <div className="text-center">
-          <Link
-            to="/login"
-            className="text-xs font-medium text-slate-500 hover:text-slate-800 hover:underline"
-          >
+        <p className="text-center text-xs text-slate-500">
+          Already verified?{' '}
+          <Link to="/login" className="font-semibold text-[#33A7F5] hover:underline">
             Back to Login
           </Link>
-        </div>
+        </p>
       </div>
     </OnboardingShell>
   );

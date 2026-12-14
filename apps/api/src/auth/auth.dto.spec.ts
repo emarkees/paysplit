@@ -3,8 +3,10 @@ import {
   expectedSalaryDateSchema,
   normalizeCountryPhone,
   registerSchema,
+  resetPasswordSchema,
   setupProfileSchema,
   updateCustomerProfileSchema,
+  verifyEmailSchema,
 } from './dto/auth.dto';
 
 describe('auth.dto schemas & phone validation', () => {
@@ -93,5 +95,27 @@ describe('auth.dto schemas & phone validation', () => {
         newPassword: 'SamePassword!2026',
       }).success,
     ).toBe(false);
+
+    expect(
+      verifyEmailSchema.safeParse({
+        email: 'Progress@Gmail.com',
+        token: '141234',
+      }).success,
+    ).toBe(true);
+
+    expect(
+      verifyEmailSchema.safeParse({
+        token: '14123',
+      }).success,
+    ).toBe(false);
+
+    expect(
+      resetPasswordSchema.safeParse({
+        email: 'progress@gmail.com',
+        token: '141234',
+        newPassword: 'NewPassword!2026',
+        confirmPassword: 'NewPassword!2026',
+      }).success,
+    ).toBe(true);
   });
 });

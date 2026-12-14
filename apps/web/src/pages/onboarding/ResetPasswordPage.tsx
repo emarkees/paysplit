@@ -2,19 +2,22 @@ import { useState, type FormEvent } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { resetCustomerPassword } from '@/api/auth-api';
 import { OnboardingShell } from '@/components/onboarding/OnboardingShell';
+import { OtpCodeInput } from '@/components/onboarding/OtpCodeInput';
 import { PasswordInput } from '@/components/onboarding/PasswordInput';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 
 /**
- * Password reset screen opened from the forgot-password email link
- * (`/reset-password?token=...`).
+ * Password reset screen opened from CheckEmailPage or email link
+ * (`/reset-password?email=...&token=...`).
  */
 export function ResetPasswordPage() {
   const [searchParams] = useSearchParams();
   const initialToken = searchParams.get('token')?.trim() ?? '';
+  const initialEmail = searchParams.get('email')?.trim() ?? '';
 
+  const [emailInput, setEmailInput] = useState(initialEmail);
   const [token, setToken] = useState(initialToken);
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -27,8 +30,8 @@ export function ResetPasswordPage() {
     setErrorMessage(null);
 
     const trimmedToken = token.trim();
-    if (trimmedToken.length < 16) {
-      setErrorMessage('A valid reset token is required.');
+    if (!/^\d{6}$/.test(trimmedToken) && trimmedToken.length < 16) {
+      setErrorMessage('Please enter the 6-digit reset code from your email.');
       return;
     }
 
@@ -39,7 +42,9 @@ export function ResetPasswordPage() {
 
     setIsSubmitting(true);
     try {
+      const normalizedEmail = emailInput.trim().toLowerCase();
       const response = await resetCustomerPassword({
+        ...(normalizedEmail ? { email: normalizedEmail } : {}),
         token: trimmedToken,
         newPassword,
         confirmPassword,
@@ -49,7 +54,7 @@ export function ResetPasswordPage() {
       setErrorMessage(
         err instanceof Error
           ? err.message
-          : 'Unable to reset your password. Please request a new link.',
+          : 'Unable to reset your password. Please request a new code.',
       );
     } finally {
       setIsSubmitting(false);
@@ -78,25 +83,38 @@ export function ResetPasswordPage() {
             </div>
             <Button
               asChild
-              className="h-12 w-full rounded-xl text-sm font-semibold shadow-none"
+              className="h-12 w-full rounded-xl bg-[#33A7F5] text-sm font-semibold text-white shadow-none hover:bg-[#2196E3]"
             >
               <Link to="/login">Go to Login</Link>
             </Button>
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="space-y-4" noValidate>
-            {!initialToken ? (
+            {!initialEmail ? (
               <div className="space-y-1.5">
-                <Label htmlFor="reset-token" className="text-xs text-slate-700">
-                  Reset Token
+                <Label htmlFor="reset-email" className="text-xs text-slate-700">
+                  Email Address
                 </Label>
                 <Input
-                  id="reset-token"
-                  placeholder="Paste reset token from your email"
+                  id="reset-email"
+                  type="email"
+                  placeholder="Enter your registered email"
+                  value={emailInput}
+                  onChange={(event) => setEmailInput(event.target.value)}
+                  className="h-11 rounded-xl border-slate-200 bg-slate-50/70 text-sm focus-visible:bg-white"
+                />
+              </div>
+            ) : null}
+
+            {!initialToken ? (
+              <div className="space-y-1.5">
+                <p className="text-xs font-medium text-slate-700">
+                  6-Digit Reset Code
+                </p>
+                <OtpCodeInput
                   value={token}
-                  onChange={(event) => setToken(event.target.value)}
-                  className="h-12 rounded-xl border-slate-200 bg-slate-50/70 text-sm focus-visible:bg-white"
-                  required
+                  onChange={setToken}
+                  autoPasteFromClipboard
                 />
               </div>
             ) : null}
@@ -144,7 +162,7 @@ export function ResetPasswordPage() {
             <Button
               type="submit"
               disabled={isSubmitting}
-              className="h-12 w-full rounded-xl text-sm font-semibold shadow-none"
+              className="h-12 w-full rounded-xl bg-[#33A7F5] text-sm font-semibold text-white shadow-none hover:bg-[#2196E3]"
             >
               {isSubmitting ? 'Updating password...' : 'Reset Password'}
             </Button>
