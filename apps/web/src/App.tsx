@@ -13,6 +13,8 @@ import { AuthProvider } from '@/context/AuthContext';
 import { HomepagePage } from '@/pages/dashboard/HomepagePage';
 import { NotificationsPage } from '@/pages/dashboard/NotificationsPage';
 import { TabPlaceholderPage } from '@/pages/dashboard/TabPlaceholderPage';
+import { HistoryPage } from '@/pages/history/HistoryPage';
+import { TransactionDetailPage } from '@/pages/history/TransactionDetailPage';
 import { BiometricsLivenessPage } from '@/pages/kyc/BiometricsLivenessPage';
 import { IdentityVerificationPage } from '@/pages/kyc/IdentityVerificationPage';
 import { KycSuccessPage } from '@/pages/kyc/KycSuccessPage';
@@ -171,10 +173,15 @@ export function App() {
               path="/history"
               element={
                 <ProtectedRoute>
-                  <TabPlaceholderPage
-                    title="Transaction History & Receipts"
-                    description="Split execution history, PDF/JSON receipts, and reconciled statements will appear here once you share the History Figma screens."
-                  />
+                  <HistoryPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/history/:id"
+              element={
+                <ProtectedRoute>
+                  <TransactionDetailPage />
                 </ProtectedRoute>
               }
             />
