@@ -15,6 +15,10 @@ import {
   type DashboardSummaryData,
 } from '@/api/dashboard-api';
 import {
+  listTransactions,
+  type TransactionRecord,
+} from '@/api/history-api';
+import {
   listInAppNotifications,
   type InAppNotification,
 } from '@/api/notifications-api';
@@ -24,8 +28,11 @@ import {
   type CashFlowRange,
 } from '@/components/dashboard/CashFlowChartCard';
 import { CompleteSetupModal } from '@/components/dashboard/CompleteSetupModal';
+import { DesktopDashboardView } from '@/components/dashboard/DesktopDashboardView';
 import { SalaryAccountModal } from '@/components/dashboard/SalaryAccountModal';
 import { SalaryPartitionCard } from '@/components/dashboard/SalaryPartitionCard';
+import { WalletFormModal } from '@/components/destinations/WalletFormModal';
+import { StatementExportModal } from '@/components/history/StatementExportModal';
 import { AppBottomNav } from '@/components/layout/AppBottomNav';
 import { useAuth } from '@/context/useAuth';
 
@@ -77,12 +84,16 @@ export function HomepagePage() {
   const [range, setRange] = useState<CashFlowRange>('6m');
   const [dashboard, setDashboard] = useState<DashboardSummaryData | null>(null);
   const [notifications, setNotifications] = useState<InAppNotification[]>([]);
+  const [transactions, setTransactions] = useState<TransactionRecord[]>([]);
+  const [transactionsTotal, setTransactionsTotal] = useState(0);
   const [rulesCount, setRulesCount] = useState(0);
   const [beneficiariesCount, setBeneficiariesCount] = useState(0);
   const [hideBalance, setHideBalance] = useState(false);
 
   const [setupModalOpen, setSetupModalOpen] = useState(false);
   const [accountModalOpen, setAccountModalOpen] = useState(false);
+  const [exportModalOpen, setExportModalOpen] = useState(false);
+  const [createWalletModalOpen, setCreateWalletModalOpen] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   const loadHomepageData = useCallback(async (selectedRange: CashFlowRange) => {
@@ -90,18 +101,26 @@ export function HomepagePage() {
     const query = getDateRangeParams(selectedRange);
 
     try {
-      const [dashResult, notificationsResult, rulesList, beneficiariesList] =
-        await Promise.all([
-          fetchDashboardSummary(query),
-          listInAppNotifications(),
-          listSplitRules(),
-          listBeneficiaries(),
-        ]);
+      const [
+        dashResult,
+        notificationsResult,
+        rulesList,
+        beneficiariesList,
+        historyResult,
+      ] = await Promise.all([
+        fetchDashboardSummary(query),
+        listInAppNotifications(),
+        listSplitRules(),
+        listBeneficiaries(),
+        listTransactions({ page: 1, limit: 15 }),
+      ]);
 
       setDashboard(dashResult);
       setNotifications(notificationsResult);
       setRulesCount(rulesList.length);
       setBeneficiariesCount(beneficiariesList.length);
+      setTransactions(historyResult.transactions);
+      setTransactionsTotal(historyResult.pagination.total);
     } catch (err) {
       setErrorMessage(
         err instanceof Error
@@ -157,8 +176,38 @@ export function HomepagePage() {
     `${user?.firstName?.[0] ?? 'P'}${user?.lastName?.[0] ?? ''}`.toUpperCase();
 
   return (
-    <div className="flex min-h-screen w-full justify-center bg-slate-100 sm:p-6">
-      <div className="flex min-h-screen w-full max-w-[430px] flex-col justify-between overflow-hidden bg-slate-50 sm:min-h-[820px] sm:rounded-3xl sm:border sm:border-slate-200 sm:shadow-sm">
+    <>
+      {/* Desktop Dashboard (`md+`) matching Figma `User Flow -> Dashboard` */}
+      <div className="hidden md:block">
+        <DesktopDashboardView
+          user={user}
+          dashboard={dashboard}
+          unreadNotifications={unreadNotifications}
+          transactions={transactions}
+          transactionsTotal={transactionsTotal}
+          rulesCount={rulesCount}
+          setupPercent={setupPercent}
+          kycApproved={kycApproved}
+          hideBalance={hideBalance}
+          onToggleBalance={() => setHideBalance((prev) => !prev)}
+          range={range}
+          onRangeChange={setRange}
+          walletsSplitTotalMinor={walletsSplitTotalMinor}
+          beneficiariesSplitTotalMinor={beneficiariesSplitTotalMinor}
+          remainderMinor={remainderMinor}
+          salaryReceivedMinor={salaryReceivedMinor}
+          setupCompletedMessage={state.setupCompletedMessage}
+          errorMessage={errorMessage}
+          onOpenSetupModal={() => setSetupModalOpen(true)}
+          onOpenAccountModal={() => setAccountModalOpen(true)}
+          onOpenExportModal={() => setExportModalOpen(true)}
+          onOpenCreateWalletModal={() => setCreateWalletModalOpen(true)}
+        />
+      </div>
+
+      {/* Mobile PWA Dashboard (`< md`) */}
+      <div className="flex min-h-screen w-full justify-center bg-slate-100 md:hidden">
+        <div className="flex min-h-screen w-full max-w-[430px] flex-col justify-between overflow-hidden bg-slate-50">
         <div className="flex-1 pb-6">
           {/* Top Hero Section matching Figma Frame 2147228524 (`390x372`) */}
           <section className="relative overflow-hidden bg-[linear-gradient(180deg,#000000_0%,#121212_100%)] px-5 pb-7 pt-6 text-white">
@@ -350,6 +399,7 @@ export function HomepagePage() {
 
         <AppBottomNav />
       </div>
+    </div>
 
       <CompleteSetupModal
         open={setupModalOpen}
@@ -369,6 +419,20 @@ export function HomepagePage() {
           void loadHomepageData(range);
         }}
       />
-    </div>
+
+      <StatementExportModal
+        open={exportModalOpen}
+        onClose={() => setExportModalOpen(false)}
+      />
+
+      <WalletFormModal
+        open={createWalletModalOpen}
+        onClose={() => setCreateWalletModalOpen(false)}
+        onSaved={() => {
+          setCreateWalletModalOpen(false);
+          void loadHomepageData(range);
+        }}
+      />
+    </>
   );
 }
