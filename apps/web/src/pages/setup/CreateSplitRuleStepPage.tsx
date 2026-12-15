@@ -190,136 +190,141 @@ export function CreateSplitRuleStepPage() {
         noValidate
       >
         <div className="space-y-4">
-          <h2 className="text-base font-bold text-slate-900">
-            Create Split Rule
+          <h2 className="text-base font-bold text-slate-900 md:text-[18px]">
+            <span className="hidden md:inline">Create First Split Rule</span>
+            <span className="md:hidden">Create Split Rule</span>
           </h2>
 
-          <div className="space-y-1.5">
-            <Label htmlFor="rule-name" className="text-[14px] text-slate-700">
-              Rule Name
-            </Label>
-            <Input
-              id="rule-name"
-              placeholder="e.g Emergency Buffer"
-              value={ruleName}
-              onChange={(event) => setRuleName(event.target.value)}
-              className="h-12 rounded-xl border-slate-200 bg-slate-50/70 text-[14px] focus-visible:bg-white"
-              required
-            />
-          </div>
-
-          <div className="space-y-1.5">
-            <Label htmlFor="rule-priority" className="text-[14px] text-slate-700">
-              Priority
-            </Label>
-            <select
-              id="rule-priority"
-              value={String(priority)}
-              onChange={(event) => setPriority(Number(event.target.value))}
-              className="flex h-12 w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3 text-[14px] text-slate-900 focus-visible:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#33A7F5]"
-            >
-              {PRIORITY_OPTIONS.map((value) => (
-                <option key={value} value={String(value)}>
-                  {value}
-                  {value === 1
-                    ? ' (Highest Priority)'
-                    : value === 10
-                      ? ' (Lowest Priority)'
-                      : ''}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <fieldset className="space-y-2">
-            <legend className="text-[14px] font-medium text-slate-700">
-              Destination Type *
-            </legend>
-
-            <div
-              className={cn(
-                'relative flex items-center justify-between rounded-2xl border p-3.5 transition-colors',
-                destinationType === 'wallet'
-                  ? 'border-slate-900 bg-white shadow-xs'
-                  : 'border-slate-200 bg-slate-50/50',
-              )}
-            >
-              <div className="flex items-center gap-3">
-                <span className="flex size-9 items-center justify-center rounded-xl bg-slate-900 text-white">
-                  <Wallet className="size-4" />
-                </span>
-                <div>
-                  <label
-                    htmlFor="dest-type-wallet"
-                    className="block cursor-pointer text-[14px] font-semibold text-slate-900 after:absolute after:inset-0"
-                  >
-                    Move to Wallet
-                  </label>
-                  <p className="text-[14px] text-slate-500">
-                    Internal budget, savings account
-                  </p>
-                </div>
-              </div>
-
-              <input
-                id="dest-type-wallet"
-                type="radio"
-                name="destinationType"
-                value="wallet"
-                checked={destinationType === 'wallet'}
-                onChange={() => setDestinationType('wallet')}
-                className="relative z-10 size-4 accent-slate-900"
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+            <div className="space-y-1.5">
+              <Label htmlFor="rule-name" className="text-[14px] text-[#344054]">
+                Rule Name *
+              </Label>
+              <Input
+                id="rule-name"
+                placeholder="e.g Emergency Buffer"
+                value={ruleName}
+                onChange={(event) => setRuleName(event.target.value)}
+                className="h-[50px] rounded-[12px] border-[#D0D5DD] bg-white text-[14px] focus-visible:bg-white"
+                required
               />
             </div>
 
-            <div
-              className={cn(
-                'relative flex items-center justify-between rounded-2xl border p-3.5 transition-colors',
-                destinationType === 'beneficiary'
-                  ? 'border-slate-900 bg-white shadow-xs'
-                  : 'border-slate-200 bg-slate-50/50',
-              )}
-            >
-              <div className="flex items-center gap-3">
-                <span className="flex size-9 items-center justify-center rounded-xl bg-slate-100 text-slate-700">
-                  <Landmark className="size-4" />
-                </span>
-                <div>
-                  <label
-                    htmlFor="dest-type-beneficiary"
-                    className="block cursor-pointer text-[14px] font-semibold text-slate-900 after:absolute after:inset-0"
-                  >
-                    Send to Beneficiary
-                  </label>
-                  <p className="text-[14px] text-slate-500">
-                    External bank payout
-                  </p>
+            <div className="space-y-1.5">
+              <Label htmlFor="rule-priority" className="text-[14px] text-[#344054]">
+                Priority
+              </Label>
+              <select
+                id="rule-priority"
+                value={String(priority)}
+                onChange={(event) => setPriority(Number(event.target.value))}
+                className="flex h-[50px] w-full rounded-[12px] border border-[#D0D5DD] bg-white px-3.5 text-[14px] text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#33A7F5]"
+              >
+                {PRIORITY_OPTIONS.map((value) => (
+                  <option key={value} value={String(value)}>
+                    {value}
+                    {value === 1
+                      ? ' (Highest Priority)'
+                      : value === 10
+                        ? ' (Lowest Priority)'
+                        : ''}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          <fieldset className="space-y-2">
+            <legend className="text-[14px] font-medium text-[#344054]">
+              Destination Type *
+            </legend>
+
+            <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+              <div
+                className={cn(
+                  'relative flex items-center justify-between rounded-[14px] border p-3.5 transition-colors',
+                  destinationType === 'wallet'
+                    ? 'border-[#171918] bg-white ring-1 ring-[#171918]'
+                    : 'border-[#D0D5DD] bg-white',
+                )}
+              >
+                <div className="flex items-center gap-3">
+                  <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-slate-900 text-white">
+                    <Wallet className="size-4" />
+                  </span>
+                  <div className="min-w-0">
+                    <label
+                      htmlFor="dest-type-wallet"
+                      className="block cursor-pointer text-[14px] font-semibold text-slate-900 after:absolute after:inset-0"
+                    >
+                      Move to Wallet
+                    </label>
+                    <p className="truncate text-[12px] text-slate-500">
+                      Internal budget, savings account
+                    </p>
+                  </div>
                 </div>
+
+                <input
+                  id="dest-type-wallet"
+                  type="radio"
+                  name="destinationType"
+                  value="wallet"
+                  checked={destinationType === 'wallet'}
+                  onChange={() => setDestinationType('wallet')}
+                  className="relative z-10 size-4 shrink-0 accent-slate-900"
+                />
               </div>
 
-              <input
-                id="dest-type-beneficiary"
-                type="radio"
-                name="destinationType"
-                value="beneficiary"
-                checked={destinationType === 'beneficiary'}
-                onChange={() => setDestinationType('beneficiary')}
-                className="relative z-10 size-4 accent-slate-900"
-              />
+              <div
+                className={cn(
+                  'relative flex items-center justify-between rounded-[14px] border p-3.5 transition-colors',
+                  destinationType === 'beneficiary'
+                    ? 'border-[#171918] bg-white ring-1 ring-[#171918]'
+                    : 'border-[#D0D5DD] bg-white',
+                )}
+              >
+                <div className="flex items-center gap-3">
+                  <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-700">
+                    <Landmark className="size-4" />
+                  </span>
+                  <div className="min-w-0">
+                    <label
+                      htmlFor="dest-type-beneficiary"
+                      className="block cursor-pointer text-[14px] font-semibold text-slate-900 after:absolute after:inset-0"
+                    >
+                      Send to Beneficiary
+                    </label>
+                    <p className="truncate text-[12px] text-slate-500">
+                      External bank payout
+                    </p>
+                  </div>
+                </div>
+
+                <input
+                  id="dest-type-beneficiary"
+                  type="radio"
+                  name="destinationType"
+                  value="beneficiary"
+                  checked={destinationType === 'beneficiary'}
+                  onChange={() => setDestinationType('beneficiary')}
+                  className="relative z-10 size-4 shrink-0 accent-slate-900"
+                />
+              </div>
             </div>
           </fieldset>
 
           <div className="space-y-1.5">
-            <Label htmlFor="rule-destination-trigger" className="text-[14px] text-slate-700">
+            <Label htmlFor="rule-destination-trigger" className="text-[14px] text-[#344054]">
               {destinationType === 'wallet'
-                ? 'Select Wallet'
-                : 'Select Beneficiary'}
+                ? 'Select Wallet *'
+                : 'Select Beneficiary *'}
             </Label>
             <button
               id="rule-destination-trigger"
               type="button"
               onClick={() => setPickerOpen(true)}
-              className="flex h-12 w-full items-center justify-between rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 text-left text-[14px] text-slate-900 transition-colors hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#33A7F5]"
+              className="flex h-[50px] w-full items-center justify-between rounded-[12px] border border-[#D0D5DD] bg-white px-3.5 text-left text-[14px] text-slate-900 transition-colors hover:border-slate-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#33A7F5]"
             >
               <span
                 className={
@@ -330,47 +335,66 @@ export function CreateSplitRuleStepPage() {
                 }
               >
                 {destinationType === 'wallet'
-                  ? selectedWallet?.name ?? 'Select'
+                  ? selectedWallet?.name ?? 'Select wallet'
                   : selectedBeneficiary
                     ? `${selectedBeneficiary.accountName} (${selectedBeneficiary.bankName})`
-                    : 'Select'}
+                    : 'Select beneficiary'}
               </span>
               <ChevronDown className="size-4 text-slate-500" />
             </button>
           </div>
 
-          <div className="space-y-1.5">
-            <Label htmlFor="allocation-value" className="text-[14px] text-slate-700">
-              Allocation Method &amp; Value
+          <div className="space-y-2">
+            <Label htmlFor="allocation-value" className="text-[14px] text-[#344054]">
+              Allocation Method &amp; Value *
             </Label>
-            <div className="flex items-center overflow-hidden rounded-xl border border-slate-200 bg-slate-50/70 focus-within:bg-white focus-within:ring-2 focus-within:ring-[#33A7F5]">
-              <select
-                aria-label="Allocation method"
-                value={allocationMethod}
-                onChange={(event) => {
-                  setAllocationMethod(event.target.value as AllocationMethod);
+
+            <div className="inline-flex gap-1 rounded-[10px] border border-slate-200/80 bg-[#F4F5F7] p-1">
+              <button
+                type="button"
+                onClick={() => {
+                  setAllocationMethod('fixed');
                   setAllocationValue('');
                 }}
-                className="h-12 border-r border-slate-200 bg-transparent px-3 text-[14px] font-medium text-slate-800 focus:outline-none"
-              >
-                <option value="fixed">Fixed</option>
-                <option value="percentage">Percentage</option>
-              </select>
-
-              <Input
-                id="allocation-value"
-                inputMode="decimal"
-                placeholder={
+                className={cn(
+                  'cursor-pointer rounded-[8px] px-3 py-1.5 text-[13px] font-medium transition-colors',
                   allocationMethod === 'fixed'
-                    ? 'amount in naira'
-                    : 'percentage (e.g. 15)'
-                }
-                value={allocationValue}
-                onChange={(event) => setAllocationValue(event.target.value)}
-                className="h-12 flex-1 border-0 bg-transparent text-[14px] shadow-none focus-visible:ring-0"
-                required
-              />
+                    ? 'bg-white text-slate-900 shadow-xs'
+                    : 'text-slate-500 hover:text-slate-800',
+                )}
+              >
+                Fix Amount (₦)
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setAllocationMethod('percentage');
+                  setAllocationValue('');
+                }}
+                className={cn(
+                  'cursor-pointer rounded-[8px] px-3 py-1.5 text-[13px] font-medium transition-colors',
+                  allocationMethod === 'percentage'
+                    ? 'bg-white text-slate-900 shadow-xs'
+                    : 'text-slate-500 hover:text-slate-800',
+                )}
+              >
+                Percentage (%)
+              </button>
             </div>
+
+            <Input
+              id="allocation-value"
+              inputMode="decimal"
+              placeholder={
+                allocationMethod === 'fixed'
+                  ? 'e.g ₦30,000'
+                  : 'e.g 15'
+              }
+              value={allocationValue}
+              onChange={(event) => setAllocationValue(event.target.value)}
+              className="h-[50px] rounded-[12px] border-[#D0D5DD] bg-white text-[14px] focus-visible:bg-white"
+              required
+            />
           </div>
 
           {errorMessage ? (
@@ -386,9 +410,18 @@ export function CreateSplitRuleStepPage() {
         <Button
           type="submit"
           disabled={isSubmitting}
-          className="h-12 w-full rounded-xl bg-[#33A7F5] text-[16px] font-semibold text-white shadow-none hover:bg-[#2396e3]"
+          className="h-12 w-full rounded-[12px] bg-[#33A7F5] text-[16px] font-semibold text-white shadow-none hover:bg-[#2396e3] md:h-[56px]"
         >
-          {isSubmitting ? 'Completing Setup...' : 'Complete Setup'}
+          {isSubmitting ? (
+            'Completing Setup...'
+          ) : (
+            <>
+              <span className="hidden md:inline">
+                Complete Setup &amp; Launch Dashboard
+              </span>
+              <span className="md:hidden">Complete Setup</span>
+            </>
+          )}
         </Button>
       </form>
 

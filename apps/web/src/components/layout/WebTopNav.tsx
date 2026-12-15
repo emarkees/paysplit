@@ -14,7 +14,7 @@ const NAV_ITEMS: Array<{ id: WebNavTab; label: string; to: string }> = [
   { id: 'dashboard', label: 'Dashboard', to: '/dashboard' },
   { id: 'history', label: 'Transactions', to: '/history' },
   { id: 'destinations', label: 'My Wallet', to: '/destinations' },
-  { id: 'splits', label: 'Split Rules', to: '/splits' },
+  { id: 'splits', label: 'Split Rules', to: '/split-rules' },
 ];
 
 /**

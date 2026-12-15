@@ -65,13 +65,21 @@ export const envSchema = z.object({
     .transform((val) => (val === undefined ? undefined : val === 'true')),
 
   // Email Provider
-  EMAIL_PROVIDER: z.enum(['console', 'resend']).default('console'),
+  EMAIL_PROVIDER: z
+    .enum(['console', 'resend', 'zeptomail'])
+    .default('console'),
   EMAIL_FROM: z
     .string()
     .trim()
     .min(1)
     .default('PaySplit <no-reply@paysplit.local>'),
   RESEND_API_KEY: z.string().trim().optional(),
+  ZEPTOMAIL_API_URL: z
+    .string()
+    .trim()
+    .url()
+    .default('https://api.zeptomail.com/v1.1/email'),
+  ZEPTOMAIL_TOKEN: z.string().trim().optional(),
 
   // KYC & Liveness Providers (Scope Appendix A & B)
   KYC_NIGERIA_PROVIDER: z

@@ -3,7 +3,7 @@ import { X } from 'lucide-react';
 interface WaveModalHeaderProps {
   title: string;
   description?: string;
-  onClose: () => void;
+  onClose?: () => void;
 }
 
 /**
@@ -41,14 +41,16 @@ export function WaveModalHeader({
         className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_bottom,rgba(255,255,255,0)_0%,rgba(255,255,255,0.7)_65%,rgba(255,255,255,0.89)_85%,#ffffff_100%)]"
       />
 
-      <button
-        type="button"
-        onClick={onClose}
-        aria-label={`Close ${title}`}
-        className="absolute right-4 top-4 z-10 inline-flex size-8 items-center justify-center rounded-full border border-slate-200 bg-white/90 text-slate-600 shadow-xs transition-colors hover:bg-slate-100"
-      >
-        <X className="size-4" />
-      </button>
+      {onClose ? (
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label={`Close ${title}`}
+          className="absolute right-4 top-4 z-10 inline-flex size-8 items-center justify-center rounded-full border border-slate-200 bg-white/90 text-slate-600 shadow-xs transition-colors hover:bg-slate-100"
+        >
+          <X className="size-4" />
+        </button>
+      ) : null}
 
       <div className="relative z-10 px-6 text-center">
         <h2 className="text-[20px] font-semibold leading-[28px] text-slate-900">
