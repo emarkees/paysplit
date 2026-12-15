@@ -88,9 +88,16 @@ export const envSchema = z.object({
     .default('https://sandbox.dojah.io'),
   DOJAH_APP_ID: z.string().trim().optional(),
   DOJAH_PRIVATE_KEY: z.string().trim().optional(),
+  DOJAH_PUBLIC_KEY: z.string().trim().optional(),
+  DOJAH_FACE_MATCH_THRESHOLD: z.coerce
+    .number()
+    .int()
+    .min(50)
+    .max(100)
+    .default(80),
 
   // Payment Providers (Scope Appendix A & B)
-  PAYMENT_PROVIDER: z.enum(['sandbox', 'paystack']).default('sandbox'),
+  PAYMENT_PROVIDER: z.enum(['sandbox', 'paystack', 'hepaid']).default('sandbox'),
   PAYMENT_WEBHOOK_SECRET: z.string().trim().optional(),
   WALLET_TO_SALARY_SUPPORTED: booleanFromEnv,
   PAYSTACK_BASE_URL: z
@@ -100,6 +107,13 @@ export const envSchema = z.object({
     .default('https://api.paystack.co'),
   PAYSTACK_SECRET_KEY: z.string().trim().optional(),
   PAYSTACK_WEBHOOK_SECRET: z.string().trim().optional(),
+  HEPAID_BASE_URL: z
+    .string()
+    .trim()
+    .url()
+    .default('https://hepaid-be-dev-14573850302.europe-west1.run.app/v1'),
+  HEPAID_SECRET_KEY: z.string().trim().optional(),
+  HEPAID_WEBHOOK_SECRET: z.string().trim().optional(),
 });
 
 export type AppEnv = z.infer<typeof envSchema>;
