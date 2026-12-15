@@ -200,11 +200,11 @@ export function CheckEmailPage() {
             <MailCheck className="size-6" />
           </div>
 
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+          <h1 className="text-[20px] font-semibold leading-[28px] tracking-tight text-[#000000]">
             Check Your Email
           </h1>
 
-          <p className="mt-1.5 text-sm text-slate-500">
+          <p className="mt-1.5 text-[14px] text-[#475467]">
             We have sent 6 digits code to{' '}
             <span className="font-medium text-[#33A7F5]">
               {emailInput || 'your email address'}
@@ -215,7 +215,7 @@ export function CheckEmailPage() {
         <form onSubmit={handleSubmit} className="space-y-5" noValidate>
           {!initialEmail ? (
             <div className="space-y-1.5">
-              <Label htmlFor="check-email-address" className="text-xs text-slate-700">
+              <Label htmlFor="check-email-address" className="text-[14px] text-[#344054]">
                 Email Address
               </Label>
               <Input
@@ -224,7 +224,7 @@ export function CheckEmailPage() {
                 placeholder="Enter your email address"
                 value={emailInput}
                 onChange={(event) => setEmailInput(event.target.value)}
-                className="h-11 rounded-xl border-slate-200 bg-slate-50/70 text-sm focus-visible:bg-white"
+                className="focus-visible:bg-white"
               />
             </div>
           ) : null}
@@ -242,13 +242,13 @@ export function CheckEmailPage() {
               disabled={isSubmitting}
               hasError={Boolean(errorMessage)}
             />
-            <p className="text-center text-[11px] text-slate-400">
+            <p className="text-center text-[11px] text-[#475467]">
               Copy the 6-digit code from your inbox — pasting or returning here
               auto-fills and verifies it.
             </p>
           </div>
 
-          <div className="text-center text-xs text-slate-500">
+          <div className="text-center text-[14px] text-[#475467]">
             <span>Didn&apos;t get a code? </span>
             <button
               type="button"
@@ -267,7 +267,7 @@ export function CheckEmailPage() {
           {errorMessage ? (
             <div
               role="alert"
-              className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs text-red-700"
+              className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-[14px] text-red-700"
             >
               {errorMessage}
             </div>
@@ -276,7 +276,7 @@ export function CheckEmailPage() {
           {statusMessage ? (
             <div
               role="status"
-              className="rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-xs text-emerald-700"
+              className="rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-[14px] text-emerald-700"
             >
               {statusMessage}
             </div>
@@ -285,7 +285,7 @@ export function CheckEmailPage() {
           <Button
             type="submit"
             disabled={isSubmitting || otpCode.length < 6}
-            className="h-12 w-full rounded-xl bg-[#33A7F5] text-sm font-semibold text-white shadow-none hover:bg-[#2196E3]"
+            className="h-12 w-full rounded-xl bg-[#33A7F5] text-[16px] font-semibold text-white shadow-none hover:bg-[#2196E3]"
           >
             {isSubmitting
               ? 'Verifying...'
@@ -295,7 +295,7 @@ export function CheckEmailPage() {
           </Button>
         </form>
 
-        <p className="text-center text-xs text-slate-500">
+        <p className="text-center text-[14px] text-slate-500">
           Already verified?{' '}
           <Link to="/login" className="font-semibold text-[#33A7F5] hover:underline">
             Back to Login

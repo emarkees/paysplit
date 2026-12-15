@@ -42,7 +42,7 @@ function SettingsRowLink({ to, icon, label, subtitle }: SettingsRowProps) {
           {icon}
         </span>
         <div>
-          <p className="text-sm font-medium text-slate-900">{label}</p>
+          <p className="text-[14px] font-medium text-slate-900">{label}</p>
           {subtitle ? (
             <p className="text-[11px] text-slate-500">{subtitle}</p>
           ) : null}
@@ -119,14 +119,14 @@ export function ProfilePage() {
               to="/profile/details"
               className="flex min-w-0 flex-1 items-center gap-3.5"
             >
-              <div className="flex size-12 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#33A7F5] to-[#1D74D8] text-sm font-bold text-white ring-2 ring-amber-200">
+              <div className="flex size-12 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#33A7F5] to-[#1D74D8] text-[14px] font-bold text-white ring-2 ring-amber-200">
                 {initials}
               </div>
               <div className="min-w-0">
-                <p className="truncate text-sm font-bold text-slate-900">
+                <p className="truncate text-[14px] font-bold text-slate-900">
                   {fullName}
                 </p>
-                <p className="truncate text-xs text-slate-500">
+                <p className="truncate text-[14px] text-slate-500">
                   {user?.email ?? ''}
                 </p>
               </div>
@@ -142,7 +142,7 @@ export function ProfilePage() {
           </div>
 
           <div className="mt-3 flex items-center justify-between border-t border-slate-100 pt-3">
-            <div className="text-xs text-slate-500">
+            <div className="text-[14px] text-slate-500">
               <span>Account ID: </span>
               <span className="font-semibold text-slate-800">{accountCode}</span>
             </div>
@@ -169,7 +169,7 @@ export function ProfilePage() {
 
         {/* Main section */}
         <section className="space-y-2">
-          <h2 className="px-1 text-xs font-medium text-slate-400">Main</h2>
+          <h2 className="px-1 text-[14px] font-medium text-slate-400">Main</h2>
           <div className="divide-y divide-slate-100 overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-2xs">
             <SettingsRowLink
               to="/profile/account-details"
@@ -186,7 +186,7 @@ export function ProfilePage() {
 
         {/* Security section */}
         <section className="space-y-2">
-          <h2 className="px-1 text-xs font-medium text-slate-400">Security</h2>
+          <h2 className="px-1 text-[14px] font-medium text-slate-400">Security</h2>
           <div className="divide-y divide-slate-100 overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-2xs">
             <SettingsRowLink
               to="/profile/change-password"
@@ -209,7 +209,7 @@ export function ProfilePage() {
                 <span className="inline-flex size-8 items-center justify-center rounded-xl bg-slate-100 text-slate-600">
                   <ScanFace className="size-4" />
                 </span>
-                <span className="text-sm font-medium text-slate-900">
+                <span className="text-[14px] font-medium text-slate-900">
                   Biometrics
                 </span>
               </div>
@@ -242,7 +242,7 @@ export function ProfilePage() {
 
         {/* Actions section */}
         <section className="space-y-2">
-          <h2 className="px-1 text-xs font-medium text-slate-400">Actions</h2>
+          <h2 className="px-1 text-[14px] font-medium text-slate-400">Actions</h2>
           <div className="divide-y divide-slate-100 overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-2xs">
             <button
               type="button"
@@ -252,7 +252,7 @@ export function ProfilePage() {
               <span className="inline-flex size-8 items-center justify-center rounded-xl bg-red-50 text-red-600">
                 <LogOut className="size-4" />
               </span>
-              <span className="text-sm font-medium text-red-600">Logout</span>
+              <span className="text-[14px] font-medium text-red-600">Logout</span>
             </button>
 
             <button
@@ -263,7 +263,7 @@ export function ProfilePage() {
               <span className="inline-flex size-8 items-center justify-center rounded-xl bg-red-50 text-red-600">
                 <Trash2 className="size-4" />
               </span>
-              <span className="text-sm font-medium text-red-600">
+              <span className="text-[14px] font-medium text-red-600">
                 Delete Account
               </span>
             </button>

@@ -88,7 +88,7 @@ export function AccountDetailsPage() {
         <div className="space-y-4">
           <div className="rounded-2xl border border-[#33A7F5]/20 bg-[linear-gradient(135deg,#E7F5FE_0%,#F6FAFF_55%,#FFFFFF_100%)] p-5 shadow-2xs">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-medium text-slate-600">
+              <span className="text-[14px] font-medium text-slate-600">
                 Account Number
               </span>
               <button
@@ -120,21 +120,21 @@ export function AccountDetailsPage() {
             <div className="mt-4 space-y-3 border-t border-slate-200/70 pt-3.5">
               <div>
                 <p className="text-[11px] text-slate-500">Account Name</p>
-                <p className="text-sm font-semibold text-slate-900">
+                <p className="text-[14px] font-semibold text-slate-900">
                   {account.accountName ??
                     `${user?.firstName ?? ''} ${user?.lastName ?? ''}`.trim()}
                 </p>
               </div>
               <div>
                 <p className="text-[11px] text-slate-500">Bank Name</p>
-                <p className="text-sm font-semibold text-slate-900">
+                <p className="text-[14px] font-semibold text-slate-900">
                   {account.bankName ?? 'PaySplit Bank'}
                 </p>
               </div>
             </div>
           </div>
 
-          <p className="px-1 text-xs leading-relaxed text-slate-500">
+          <p className="px-1 text-[14px] leading-relaxed text-slate-500">
             Share this dedicated account number with your employer or payroll
             provider so incoming salary deposits trigger your active Split Rules.
           </p>
@@ -149,12 +149,12 @@ export function AccountDetailsPage() {
             )}
           </div>
           <div className="space-y-1">
-            <h2 className="text-sm font-bold text-slate-900">
+            <h2 className="text-[14px] font-bold text-slate-900">
               {kycApproved
                 ? 'Dedicated Salary Account Not Provisioned'
                 : 'Identity Verification Required'}
             </h2>
-            <p className="text-xs leading-relaxed text-slate-500">
+            <p className="text-[14px] leading-relaxed text-slate-500">
               {overview?.prompt ??
                 'Complete KYC verification to receive your dedicated PaySplit salary collection account.'}
             </p>
@@ -165,7 +165,7 @@ export function AccountDetailsPage() {
               type="button"
               disabled={isProvisioning}
               onClick={handleProvision}
-              className="h-11 w-full rounded-xl bg-[#33A7F5] text-xs font-semibold text-white hover:bg-[#2196E3]"
+              className="h-11 w-full rounded-xl bg-[#33A7F5] text-[16px] font-semibold text-white hover:bg-[#2196E3]"
             >
               {isProvisioning
                 ? 'Generating Account...'
@@ -175,7 +175,7 @@ export function AccountDetailsPage() {
             <Button
               type="button"
               onClick={() => navigate('/onboarding/kyc')}
-              className="h-11 w-full rounded-xl bg-[#33A7F5] text-xs font-semibold text-white hover:bg-[#2196E3]"
+              className="h-11 w-full rounded-xl bg-[#33A7F5] text-[16px] font-semibold text-white hover:bg-[#2196E3]"
             >
               Complete KYC Verification
             </Button>
@@ -186,7 +186,7 @@ export function AccountDetailsPage() {
       {errorMessage ? (
         <p
           role="alert"
-          className="mt-4 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700"
+          className="mt-4 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-[14px] text-red-700"
         >
           {errorMessage}
         </p>

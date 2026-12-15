@@ -72,7 +72,7 @@ export function CashFlowChartCard({
     <section className="rounded-3xl border border-slate-200/80 bg-white p-5 shadow-xs">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
-          <h2 className="text-sm font-bold text-slate-900">
+          <h2 className="text-[14px] font-bold text-slate-900">
             Salary Allocation &amp; Split Cash Flow
           </h2>
           <p className="mt-1 text-lg font-bold tracking-tight text-slate-900">
@@ -110,21 +110,21 @@ export function CashFlowChartCard({
             const walletPercent =
               maxMinor > 0n
                 ? Math.max(
-                    bucket.walletsMinor > 0n ? 12 : 4,
-                    Math.round(
-                      (Number(bucket.walletsMinor) / Number(maxMinor)) * 100,
-                    ),
-                  )
+                  bucket.walletsMinor > 0n ? 12 : 4,
+                  Math.round(
+                    (Number(bucket.walletsMinor) / Number(maxMinor)) * 100,
+                  ),
+                )
                 : 6;
             const beneficiaryPercent =
               maxMinor > 0n
                 ? Math.max(
-                    bucket.beneficiariesMinor > 0n ? 12 : 4,
-                    Math.round(
-                      (Number(bucket.beneficiariesMinor) / Number(maxMinor)) *
-                        100,
-                    ),
-                  )
+                  bucket.beneficiariesMinor > 0n ? 12 : 4,
+                  Math.round(
+                    (Number(bucket.beneficiariesMinor) / Number(maxMinor)) *
+                    100,
+                  ),
+                )
                 : 6;
 
             return (

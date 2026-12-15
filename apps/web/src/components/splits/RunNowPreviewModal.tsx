@@ -103,28 +103,28 @@ export function RunNowPreviewModal({
           <X className="size-4" />
         </button>
 
-        <h2 className="text-base font-bold text-slate-900">
+        <h2 className="text-[20px] font-semibold leading-[28px] text-slate-900">
           Preview Manual Split (Run Now)
         </h2>
-        <p className="mt-1 text-xs text-slate-500">
+        <p className="mt-1 text-[14px] text-slate-500">
           Rules are evaluated strictly in priority order (1 = highest).
         </p>
 
         <div className="mt-5 space-y-4">
           {isLoading ? (
-            <p className="py-10 text-center text-xs text-slate-500">
+            <p className="py-10 text-center text-[14px] text-slate-500">
               Calculating split allocations...
             </p>
           ) : errorMessage ? (
             <p
               role="alert"
-              className="rounded-xl border border-red-200 bg-red-50 p-3 text-xs text-red-700"
+              className="rounded-xl border border-red-200 bg-red-50 p-3 text-[14px] text-red-700"
             >
               {errorMessage}
             </p>
           ) : preview ? (
             <>
-              <div className="grid grid-cols-2 gap-2.5 rounded-2xl border border-slate-200 bg-slate-50 p-3.5 text-xs">
+              <div className="grid grid-cols-2 gap-2.5 rounded-2xl border border-slate-200 bg-slate-50 p-3.5 text-[14px]">
                 <div>
                   <p className="text-[10px] text-slate-500">Available Funds</p>
                   <p className="font-bold text-slate-900">
@@ -146,7 +146,7 @@ export function RunNowPreviewModal({
                   <div
                     key={item.ruleId}
                     className={cn(
-                      'flex items-start justify-between gap-2 rounded-xl border p-3 text-xs',
+                      'flex items-start justify-between gap-2 rounded-xl border p-3 text-[14px]',
                       item.wouldExecute
                         ? 'border-slate-200 bg-white'
                         : 'border-amber-200 bg-amber-50/60',
@@ -183,7 +183,7 @@ export function RunNowPreviewModal({
                 type="button"
                 disabled={!preview.eligibleToRun || isRunning}
                 onClick={() => void handleConfirmRun()}
-                className="h-12 w-full gap-1.5 rounded-xl bg-[#33A7F5] text-sm font-semibold text-white shadow-none hover:bg-[#2396e3]"
+                className="h-12 w-full gap-1.5 rounded-xl bg-[#33A7F5] text-[16px] font-semibold text-white shadow-none hover:bg-[#2396e3]"
               >
                 <Play className="size-4 fill-current" />
                 {isRunning ? 'Executing Split...' : 'Confirm & Run Split'}

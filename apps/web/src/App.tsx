@@ -67,7 +67,7 @@ function AdminPortalPlaceholder() {
             inspection, and test pay-ins.
           </CardDescription>
         </CardHeader>
-        <CardContent className="text-sm text-muted-foreground">
+        <CardContent className="text-[14px] text-muted-foreground">
           Ready for the separate Admin Portal Figma screens.
         </CardContent>
       </Card>

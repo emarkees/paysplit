@@ -54,7 +54,7 @@ export function ChangePasswordPage() {
       >
         <div className="space-y-4">
           <div className="space-y-1.5">
-            <Label htmlFor="change-current-password" className="text-xs text-slate-600">
+            <Label htmlFor="change-current-password" className="text-[14px] text-slate-600">
               Current Password
             </Label>
             <PasswordInput
@@ -68,7 +68,7 @@ export function ChangePasswordPage() {
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="change-new-password" className="text-xs text-slate-600">
+            <Label htmlFor="change-new-password" className="text-[14px] text-slate-600">
               New Password
             </Label>
             <PasswordInput
@@ -88,7 +88,7 @@ export function ChangePasswordPage() {
           {errorMessage ? (
             <p
               role="alert"
-              className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700"
+              className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-[14px] text-red-700"
             >
               {errorMessage}
             </p>
@@ -97,7 +97,7 @@ export function ChangePasswordPage() {
           {successMessage ? (
             <p
               role="status"
-              className="rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs text-emerald-700"
+              className="rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-[14px] text-emerald-700"
             >
               {successMessage}
             </p>
@@ -107,7 +107,7 @@ export function ChangePasswordPage() {
         <Button
           type="submit"
           disabled={isSubmitting}
-          className="h-12 w-full rounded-xl bg-[#33A7F5] text-sm font-semibold text-white hover:bg-[#2196E3]"
+          className="h-12 w-full rounded-xl bg-[#33A7F5] text-[16px] font-semibold text-white hover:bg-[#2196E3]"
         >
           {isSubmitting ? 'Updating...' : 'Change Password'}
         </Button>

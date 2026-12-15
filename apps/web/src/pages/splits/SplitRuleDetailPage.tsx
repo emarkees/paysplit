@@ -25,10 +25,10 @@ function formatShortDate(isoDate: string): string {
   return Number.isNaN(date.getTime())
     ? isoDate
     : date.toLocaleDateString('en-US', {
-        month: 'short',
-        day: 'numeric',
-        year: 'numeric',
-      });
+      month: 'short',
+      day: 'numeric',
+      year: 'numeric',
+    });
 }
 
 /**
@@ -139,7 +139,9 @@ export function SplitRuleDetailPage() {
             <ArrowLeft className="size-4" />
           </button>
 
-          <h1 className="text-sm font-bold text-slate-900">Details</h1>
+          <h1 className="text-[20px] font-semibold leading-[28px] text-slate-900">
+            Details
+          </h1>
 
           {rule ? (
             <div className="absolute right-0">
@@ -160,7 +162,7 @@ export function SplitRuleDetailPage() {
                       setMenuOpen(false);
                       setEditOpen(true);
                     }}
-                    className="block w-full px-4 py-2 text-left text-xs font-medium text-slate-800 hover:bg-slate-50"
+                    className="block w-full px-4 py-2 text-left text-[14px] font-medium text-slate-800 hover:bg-slate-50"
                   >
                     Edit
                   </button>
@@ -168,7 +170,7 @@ export function SplitRuleDetailPage() {
                     type="button"
                     disabled={isMutating}
                     onClick={() => void handleStatusAction()}
-                    className="block w-full px-4 py-2 text-left text-xs font-medium text-slate-800 hover:bg-slate-50"
+                    className="block w-full px-4 py-2 text-left text-[14px] font-medium text-slate-800 hover:bg-slate-50"
                   >
                     {statusActionLabel}
                   </button>
@@ -176,7 +178,7 @@ export function SplitRuleDetailPage() {
                     type="button"
                     disabled={isMutating}
                     onClick={() => void handleDelete()}
-                    className="block w-full px-4 py-2 text-left text-xs font-medium text-red-600 hover:bg-red-50"
+                    className="block w-full px-4 py-2 text-left text-[14px] font-medium text-red-600 hover:bg-red-50"
                   >
                     Delete
                   </button>
@@ -188,13 +190,13 @@ export function SplitRuleDetailPage() {
 
         <div className="mt-6 flex-1 space-y-5">
           {isLoading ? (
-            <p className="py-12 text-center text-xs text-slate-500">
+            <p className="py-12 text-center text-[14px] text-slate-500">
               Loading split rule details...
             </p>
           ) : errorMessage && !rule ? (
             <div
               role="alert"
-              className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-xs text-red-700"
+              className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-[14px] text-red-700"
             >
               {errorMessage}
             </div>
@@ -203,14 +205,14 @@ export function SplitRuleDetailPage() {
               {errorMessage ? (
                 <div
                   role="alert"
-                  className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs text-red-700"
+                  className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-[14px] text-red-700"
                 >
                   {errorMessage}
                 </div>
               ) : null}
 
               {rule.nonOperationalReason ? (
-                <div className="rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-800">
+                <div className="rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-[14px] text-amber-800">
                   {rule.nonOperationalReason}
                 </div>
               ) : null}
@@ -244,7 +246,7 @@ export function SplitRuleDetailPage() {
                   </Badge>
                 </div>
 
-                <dl className="mt-5 space-y-3 border-t border-slate-100 pt-4 text-xs">
+                <dl className="mt-5 space-y-3 border-t border-slate-100 pt-4 text-[14px]">
                   <div className="flex items-start justify-between gap-4">
                     <dt className="text-slate-400">Rule Name</dt>
                     <dd className="text-right font-medium text-slate-900">
@@ -278,7 +280,7 @@ export function SplitRuleDetailPage() {
               </div>
 
               <section className="space-y-2.5">
-                <h2 className="text-xs font-bold text-slate-900">
+                <h2 className="text-[14px] font-bold text-slate-900">
                   Rule Execution History
                 </h2>
 
@@ -289,7 +291,7 @@ export function SplitRuleDetailPage() {
                       return (
                         <div
                           key={item.id}
-                          className="flex items-start justify-between gap-3 px-4 py-3 text-xs"
+                          className="flex items-start justify-between gap-3 px-4 py-3 text-[14px]"
                         >
                           <div className="flex items-start gap-2.5">
                             {skipped ? (
@@ -324,7 +326,7 @@ export function SplitRuleDetailPage() {
                     })}
                   </div>
                 ) : (
-                  <div className="rounded-2xl border border-slate-200/80 bg-white p-4 text-center text-xs text-slate-400">
+                  <div className="rounded-2xl border border-slate-200/80 bg-white p-4 text-center text-[14px] text-slate-400">
                     No executions recorded for this rule yet.
                   </div>
                 )}

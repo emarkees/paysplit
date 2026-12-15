@@ -76,7 +76,7 @@ export function KycProgressBar({ currentStep }: KycProgressBarProps) {
       </div>
 
       {expanded ? (
-        <ol className="mt-3 space-y-1.5 border-t border-slate-100 pt-2.5 text-xs">
+        <ol className="mt-3 space-y-1.5 border-t border-slate-100 pt-2.5 text-[14px]">
           {STEPS.map((item) => {
             const stateText =
               item.step < currentStep

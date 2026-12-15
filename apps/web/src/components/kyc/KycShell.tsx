@@ -43,7 +43,9 @@ export function KycShell({
           </button>
 
           {title ? (
-            <h1 className="text-sm font-semibold text-slate-900">{title}</h1>
+            <h1 className="text-[20px] font-semibold leading-[28px] text-slate-900">
+              {title}
+            </h1>
           ) : null}
         </header>
 

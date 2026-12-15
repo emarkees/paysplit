@@ -47,10 +47,10 @@ export function SetupShell({
           </div>
 
           <div className="text-center">
-            <h1 className="text-lg font-bold tracking-tight text-slate-900">
+            <h1 className="text-[20px] font-semibold leading-[28px] tracking-tight text-slate-900">
               Configure your Salary Partitions
             </h1>
-            <p className="mt-1 text-xs leading-relaxed text-slate-500">
+            <p className="mt-1 text-[14px] leading-relaxed text-slate-500">
               Complete 4 steps to activate automated payroll distribution.
             </p>
           </div>

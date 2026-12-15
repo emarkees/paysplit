@@ -193,21 +193,21 @@ export function CreateBeneficiaryStepPage() {
             <Link
               to="/onboarding/setup/split-rule"
               state={{ createdWalletId: state.createdWalletId }}
-              className="shrink-0 text-xs font-medium text-[#33A7F5] hover:underline"
+              className="shrink-0 text-[14px] font-medium text-[#33A7F5] hover:underline"
             >
               Skip step
             </Link>
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="ben-bank" className="text-xs text-slate-700">
+            <Label htmlFor="ben-bank" className="text-[14px] text-slate-700">
               Bank Name*
             </Label>
             <select
               id="ben-bank"
               value={selectedBankCode}
               onChange={(event) => setSelectedBankCode(event.target.value)}
-              className="flex h-12 w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3 text-sm text-slate-900 focus-visible:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#33A7F5]"
+              className="flex h-12 w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3 text-[14px] text-slate-900 focus-visible:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#33A7F5]"
               required
             >
               <option value="">e.g Sterling</option>
@@ -220,7 +220,7 @@ export function CreateBeneficiaryStepPage() {
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="ben-account" className="text-xs text-slate-700">
+            <Label htmlFor="ben-account" className="text-[14px] text-slate-700">
               Account Number(10 digits)
             </Label>
             <Input
@@ -232,26 +232,26 @@ export function CreateBeneficiaryStepPage() {
               onChange={(event) =>
                 setAccountNumber(event.target.value.replace(/\D/g, ''))
               }
-              className="h-12 rounded-xl border-slate-200 bg-slate-50/70 text-sm focus-visible:bg-white"
+              className="h-12 rounded-xl border-slate-200 bg-slate-50/70 text-[14px] focus-visible:bg-white"
               required
             />
 
             {isLookingUp ? (
-              <p className="text-xs text-slate-500">
+              <p className="text-[14px] text-slate-500">
                 Verifying account name...
               </p>
             ) : resolvedAccountName ? (
-              <p className="flex items-center gap-1.5 text-xs font-medium text-emerald-600">
+              <p className="flex items-center gap-1.5 text-[14px] font-medium text-emerald-600">
                 <span>{resolvedAccountName}</span>
                 <CheckCircle2 className="size-3.5 fill-emerald-600 text-white" />
               </p>
             ) : lookupError ? (
-              <p className="text-xs text-red-600">{lookupError}</p>
+              <p className="text-[14px] text-red-600">{lookupError}</p>
             ) : null}
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="ben-category" className="text-xs text-slate-700">
+            <Label htmlFor="ben-category" className="text-[14px] text-slate-700">
               Select Category
             </Label>
             <select
@@ -260,7 +260,7 @@ export function CreateBeneficiaryStepPage() {
               onChange={(event) =>
                 setCategory(event.target.value as BeneficiaryCategory)
               }
-              className="flex h-12 w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3 text-sm text-slate-900 focus-visible:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#33A7F5]"
+              className="flex h-12 w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3 text-[14px] text-slate-900 focus-visible:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#33A7F5]"
               required
             >
               <option value="">Select</option>
@@ -273,7 +273,7 @@ export function CreateBeneficiaryStepPage() {
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="ben-narration" className="text-xs text-slate-700">
+            <Label htmlFor="ben-narration" className="text-[14px] text-slate-700">
               Payment Narration / Reference Note (optional)
             </Label>
             <textarea
@@ -283,14 +283,14 @@ export function CreateBeneficiaryStepPage() {
               placeholder="e.g Payment for rent"
               value={narration}
               onChange={(event) => setNarration(event.target.value)}
-              className="flex w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus-visible:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#33A7F5]"
+              className="flex w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-2.5 text-[14px] text-slate-900 placeholder:text-slate-400 focus-visible:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#33A7F5]"
             />
           </div>
 
           {errorMessage ? (
             <div
               role="alert"
-              className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs text-red-700"
+              className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-[14px] text-red-700"
             >
               {errorMessage}
             </div>
@@ -300,7 +300,7 @@ export function CreateBeneficiaryStepPage() {
         <Button
           type="submit"
           disabled={isSubmitting}
-          className="h-12 w-full rounded-xl bg-[#33A7F5] text-sm font-semibold text-white shadow-none hover:bg-[#2396e3]"
+          className="h-12 w-full rounded-xl bg-[#33A7F5] text-[16px] font-semibold text-white shadow-none hover:bg-[#2396e3]"
         >
           {isSubmitting ? 'Saving Beneficiary...' : 'Create Split Rule'}
         </Button>

@@ -159,18 +159,18 @@ export function IdentityVerificationPage() {
         method === 'nigeria'
           ? { idType, idNumber: trimmedNumber }
           : {
-              idType,
-              idNumber: trimmedNumber,
-              legalName: legalName.trim(),
-              dateOfBirth,
-              residentialAddress: residentialAddress.trim(),
-            },
+            idType,
+            idNumber: trimmedNumber,
+            legalName: legalName.trim(),
+            dateOfBirth,
+            residentialAddress: residentialAddress.trim(),
+          },
       );
 
       if (response.verification.status === 'rejected') {
         setErrorMessage(
           response.verification.actionRequiredReason ??
-            'Identity details could not be verified. Please double-check and try again.',
+          'Identity details could not be verified. Please double-check and try again.',
         );
         return;
       }
@@ -179,7 +179,7 @@ export function IdentityVerificationPage() {
         setPendingVerificationId(response.verification.id);
         setChallengeMessage(
           response.challengeMessage ??
-            'Enter the verification code sent by the provider.',
+          'Enter the verification code sent by the provider.',
         );
         return;
       }
@@ -245,14 +245,14 @@ export function IdentityVerificationPage() {
             <h2 className="text-xl font-bold tracking-tight text-slate-900">
               Select Verification Region
             </h2>
-            <p className="mt-1 text-sm leading-relaxed text-slate-500">
+            <p className="mt-1 text-[14px] leading-relaxed text-slate-500">
               Provide government identification credentials corresponding to your
               country.
             </p>
           </div>
 
           {resumableVerification && !pendingVerificationId ? (
-            <div className="flex items-center justify-between gap-3 rounded-xl border border-sky-200 bg-sky-50 px-3.5 py-2.5 text-xs text-slate-700">
+            <div className="flex items-center justify-between gap-3 rounded-xl border border-sky-200 bg-sky-50 px-3.5 py-2.5 text-[14px] text-slate-700">
               <span>Identity submitted. Finish your face liveness check.</span>
               <Button
                 type="button"
@@ -279,14 +279,14 @@ export function IdentityVerificationPage() {
               className="space-y-4"
               noValidate
             >
-              <div className="rounded-xl border border-sky-200 bg-sky-50 px-3.5 py-3 text-xs text-slate-700">
+              <div className="rounded-xl border border-sky-200 bg-sky-50 px-3.5 py-3 text-[14px] text-slate-700">
                 {challengeMessage}
               </div>
 
               <div className="space-y-1.5">
                 <Label
                   htmlFor="kyc-challenge-code"
-                  className="text-xs text-slate-700"
+                  className="text-[14px] text-slate-700"
                 >
                   Verification Code
                 </Label>
@@ -295,7 +295,7 @@ export function IdentityVerificationPage() {
                   placeholder="Enter provider verification code"
                   value={challengeCode}
                   onChange={(event) => setChallengeCode(event.target.value)}
-                  className="h-12 rounded-xl border-slate-200 bg-slate-50/70 text-sm focus-visible:bg-white"
+                  className="h-12 rounded-xl border-slate-200 bg-slate-50/70 text-[14px] focus-visible:bg-white"
                   required
                 />
               </div>
@@ -308,7 +308,7 @@ export function IdentityVerificationPage() {
               noValidate
             >
               <div className="space-y-1.5">
-                <Label htmlFor="kyc-method" className="text-xs text-slate-700">
+                <Label htmlFor="kyc-method" className="text-[14px] text-slate-700">
                   Identity Verification Method
                 </Label>
                 <select
@@ -317,7 +317,7 @@ export function IdentityVerificationPage() {
                   onChange={(event) =>
                     handleMethodChange(event.target.value as VerificationMethod)
                   }
-                  className="flex h-12 w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3 text-sm text-slate-900 focus-visible:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#33A7F5]"
+                  className="flex h-12 w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3 text-[14px] text-slate-900 focus-visible:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#33A7F5]"
                 >
                   <option value="nigeria">Nigerian Identity</option>
                   <option value="international">International Identity</option>
@@ -325,7 +325,7 @@ export function IdentityVerificationPage() {
               </div>
 
               {isRegionMismatch ? (
-                <div className="rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-800">
+                <div className="rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-[14px] text-amber-800">
                   Your saved residence country ({user?.countryCode}) uses{' '}
                   <strong>
                     {user?.countryCode === 'NG'
@@ -344,7 +344,7 @@ export function IdentityVerificationPage() {
               ) : null}
 
               <div className="space-y-1.5">
-                <Label htmlFor="kyc-id-type" className="text-xs text-slate-700">
+                <Label htmlFor="kyc-id-type" className="text-[14px] text-slate-700">
                   {method === 'nigeria' ? 'Credential Type' : 'Document Type'}
                 </Label>
                 <select
@@ -353,7 +353,7 @@ export function IdentityVerificationPage() {
                   onChange={(event) =>
                     setIdType(event.target.value as KycIdType)
                   }
-                  className="flex h-12 w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3 text-sm text-slate-900 focus-visible:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#33A7F5]"
+                  className="flex h-12 w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3 text-[14px] text-slate-900 focus-visible:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#33A7F5]"
                 >
                   {activeIdOptions.map((option) => (
                     <option key={option.value} value={option.value}>
@@ -367,7 +367,7 @@ export function IdentityVerificationPage() {
                 <div className="space-y-1.5">
                   <Label
                     htmlFor="kyc-ng-number"
-                    className="text-xs text-slate-700"
+                    className="text-[14px] text-slate-700"
                   >
                     {idType.toUpperCase()}
                   </Label>
@@ -378,11 +378,11 @@ export function IdentityVerificationPage() {
                     placeholder="e.g., 22234918239"
                     value={idNumber}
                     onChange={(event) => setIdNumber(event.target.value)}
-                    className="h-12 rounded-xl border-slate-200 bg-slate-50/70 text-sm text-slate-900 placeholder:text-slate-400 focus-visible:bg-white"
+                    className="h-12 rounded-xl border-slate-200 bg-slate-50/70 text-[14px] text-slate-900 placeholder:text-slate-400 focus-visible:bg-white"
                     required
                   />
                   {idType === 'bvn' ? (
-                    <p className="text-xs text-slate-500">
+                    <p className="text-[14px] text-slate-500">
                       Don&apos;t know your BVN?{' '}
                       <span className="font-medium text-[#33A7F5]">
                         Dial *565*0#
@@ -395,7 +395,7 @@ export function IdentityVerificationPage() {
                   <div className="space-y-1.5">
                     <Label
                       htmlFor="kyc-intl-number"
-                      className="text-xs text-slate-700"
+                      className="text-[14px] text-slate-700"
                     >
                       Document Number
                     </Label>
@@ -404,7 +404,7 @@ export function IdentityVerificationPage() {
                       placeholder="Enter document ID number"
                       value={idNumber}
                       onChange={(event) => setIdNumber(event.target.value)}
-                      className="h-12 rounded-xl border-slate-200 bg-slate-50/70 text-sm focus-visible:bg-white"
+                      className="h-12 rounded-xl border-slate-200 bg-slate-50/70 text-[14px] focus-visible:bg-white"
                       required
                     />
                   </div>
@@ -412,7 +412,7 @@ export function IdentityVerificationPage() {
                   <div className="space-y-1.5">
                     <Label
                       htmlFor="kyc-legal-name"
-                      className="text-xs text-slate-700"
+                      className="text-[14px] text-slate-700"
                     >
                       Full Legal Name
                     </Label>
@@ -421,13 +421,13 @@ export function IdentityVerificationPage() {
                       placeholder="Full name on document"
                       value={legalName}
                       onChange={(event) => setLegalName(event.target.value)}
-                      className="h-12 rounded-xl border-slate-200 bg-slate-50/70 text-sm focus-visible:bg-white"
+                      className="h-12 rounded-xl border-slate-200 bg-slate-50/70 text-[14px] focus-visible:bg-white"
                       required
                     />
                   </div>
 
                   <div className="space-y-1.5">
-                    <Label htmlFor="kyc-dob" className="text-xs text-slate-700">
+                    <Label htmlFor="kyc-dob" className="text-[14px] text-slate-700">
                       Date of Birth
                     </Label>
                     <Input
@@ -435,7 +435,7 @@ export function IdentityVerificationPage() {
                       type="date"
                       value={dateOfBirth}
                       onChange={(event) => setDateOfBirth(event.target.value)}
-                      className="h-12 rounded-xl border-slate-200 bg-slate-50/70 text-sm focus-visible:bg-white"
+                      className="h-12 rounded-xl border-slate-200 bg-slate-50/70 text-[14px] focus-visible:bg-white"
                       required
                     />
                   </div>
@@ -443,7 +443,7 @@ export function IdentityVerificationPage() {
                   <div className="space-y-1.5">
                     <Label
                       htmlFor="kyc-address"
-                      className="text-xs text-slate-700"
+                      className="text-[14px] text-slate-700"
                     >
                       Residential Address
                     </Label>
@@ -454,25 +454,25 @@ export function IdentityVerificationPage() {
                       onChange={(event) =>
                         setResidentialAddress(event.target.value)
                       }
-                      className="h-12 rounded-xl border-slate-200 bg-slate-50/70 text-sm focus-visible:bg-white"
+                      className="h-12 rounded-xl border-slate-200 bg-slate-50/70 text-[14px] focus-visible:bg-white"
                       required
                     />
                   </div>
 
                   <div className="space-y-1.5">
-                    <Label htmlFor="kyc-file-upload" className="text-xs text-slate-700">
+                    <Label htmlFor="kyc-file-upload" className="text-[14px] text-slate-700">
                       File Upload
                     </Label>
                     <label
                       htmlFor="kyc-file-upload"
                       className="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-sky-200 bg-sky-50/70 px-4 py-6 text-center transition-colors hover:bg-sky-50"
                     >
-                      <span className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-medium text-slate-700 shadow-xs">
+                      <span className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2 text-[14px] font-medium text-slate-700 shadow-xs">
                         <UploadCloud className="size-4 text-[#33A7F5]" />
                         {uploadedFileName ? 'Replace file' : 'Upload file'}
                       </span>
                       {uploadedFileName ? (
-                        <span className="text-xs font-medium text-slate-700">
+                        <span className="text-[14px] font-medium text-slate-700">
                           {uploadedFileName}
                         </span>
                       ) : null}
@@ -493,7 +493,7 @@ export function IdentityVerificationPage() {
           {errorMessage ? (
             <div
               role="alert"
-              className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs text-red-700"
+              className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-[14px] text-red-700"
             >
               {errorMessage}
             </div>
@@ -504,7 +504,7 @@ export function IdentityVerificationPage() {
           type="submit"
           form={pendingVerificationId ? 'kyc-challenge-form' : 'kyc-identity-form'}
           disabled={isSubmitting}
-          className="h-12 w-full rounded-xl bg-[#33A7F5] text-sm font-semibold text-white shadow-none hover:bg-[#2396e3]"
+          className="h-12 w-full rounded-xl bg-[#33A7F5] text-[16px] font-semibold text-white shadow-none hover:bg-[#2396e3]"
         >
           {isSubmitting
             ? 'Verifying...'

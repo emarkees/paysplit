@@ -87,7 +87,7 @@ export function VerifyEmailPage() {
             </div>
           )}
 
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+          <h1 className="text-[20px] font-semibold leading-[28px] tracking-tight text-[#000000]">
             {status === 'success'
               ? 'Email Verified'
               : status === 'verifying'
@@ -95,7 +95,7 @@ export function VerifyEmailPage() {
                 : 'Check Your Email'}
           </h1>
 
-          <p className="mt-1.5 text-sm text-slate-500">
+          <p className="mt-1.5 text-[14px] text-[#475467]">
             {status === 'success'
               ? message
               : status === 'verifying'
@@ -107,7 +107,7 @@ export function VerifyEmailPage() {
         {status === 'error' && message ? (
           <div
             role="alert"
-            className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs text-red-700"
+            className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-[14px] text-red-700"
           >
             {message}
           </div>
@@ -117,7 +117,7 @@ export function VerifyEmailPage() {
           <div className="space-y-3">
             <Button
               asChild
-              className="h-12 w-full rounded-xl bg-[#33A7F5] text-sm font-semibold text-white shadow-none hover:bg-[#2196E3]"
+              className="h-12 w-full rounded-xl bg-[#33A7F5] text-[16px] font-semibold text-white shadow-none hover:bg-[#2196E3]"
             >
               <Link
                 to="/onboarding/welcome"
@@ -129,7 +129,7 @@ export function VerifyEmailPage() {
             <Button
               asChild
               variant="outline"
-              className="h-12 w-full rounded-xl border-slate-200 text-sm font-semibold text-[#33A7F5]"
+              className="h-12 w-full rounded-xl border-slate-200 text-[16px] font-semibold text-[#33A7F5]"
             >
               <Link to="/login" state={{ verifiedMessage: message }}>
                 Go to Login
@@ -140,7 +140,7 @@ export function VerifyEmailPage() {
           <form onSubmit={handleManualSubmit} className="space-y-4" noValidate>
             {!emailFromUrl ? (
               <div className="space-y-1.5">
-                <Label htmlFor="verify-email-address" className="text-xs text-slate-700">
+                <Label htmlFor="verify-email-address" className="text-[14px] text-[#344054]">
                   Email Address
                 </Label>
                 <Input
@@ -149,7 +149,7 @@ export function VerifyEmailPage() {
                   value={emailInput}
                   onChange={(event) => setEmailInput(event.target.value)}
                   placeholder="Enter your registered email"
-                  className="h-11 rounded-xl border-slate-200 bg-slate-50/70 text-sm focus-visible:bg-white"
+                  className="focus-visible:bg-white"
                 />
               </div>
             ) : null}
@@ -168,7 +168,7 @@ export function VerifyEmailPage() {
             <Button
               type="submit"
               disabled={otpCode.length < 6}
-              className="h-12 w-full rounded-xl bg-[#33A7F5] text-sm font-semibold text-white shadow-none hover:bg-[#2196E3]"
+              className="h-12 w-full rounded-xl bg-[#33A7F5] text-[16px] font-semibold text-white shadow-none hover:bg-[#2196E3]"
             >
               Verify Email
             </Button>

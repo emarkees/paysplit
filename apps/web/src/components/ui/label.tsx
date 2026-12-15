@@ -9,7 +9,7 @@ export const Label = React.forwardRef<
     ref={ref}
     htmlFor={htmlFor}
     className={cn(
-      'text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70',
+      'text-[14px] font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70',
       className,
     )}
     {...props}

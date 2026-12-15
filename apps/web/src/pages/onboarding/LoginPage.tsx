@@ -89,44 +89,35 @@ export function LoginPage() {
   return (
     <OnboardingShell
       topRightAction={
-        <span>
+        <span className="whitespace-nowrap text-[14px] text-[#344054]">
           Don&apos;t have an account?{' '}
           <Link
             to="/register"
-            className="font-semibold text-primary hover:underline"
+            className="font-semibold text-[#33A7F5] hover:underline"
           >
             Sign Up
           </Link>
         </span>
       }
       footer={
-        rememberedCustomer ? (
-          <span>
-            Not {rememberedCustomer.firstName}?{' '}
-            <button
-              type="button"
-              onClick={handleSwitchAccount}
-              className="font-semibold text-primary hover:underline"
-            >
-              Switch Account
-            </button>
-          </span>
-        ) : (
-          <Link
-            to="/admin"
-            className="text-slate-400 transition-colors hover:text-slate-600"
+        <span className="block text-center text-[14px] font-medium leading-[20px] tracking-normal text-[#344054]">
+          Not {rememberedCustomer?.firstName ?? 'Progress'}?{' '}
+          <button
+            type="button"
+            onClick={handleSwitchAccount}
+            className="font-medium text-[#33A7F5] hover:underline"
           >
-            Administrator Portal
-          </Link>
-        )
+            Switch Account
+          </button>
+        </span>
       }
     >
       <div className="space-y-6">
         <div className="text-center">
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+          <h1 className="text-[20px] font-bold tracking-tight text-[#000000]">
             Welcome back!
           </h1>
-          <p className="mt-1.5 text-sm text-slate-500">
+          <p className="mt-1.5 text-[14px] text-[#475467]">
             Enter your details, to log in to your account
           </p>
         </div>
@@ -134,7 +125,7 @@ export function LoginPage() {
         {locationState.verifiedMessage && !errorMessage ? (
           <div
             role="status"
-            className="rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-xs text-emerald-700"
+            className="rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-[14px] text-emerald-700"
           >
             {locationState.verifiedMessage}
           </div>
@@ -142,7 +133,10 @@ export function LoginPage() {
 
         <form onSubmit={handleSubmit} className="space-y-4" noValidate>
           <div className="space-y-1.5">
-            <Label htmlFor="login-email" className="text-xs text-slate-700">
+            <Label
+              htmlFor="login-email"
+              className="text-[14px] font-medium leading-[20px] tracking-normal text-[#344054]"
+            >
               Email
             </Label>
             <Input
@@ -152,21 +146,25 @@ export function LoginPage() {
               placeholder="Enter your email"
               value={email}
               onChange={(event) => setEmail(event.target.value)}
-              className="h-12 rounded-xl border-slate-200 bg-slate-50/70 text-sm text-slate-900 placeholder:text-slate-400 focus-visible:bg-white"
+              className="focus-visible:bg-white"
               required
             />
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="login-password" className="text-xs text-slate-700">
+            <Label
+              htmlFor="login-password"
+              className="text-[14px] font-medium leading-[20px] tracking-normal text-[#344054]"
+            >
               Password
             </Label>
             <PasswordInput
               id="login-password"
               autoComplete="current-password"
-              placeholder="Enter your password"
+              placeholder=""
               value={password}
               onChange={(event) => setPassword(event.target.value)}
+              className="bg-white"
               required
             />
           </div>
@@ -174,7 +172,7 @@ export function LoginPage() {
           <div className="flex justify-end">
             <Link
               to="/forgot-password"
-              className="text-xs font-medium text-primary hover:underline"
+              className="text-[14px] font-medium text-[#33A7F5] hover:underline"
             >
               Forgot password
             </Link>
@@ -183,7 +181,7 @@ export function LoginPage() {
           {errorMessage ? (
             <div
               role="alert"
-              className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs text-red-700"
+              className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-[14px] text-red-700"
             >
               <p>{errorMessage}</p>
               {needsVerification && email.trim() ? (
@@ -201,7 +199,7 @@ export function LoginPage() {
           <Button
             type="submit"
             disabled={isSubmitting}
-            className="h-12 w-full rounded-xl text-sm font-semibold shadow-none"
+            className="mt-6 h-12 w-full rounded-xl bg-[#33A7F5] text-[16px] font-semibold text-white shadow-none hover:bg-[#2196E3]"
           >
             {isSubmitting ? 'Logging in...' : 'Login'}
           </Button>
@@ -212,7 +210,7 @@ export function LoginPage() {
             type="button"
             onClick={handleBiometricClick}
             aria-label={biometricLabel}
-            className="inline-flex size-11 items-center justify-center rounded-xl bg-sky-50 text-primary transition-colors hover:bg-sky-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            className="inline-flex size-11 items-center justify-center rounded-xl bg-[#D6EDFD]/70 text-[#33A7F5] transition-colors hover:bg-[#D6EDFD] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#33A7F5]"
           >
             {rememberedCustomer ? (
               <Fingerprint className="size-5" />
@@ -222,7 +220,7 @@ export function LoginPage() {
           </button>
 
           {biometricHint ? (
-            <p className="max-w-xs text-center text-xs text-slate-500">
+            <p className="max-w-xs text-center text-[14px] text-slate-500">
               {biometricHint}
             </p>
           ) : null}
