@@ -10,6 +10,7 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { AuthProvider } from '@/context/AuthContext';
+import { AnalyticsPage } from '@/pages/dashboard/AnalyticsPage';
 import { HomepagePage } from '@/pages/dashboard/HomepagePage';
 import { NotificationsPage } from '@/pages/dashboard/NotificationsPage';
 import { BeneficiaryDetailPage } from '@/pages/destinations/BeneficiaryDetailPage';
@@ -181,6 +182,14 @@ export function App() {
               element={
                 <ProtectedRoute>
                   <HomepagePage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/analytics"
+              element={
+                <ProtectedRoute>
+                  <AnalyticsPage />
                 </ProtectedRoute>
               }
             />

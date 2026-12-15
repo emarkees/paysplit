@@ -17,7 +17,12 @@ import { Button } from '@/components/ui/button';
 import { useAuth } from '@/context/useAuth';
 import { cn } from '@/lib/utils';
 
-export type WebNavTab = 'dashboard' | 'history' | 'destinations' | 'splits';
+export type WebNavTab =
+  | 'dashboard'
+  | 'history'
+  | 'destinations'
+  | 'splits'
+  | 'analytics';
 
 interface WebTopNavProps {
   activeTab?: WebNavTab | null;
@@ -29,6 +34,7 @@ const NAV_ITEMS: Array<{ id: WebNavTab; label: string; to: string }> = [
   { id: 'history', label: 'Transactions', to: '/history' },
   { id: 'destinations', label: 'Destination', to: '/destinations' },
   { id: 'splits', label: 'Split Rules', to: '/split-rules' },
+  { id: 'analytics', label: 'Analytics', to: '/analytics' },
 ];
 
 /**

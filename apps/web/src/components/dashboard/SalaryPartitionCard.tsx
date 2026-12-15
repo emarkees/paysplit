@@ -9,6 +9,8 @@ interface SalaryPartitionCardProps {
   salaryReceivedMinor: bigint;
   /** Desktop dashboard places the card header inside the white bordered container. */
   headerInsideCard?: boolean;
+  /** Optional custom action link label (`See rules`, `Edit rule`). */
+  headerActionLabel?: string;
 }
 
 function polarToCartesian(
@@ -48,6 +50,7 @@ export function SalaryPartitionCard({
   remainderMinor,
   salaryReceivedMinor,
   headerInsideCard = false,
+  headerActionLabel,
 }: SalaryPartitionCardProps) {
   const denominator =
     salaryReceivedMinor > 0n
@@ -104,7 +107,9 @@ export function SalaryPartitionCard({
         to="/split-rules"
         className="inline-flex items-center gap-0.5 text-[14px] font-medium text-[#33A7F5] hover:underline"
       >
-        <span>{headerInsideCard ? 'See rules' : 'See Rules'}</span>
+        <span>
+          {headerActionLabel ?? (headerInsideCard ? 'See rules' : 'See Rules')}
+        </span>
         <ChevronRight className="size-3.5" />
       </Link>
     </div>
