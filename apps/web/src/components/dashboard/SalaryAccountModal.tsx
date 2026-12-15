@@ -126,10 +126,10 @@ export function SalaryAccountModal({
             <Landmark className="size-5" />
           </span>
           <div>
-            <h2 className="text-base font-bold text-slate-900">
+            <h2 className="text-[20px] font-semibold leading-[28px] text-slate-900">
               Dedicated Salary Account
             </h2>
-            <p className="text-xs text-slate-500">
+            <p className="text-[14px] text-slate-500">
               Share this account with your employer for automatic splits
             </p>
           </div>
@@ -137,11 +137,11 @@ export function SalaryAccountModal({
 
         <div className="mt-5 space-y-4">
           {isLoading ? (
-            <p className="py-6 text-center text-xs text-slate-500">
+            <p className="py-6 text-center text-[14px] text-slate-500">
               Loading account details...
             </p>
           ) : account ? (
-            <div className="space-y-3 rounded-2xl border border-slate-200 bg-slate-50/60 p-4 text-xs">
+            <div className="space-y-3 rounded-2xl border border-slate-200 bg-slate-50/60 p-4 text-[14px]">
               <div className="flex items-center justify-between">
                 <span className="text-slate-500">Bank Name</span>
                 <span className="font-semibold text-slate-900">
@@ -161,7 +161,7 @@ export function SalaryAccountModal({
                   onClick={() =>
                     void handleCopyAccountNumber(account.accountNumber)
                   }
-                  className="inline-flex items-center gap-1.5 font-mono text-sm font-bold text-[#33A7F5]"
+                  className="inline-flex items-center gap-1.5 font-mono text-[14px] font-bold text-[#33A7F5]"
                 >
                   <span>{account.accountNumber}</span>
                   {copied ? (
@@ -179,7 +179,7 @@ export function SalaryAccountModal({
               </div>
             </div>
           ) : (
-            <div className="space-y-3 rounded-2xl border border-slate-200 bg-slate-50 p-4 text-xs text-slate-600">
+            <div className="space-y-3 rounded-2xl border border-slate-200 bg-slate-50 p-4 text-[14px] text-slate-600">
               <p>
                 {overview?.prompt ??
                   'Your dedicated salary collection account is not provisioned yet.'}
@@ -190,7 +190,7 @@ export function SalaryAccountModal({
                   type="button"
                   disabled={isProvisioning}
                   onClick={handleProvision}
-                  className="h-11 w-full rounded-xl bg-[#33A7F5] text-xs font-semibold text-white shadow-none hover:bg-[#2396e3]"
+                  className="h-11 w-full rounded-xl bg-[#33A7F5] text-[16px] font-semibold text-white shadow-none hover:bg-[#2396e3]"
                 >
                   {isProvisioning
                     ? 'Generating Account...'
@@ -207,7 +207,7 @@ export function SalaryAccountModal({
                         : '/onboarding/profile',
                     );
                   }}
-                  className="h-11 w-full rounded-xl bg-[#33A7F5] text-xs font-semibold text-white shadow-none hover:bg-[#2396e3]"
+                  className="h-11 w-full rounded-xl bg-[#33A7F5] text-[14px] font-semibold text-white shadow-none hover:bg-[#2396e3]"
                 >
                   Complete KYC to Unlock
                 </Button>
@@ -216,7 +216,7 @@ export function SalaryAccountModal({
           )}
 
           {errorMessage ? (
-            <p role="alert" className="text-xs text-red-600">
+            <p role="alert" className="text-[14px] text-red-600">
               {errorMessage}
             </p>
           ) : null}

@@ -42,7 +42,7 @@ export function SetupProgressBar({ currentStep }: SetupProgressBarProps) {
               <div key={item.step} className="flex items-center gap-1.5">
                 <span
                   className={cn(
-                    'flex size-6 items-center justify-center rounded-lg border text-xs transition-colors',
+                    'flex size-6 items-center justify-center rounded-lg border text-[14px] transition-colors',
                     isCompletedOrCurrent
                       ? 'border-sky-200 bg-sky-50 text-[#33A7F5]'
                       : 'border-slate-200 bg-slate-100 text-slate-400',
@@ -81,7 +81,7 @@ export function SetupProgressBar({ currentStep }: SetupProgressBarProps) {
       </div>
 
       {expanded ? (
-        <ol className="mt-3 space-y-1.5 border-t border-slate-100 pt-2.5 text-xs">
+        <ol className="mt-3 space-y-1.5 border-t border-slate-100 pt-2.5 text-[14px]">
           {SETUP_STEPS.map((item) => {
             const statusText =
               item.step < currentStep

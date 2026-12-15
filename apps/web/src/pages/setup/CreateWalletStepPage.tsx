@@ -109,14 +109,14 @@ export function CreateWalletStepPage() {
             </h2>
             <Link
               to="/onboarding/setup/beneficiary"
-              className="text-xs font-medium text-[#33A7F5] hover:underline"
+              className="text-[14px] font-medium text-[#33A7F5] hover:underline"
             >
               Skip step
             </Link>
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="wallet-name" className="text-xs text-slate-700">
+            <Label htmlFor="wallet-name" className="text-[14px] text-slate-700">
               Wallet Name*
             </Label>
             <Input
@@ -124,13 +124,13 @@ export function CreateWalletStepPage() {
               placeholder="e.g Children School fees"
               value={name}
               onChange={(event) => setName(event.target.value)}
-              className="h-12 rounded-xl border-slate-200 bg-slate-50/70 text-sm focus-visible:bg-white"
+              className="h-12 rounded-xl border-slate-200 bg-slate-50/70 text-[14px] focus-visible:bg-white"
               required
             />
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="wallet-category" className="text-xs text-slate-700">
+            <Label htmlFor="wallet-category" className="text-[14px] text-slate-700">
               Select Category
             </Label>
             <select
@@ -139,7 +139,7 @@ export function CreateWalletStepPage() {
               onChange={(event) =>
                 setCategory(event.target.value as WalletCategory)
               }
-              className="flex h-12 w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3 text-sm text-slate-900 focus-visible:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#33A7F5]"
+              className="flex h-12 w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3 text-[14px] text-slate-900 focus-visible:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#33A7F5]"
             >
               {WALLET_CATEGORY_OPTIONS.map((option) => (
                 <option key={option} value={option}>
@@ -150,7 +150,7 @@ export function CreateWalletStepPage() {
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="wallet-target" className="text-xs text-slate-700">
+            <Label htmlFor="wallet-target" className="text-[14px] text-slate-700">
               Budget Target Amount (₦)
             </Label>
             <Input
@@ -160,10 +160,10 @@ export function CreateWalletStepPage() {
               placeholder="e.g ₦1,500,000"
               value={targetAmountNaira}
               onChange={(event) => setTargetAmountNaira(event.target.value)}
-              className="h-12 rounded-xl border-slate-200 bg-slate-50/70 text-sm focus-visible:bg-white"
+              className="h-12 rounded-xl border-slate-200 bg-slate-50/70 text-[14px] focus-visible:bg-white"
             />
 
-            <label className="flex cursor-pointer items-center gap-2 text-xs text-slate-600">
+            <label className="flex cursor-pointer items-center gap-2 text-[14px] text-slate-600">
               <input
                 type="checkbox"
                 checked={noTargetAmount}
@@ -175,7 +175,7 @@ export function CreateWalletStepPage() {
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="wallet-accent" className="text-xs text-slate-700">
+            <Label htmlFor="wallet-accent" className="text-[14px] text-slate-700">
               Accent Color
             </Label>
             <div className="relative flex items-center">
@@ -192,7 +192,7 @@ export function CreateWalletStepPage() {
                 onChange={(event) =>
                   setAccentColor(event.target.value as AccentColorOption['id'])
                 }
-                className="flex h-12 w-full rounded-xl border border-slate-200 bg-slate-50/70 pl-10 pr-3 text-sm text-slate-900 focus-visible:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#33A7F5]"
+                className="flex h-12 w-full rounded-xl border border-slate-200 bg-slate-50/70 pl-10 pr-3 text-[14px] text-slate-900 focus-visible:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#33A7F5]"
               >
                 {WALLET_ACCENT_COLORS.map((color) => (
                   <option key={color.id} value={color.id}>
@@ -206,7 +206,7 @@ export function CreateWalletStepPage() {
           {errorMessage ? (
             <div
               role="alert"
-              className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs text-red-700"
+              className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-[14px] text-red-700"
             >
               {errorMessage}
             </div>
@@ -216,7 +216,7 @@ export function CreateWalletStepPage() {
         <Button
           type="submit"
           disabled={isSubmitting}
-          className="h-12 w-full rounded-xl bg-[#33A7F5] text-sm font-semibold text-white shadow-none hover:bg-[#2396e3]"
+          className="h-12 w-full rounded-xl bg-[#33A7F5] text-[16px] font-semibold text-white shadow-none hover:bg-[#2396e3]"
         >
           {isSubmitting ? 'Creating Wallet...' : 'Next'}
         </Button>

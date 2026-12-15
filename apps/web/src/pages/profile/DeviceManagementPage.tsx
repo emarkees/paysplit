@@ -109,7 +109,7 @@ export function DeviceManagementPage() {
             ))}
           </div>
         ) : sessions.length === 0 ? (
-          <div className="rounded-2xl border border-slate-200 bg-white p-5 text-center text-xs text-slate-500">
+          <div className="rounded-2xl border border-slate-200 bg-white p-5 text-center text-[14px] text-slate-500">
             No active refresh sessions were found for your account.
           </div>
         ) : (
@@ -145,7 +145,7 @@ export function DeviceManagementPage() {
 
                 <div className="mt-2.5 flex items-end justify-between gap-2">
                   <div className="min-w-0">
-                    <p className="truncate text-sm font-bold text-slate-900">
+                    <p className="truncate text-[14px] font-bold text-slate-900">
                       {session.deviceName}
                     </p>
                     <p className="mt-0.5 truncate text-[11px] text-slate-500">
@@ -165,7 +165,7 @@ export function DeviceManagementPage() {
         {errorMessage ? (
           <p
             role="alert"
-            className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700"
+            className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-[14px] text-red-700"
           >
             {errorMessage}
           </p>
@@ -176,7 +176,7 @@ export function DeviceManagementPage() {
             type="button"
             disabled={isLoggingOutAll}
             onClick={handleLogoutAllDevices}
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-red-50 text-xs font-semibold text-red-600 transition-colors hover:bg-red-100 disabled:opacity-60"
+            className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-red-50 text-[14px] font-semibold text-red-600 transition-colors hover:bg-red-100 disabled:opacity-60"
           >
             <LogOut className="size-4" />
             <span>

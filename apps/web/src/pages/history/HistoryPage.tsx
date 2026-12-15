@@ -189,7 +189,7 @@ export function HistoryPage() {
                 placeholder="Search"
                 value={searchInput}
                 onChange={(event) => setSearchInput(event.target.value)}
-                className="h-11 rounded-full border-slate-200 bg-slate-50/70 pl-10 text-sm text-slate-900 placeholder:text-slate-400 focus-visible:bg-white"
+                className="h-11 rounded-full border-slate-200 bg-slate-50/70 pl-10 text-[14px] text-slate-900 placeholder:text-slate-400 focus-visible:bg-white"
               />
             </div>
 
@@ -213,7 +213,7 @@ export function HistoryPage() {
                     aria-selected={activeTab === tab.id}
                     onClick={() => setActiveTab(tab.id)}
                     className={cn(
-                      'rounded-lg px-3 py-1 text-xs font-medium transition-colors',
+                      'rounded-lg px-3 py-1 text-[14px] font-medium transition-colors',
                       activeTab === tab.id
                         ? 'bg-white text-slate-900 shadow-xs'
                         : 'text-slate-500 hover:text-slate-800',
@@ -228,7 +228,7 @@ export function HistoryPage() {
                 type="button"
                 size="sm"
                 onClick={() => setExportOpen(true)}
-                className="h-9 gap-1.5 rounded-xl bg-[#33A7F5] px-3.5 text-xs font-semibold text-white shadow-none hover:bg-[#2396e3]"
+                className="h-9 gap-1.5 rounded-xl bg-[#33A7F5] px-3.5 text-[14px] font-semibold text-white shadow-none hover:bg-[#2396e3]"
               >
                 <Upload className="size-3.5" />
                 Export
@@ -239,13 +239,13 @@ export function HistoryPage() {
           {/* Main Transaction List or Empty State */}
           <main className="flex flex-1 flex-col px-5 py-4">
             {isLoading ? (
-              <p className="py-16 text-center text-xs text-slate-500">
+              <p className="py-16 text-center text-[14px] text-slate-500">
                 Loading transactions...
               </p>
             ) : errorMessage ? (
               <div
                 role="alert"
-                className="rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-xs text-red-700"
+                className="rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-[14px] text-red-700"
               >
                 {errorMessage}
               </div>
@@ -268,7 +268,7 @@ export function HistoryPage() {
                     <span className="h-1.5 w-10 rounded-full bg-slate-200" />
                   </div>
                 </div>
-                <p className="text-sm font-medium text-slate-400">
+                <p className="text-[14px] font-medium text-slate-400">
                   No Transaction Yet
                 </p>
               </div>
@@ -276,7 +276,7 @@ export function HistoryPage() {
               <div className="space-y-5">
                 {Array.from(groupedByMonth.entries()).map(([month, rows]) => (
                   <section key={month} className="space-y-2.5">
-                    <h2 className="text-xs font-medium text-slate-500">
+                    <h2 className="text-[14px] font-medium text-slate-500">
                       {month}
                     </h2>
 
@@ -296,7 +296,7 @@ export function HistoryPage() {
                             <div className="flex min-w-0 items-center gap-3">
                               <TransactionIconBadge txType={tx.txType} />
                               <div className="min-w-0">
-                                <p className="truncate text-xs font-semibold text-slate-900">
+                                <p className="truncate text-[14px] font-semibold text-slate-900">
                                   {formatRowTitle(tx)}
                                 </p>
                                 <p className="mt-0.5 text-[11px] text-slate-400">
@@ -308,7 +308,7 @@ export function HistoryPage() {
                             <div className="shrink-0 text-right">
                               <p
                                 className={cn(
-                                  'text-xs font-bold',
+                                  'text-[14px] font-bold',
                                   outgoing
                                     ? 'text-red-500'
                                     : 'text-emerald-600',
@@ -343,7 +343,7 @@ export function HistoryPage() {
                     variant="outline"
                     disabled={isLoadingMore}
                     onClick={() => void fetchPage(page + 1, true)}
-                    className="h-10 w-full rounded-xl text-xs font-semibold"
+                    className="h-10 w-full rounded-xl text-[14px] font-semibold"
                   >
                     {isLoadingMore ? 'Loading more...' : 'Load more'}
                   </Button>

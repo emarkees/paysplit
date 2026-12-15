@@ -18,7 +18,7 @@ export const PasswordInput = React.forwardRef<
         ref={ref}
         type={isVisible ? 'text' : 'password'}
         className={cn(
-          'h-12 rounded-xl border-slate-200 bg-slate-50/70 pr-11 text-sm text-slate-900 placeholder:text-slate-400 focus-visible:bg-white',
+          'pr-11 focus-visible:bg-white',
           className,
         )}
         {...props}

@@ -70,7 +70,7 @@ export function AllocationProgressCard({
 
   return (
     <section className="rounded-3xl border border-slate-200/80 bg-white p-4 shadow-xs">
-      <div className="flex items-center justify-between text-xs">
+      <div className="flex items-center justify-between text-[14px]">
         <span className="font-semibold text-slate-900">
           Allocation Progress
         </span>
@@ -111,21 +111,21 @@ export function AllocationProgressCard({
       <div className="mt-4 grid grid-cols-2 gap-2.5">
         <div className="rounded-2xl border border-slate-100 bg-slate-50/70 p-3">
           <p className="text-[10px] text-slate-500">Main Account Balance</p>
-          <p className="mt-1 text-sm font-bold text-slate-900">
+          <p className="mt-1 text-[14px] font-bold text-slate-900">
             {formatMinorNaira(salaryReceivedMinor)}
           </p>
         </div>
 
         <div className="rounded-2xl border border-slate-100 bg-slate-50/70 p-3">
-          <p className="text-[10px] text-slate-500">Spent Account Remainder</p>
-          <p className="mt-1 text-sm font-bold text-emerald-600">
+          <p className="text-[10px] text-slate-500">Spend Account Remainder</p>
+          <p className="mt-1 text-[14px] font-bold text-emerald-600">
             {formatMinorNaira(salaryRemainingMinor)}
           </p>
         </div>
 
         <div className="rounded-2xl border border-slate-100 bg-slate-50/70 p-3">
           <p className="text-[10px] text-slate-500">Total Allocated</p>
-          <p className="mt-1 text-sm font-bold text-slate-900">
+          <p className="mt-1 text-[14px] font-bold text-slate-900">
             {formatMinorNaira(totalAllocatedMinor)}
           </p>
         </div>

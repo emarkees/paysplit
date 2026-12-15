@@ -14,7 +14,7 @@ export function ProtectedRoute({ children }: { children: ReactNode }) {
     return (
       <div className="flex min-h-screen flex-col items-center justify-center gap-3 bg-white">
         <PaySplitLogo variant="brand" className="size-12 animate-pulse" />
-        <p className="text-sm text-slate-500">Loading your PaySplit session...</p>
+        <p className="text-[14px] text-slate-500">Loading your PaySplit session...</p>
       </div>
     );
   }

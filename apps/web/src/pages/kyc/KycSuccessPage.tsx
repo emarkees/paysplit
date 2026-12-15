@@ -31,11 +31,11 @@ export function KycSuccessPage() {
         <div className="relative flex flex-col items-center">
           <SuccessBadge />
 
-          <h1 className="mt-6 text-center text-2xl font-bold tracking-tight text-slate-900">
+          <h1 className="mt-6 text-center text-[20px] font-semibold leading-[28px] tracking-tight text-slate-900">
             Identity Approved
           </h1>
 
-          <p className="mt-2 max-w-xs text-center text-sm leading-relaxed text-slate-500">
+          <p className="mt-2 max-w-xs text-center text-[14px] leading-relaxed text-slate-500">
             Your {idLabel} and liveness check have been authenticated by the
             provider.
           </p>
@@ -46,10 +46,10 @@ export function KycSuccessPage() {
                 <Star className="size-3 fill-current" />
                 Step 1
               </Badge>
-              <h2 className="mt-2.5 text-sm font-semibold text-slate-900">
+              <h2 className="mt-2.5 text-[14px] font-semibold text-slate-900">
                 Profile &amp; Identity Verification
               </h2>
-              <p className="mt-0.5 text-xs text-slate-500">
+              <p className="mt-0.5 text-[14px] text-slate-500">
                 Biometric liveness
               </p>
             </div>
@@ -63,10 +63,10 @@ export function KycSuccessPage() {
                 <Star className="size-3 fill-current" />
                 Step 2
               </Badge>
-              <h2 className="mt-2.5 text-sm font-semibold text-slate-900">
+              <h2 className="mt-2.5 text-[14px] font-semibold text-slate-900">
                 Setup Checklist
               </h2>
-              <p className="mt-0.5 text-xs text-slate-500">
+              <p className="mt-0.5 text-[14px] text-slate-500">
                 Income, vaults &amp; rules
               </p>
             </div>
@@ -76,14 +76,14 @@ export function KycSuccessPage() {
         <footer className="relative mt-8 flex flex-col items-center gap-3 pt-4">
           <Link
             to="/dashboard"
-            className="text-xs font-medium text-[#33A7F5] hover:underline"
+            className="text-[14px] font-medium text-[#33A7F5] hover:underline"
           >
             Skip
           </Link>
 
           <Button
             asChild
-            className="h-12 w-full rounded-xl bg-[#33A7F5] text-sm font-semibold text-white shadow-none hover:bg-[#2396e3]"
+            className="h-12 w-full rounded-xl bg-[#33A7F5] text-[16px] font-semibold text-white shadow-none hover:bg-[#2396e3]"
           >
             <Link to="/onboarding/setup">Continue to Setup Checklist</Link>
           </Button>

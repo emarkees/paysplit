@@ -229,14 +229,14 @@ export function BeneficiaryFormModal({
 
         <form onSubmit={handleSubmit} className="space-y-4 px-6" noValidate>
           <div className="space-y-1.5">
-            <Label htmlFor="modal-ben-bank" className="text-xs text-slate-700">
+            <Label htmlFor="modal-ben-bank" className="text-[14px] text-slate-700">
               Bank Name *
             </Label>
             <select
               id="modal-ben-bank"
               value={selectedBankCode}
               onChange={(event) => setSelectedBankCode(event.target.value)}
-              className="flex h-11 w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3 text-sm text-slate-900 focus-visible:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#33A7F5]"
+              className="flex h-11 w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3 text-[14px] text-slate-900 focus-visible:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#33A7F5]"
             >
               <option value="">e.g Access Bank</option>
               {banks.map((bank) => (
@@ -250,7 +250,7 @@ export function BeneficiaryFormModal({
           <div className="space-y-1.5">
             <Label
               htmlFor="modal-ben-account"
-              className="text-xs text-slate-700"
+              className="text-[14px] text-slate-700"
             >
               Account Number (10 Digits)
             </Label>
@@ -267,24 +267,24 @@ export function BeneficiaryFormModal({
               onChange={(event) =>
                 setAccountNumber(event.target.value.replace(/\D/g, ''))
               }
-              className="h-11 rounded-xl border-slate-200 bg-slate-50/70 text-sm focus-visible:bg-white"
+              className="h-11 rounded-xl border-slate-200 bg-slate-50/70 text-[14px] focus-visible:bg-white"
             />
             {isLookingUp ? (
-              <p className="text-xs text-slate-500">Verifying account...</p>
+              <p className="text-[14px] text-slate-500">Verifying account...</p>
             ) : resolvedAccountName ? (
-              <p className="flex items-center gap-1.5 text-xs font-medium text-emerald-600">
+              <p className="flex items-center gap-1.5 text-[14px] font-medium text-emerald-600">
                 <span>{resolvedAccountName}</span>
                 <CheckCircle2 className="size-3.5 fill-emerald-600 text-white" />
               </p>
             ) : lookupError ? (
-              <p className="text-xs text-red-600">{lookupError}</p>
+              <p className="text-[14px] text-red-600">{lookupError}</p>
             ) : null}
           </div>
 
           <div className="space-y-1.5">
             <Label
               htmlFor="modal-ben-category"
-              className="text-xs text-slate-700"
+              className="text-[14px] text-slate-700"
             >
               Select Category
             </Label>
@@ -294,7 +294,7 @@ export function BeneficiaryFormModal({
               onChange={(event) =>
                 setCategory(event.target.value as BeneficiaryCategory)
               }
-              className="flex h-11 w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3 text-sm text-slate-900 focus-visible:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#33A7F5]"
+              className="flex h-11 w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3 text-[14px] text-slate-900 focus-visible:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#33A7F5]"
             >
               {BENEFICIARY_CATEGORIES.map((option) => (
                 <option key={option} value={option}>
@@ -307,7 +307,7 @@ export function BeneficiaryFormModal({
           <div className="space-y-1.5">
             <Label
               htmlFor="modal-ben-narration"
-              className="text-xs text-slate-700"
+              className="text-[14px] text-slate-700"
             >
               Payment Narration (optional)
             </Label>
@@ -316,12 +316,12 @@ export function BeneficiaryFormModal({
               placeholder="e.g payment for rent"
               value={narration}
               onChange={(event) => setNarration(event.target.value)}
-              className="h-11 rounded-xl border-slate-200 bg-slate-50/70 text-sm focus-visible:bg-white"
+              className="h-11 rounded-xl border-slate-200 bg-slate-50/70 text-[14px] focus-visible:bg-white"
             />
           </div>
 
           {errorMessage ? (
-            <p role="alert" className="text-xs text-red-600">
+            <p role="alert" className="text-[14px] text-red-600">
               {errorMessage}
             </p>
           ) : null}
@@ -331,7 +331,7 @@ export function BeneficiaryFormModal({
               type="submit"
               variant="outline"
               disabled={isSubmitting}
-              className="h-11 rounded-xl border-slate-200 text-xs font-semibold text-[#33A7F5] hover:bg-sky-50"
+              className="h-11 rounded-xl border-slate-200 text-[16px] font-semibold text-[#33A7F5] hover:bg-sky-50"
             >
               {isSubmitting ? 'Saving...' : 'Save'}
             </Button>
@@ -340,7 +340,7 @@ export function BeneficiaryFormModal({
               type="button"
               disabled={isSubmitting}
               onClick={() => void handleSaveAndCreateRule()}
-              className="h-11 rounded-xl bg-[#33A7F5] text-xs font-semibold text-white shadow-none hover:bg-[#2396e3]"
+              className="h-11 rounded-xl bg-[#33A7F5] text-[14px] font-semibold text-white shadow-none hover:bg-[#2396e3]"
             >
               Create Rule
             </Button>

@@ -4,6 +4,7 @@ import {
   Inject,
   Injectable,
   NotFoundException,
+  Optional,
 } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import { and, desc, eq, isNull, ne, sql } from 'drizzle-orm';
@@ -19,6 +20,7 @@ import {
   wallets,
 } from '../db/schema';
 import { LedgerService } from '../ledger/ledger.service';
+import { NotificationsService } from '../notifications/notifications.service';
 import {
   PAYMENT_PROVIDER,
   PaymentProvider,
@@ -33,6 +35,7 @@ export class WalletsService {
     private readonly ledgerService: LedgerService,
     @Inject(PAYMENT_PROVIDER) private readonly paymentProvider: PaymentProvider,
     @Inject(AUDIT_LOGGER) private readonly auditLogger: AuditLoggerPort,
+    @Optional() private readonly notificationsService?: NotificationsService,
   ) {}
 
   async listWallets(userId: string) {
@@ -109,6 +112,21 @@ export class WalletsService {
       ipAddress: meta.ipAddress,
       metadata: { category: created.category },
     });
+
+    if (this.notificationsService) {
+      try {
+        await this.notificationsService.dispatch({
+          userId,
+          eventType: 'wallet_created',
+          idempotencyKey: `wallet-created:${created.id}`,
+          title: 'Wallet Created',
+          body: `You just created your ${created.name} wallet.`,
+          metadata: { walletId: created.id, category: created.category },
+        });
+      } catch {
+        // Non-blocking in-app alert; wallet creation already succeeded.
+      }
+    }
 
     return {
       id: created.id,

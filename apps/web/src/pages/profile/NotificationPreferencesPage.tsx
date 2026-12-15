@@ -25,7 +25,7 @@ function PreferenceToggleRow({
   return (
     <div className="flex items-center justify-between gap-4 rounded-2xl border border-slate-200/80 bg-white px-4 py-3.5 shadow-2xs">
       <div className="min-w-0">
-        <p className="text-sm font-medium text-slate-900">{label}</p>
+        <p className="text-[14px] font-medium text-slate-900">{label}</p>
         <p className="mt-0.5 text-[11px] text-slate-500">{description}</p>
       </div>
 
@@ -112,9 +112,9 @@ export function NotificationPreferencesPage() {
 
   const emailAllEnabled = Boolean(
     prefs &&
-      (prefs.emailSalaryAlerts ||
-        prefs.emailDisbursementReceipts ||
-        prefs.emailMonthlySummary),
+    (prefs.emailSalaryAlerts ||
+      prefs.emailDisbursementReceipts ||
+      prefs.emailMonthlySummary),
   );
 
   return (
@@ -180,7 +180,7 @@ export function NotificationPreferencesPage() {
       {errorMessage ? (
         <p
           role="alert"
-          className="mt-4 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700"
+          className="mt-4 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-[14px] text-red-700"
         >
           {errorMessage}
         </p>

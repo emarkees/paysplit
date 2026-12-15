@@ -11,7 +11,10 @@ export type NotificationEventType =
   | 'failed_transfer_alert'
   | 'monthly_split_summary'
   | 'upcoming_salary_reminder'
-  | 'security_notice';
+  | 'security_notice'
+  | 'wallet_created'
+  | 'beneficiary_added'
+  | 'split_rule_created';
 
 export interface DispatchNotificationInput {
   userId: string;

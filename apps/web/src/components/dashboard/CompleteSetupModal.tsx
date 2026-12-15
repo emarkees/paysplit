@@ -124,10 +124,10 @@ export function CompleteSetupModal({
             </span>
           </div>
 
-          <h2 className="mt-4 text-center text-lg font-bold text-slate-900">
+          <h2 className="mt-4 text-center text-[20px] font-semibold leading-[28px] text-slate-900">
             Complete Account Setup
           </h2>
-          <p className="mt-1 max-w-xs text-center text-xs leading-relaxed text-slate-500">
+          <p className="mt-1 max-w-xs text-center text-[14px] leading-relaxed text-slate-500">
             Verify your account to upgrade to a Tier 2. Unlock splitting and get
             a dedicated account number
           </p>
@@ -169,7 +169,7 @@ export function CompleteSetupModal({
           <Button
             type="button"
             onClick={handlePrimaryAction}
-            className="mt-6 h-12 w-full rounded-xl bg-[#33A7F5] text-sm font-semibold text-white shadow-none hover:bg-[#2396e3]"
+            className="mt-6 h-12 w-full rounded-xl bg-[#33A7F5] text-[16px] font-semibold text-white shadow-none hover:bg-[#2396e3]"
           >
             {primaryCtaLabel}
           </Button>
@@ -222,7 +222,7 @@ function SetupModalStepCard({
         ) : null}
       </div>
 
-      <h3 className="mt-2 text-xs font-semibold text-slate-900">{title}</h3>
+      <h3 className="mt-2 text-[14px] font-semibold text-slate-900">{title}</h3>
       <p className="mt-0.5 text-[11px] text-slate-500">{subtitle}</p>
     </div>
   );

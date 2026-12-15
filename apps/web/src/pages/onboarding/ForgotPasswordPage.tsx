@@ -50,17 +50,20 @@ export function ForgotPasswordPage() {
     <OnboardingShell showBackButton backTo="/login">
       <div className="space-y-6">
         <div className="text-center">
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+          <h1 className="text-center text-[20px] font-semibold leading-[28px] tracking-normal text-[#000000]">
             Forgot Password
           </h1>
-          <p className="mt-1.5 text-sm text-slate-500">
+          <p className="mt-1.5 text-[14px] text-[#475467]">
             Enter your registered email to reset password
           </p>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4" noValidate>
           <div className="space-y-1.5">
-            <Label htmlFor="forgot-email" className="text-xs text-slate-700">
+            <Label
+              htmlFor="forgot-email"
+              className="text-[14px] font-medium leading-[20px] tracking-normal text-[#344054]"
+            >
               Email
             </Label>
             <Input
@@ -70,7 +73,7 @@ export function ForgotPasswordPage() {
               placeholder="Enter your email"
               value={email}
               onChange={(event) => setEmail(event.target.value)}
-              className="h-12 rounded-xl border-slate-200 bg-slate-50/70 text-sm text-slate-900 placeholder:text-slate-400 focus-visible:bg-white"
+              className="focus-visible:bg-white"
               required
             />
           </div>
@@ -78,7 +81,7 @@ export function ForgotPasswordPage() {
           {errorMessage ? (
             <div
               role="alert"
-              className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs text-red-700"
+              className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-[14px] text-red-700"
             >
               {errorMessage}
             </div>
@@ -87,7 +90,7 @@ export function ForgotPasswordPage() {
           <Button
             type="submit"
             disabled={isSubmitting}
-            className="h-12 w-full rounded-xl text-sm font-semibold shadow-none"
+            className="h-12 w-full rounded-xl bg-[#33A7F5] text-[16px] font-semibold text-white shadow-none hover:bg-[#2196E3]"
           >
             {isSubmitting ? 'Sending...' : 'Continue'}
           </Button>

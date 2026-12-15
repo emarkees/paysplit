@@ -25,6 +25,7 @@ import { IdentityVerificationPage } from '@/pages/kyc/IdentityVerificationPage';
 import { KycSuccessPage } from '@/pages/kyc/KycSuccessPage';
 import { ProfileBasicsPage } from '@/pages/kyc/ProfileBasicsPage';
 import { AccountCreatedPage } from '@/pages/onboarding/AccountCreatedPage';
+import { LandingPage } from '@/pages/landing/LandingPage';
 import { CheckEmailPage } from '@/pages/onboarding/CheckEmailPage';
 import { ForgotPasswordPage } from '@/pages/onboarding/ForgotPasswordPage';
 import { LoginPage } from '@/pages/onboarding/LoginPage';
@@ -67,7 +68,7 @@ function AdminPortalPlaceholder() {
             inspection, and test pay-ins.
           </CardDescription>
         </CardHeader>
-        <CardContent className="text-sm text-muted-foreground">
+        <CardContent className="text-[14px] text-muted-foreground">
           Ready for the separate Admin Portal Figma screens.
         </CardContent>
       </Card>
@@ -75,8 +76,17 @@ function AdminPortalPlaceholder() {
   );
 }
 
+function HomeEntryRoute() {
+  const isStandalonePwa =
+    typeof window !== 'undefined' &&
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(display-mode: standalone)').matches;
+
+  return isStandalonePwa ? <SplashPage /> : <LandingPage />;
+}
+
 /**
- * Root PaySplit web router connecting customer onboarding, Profile & KYC
+ * Root PaySplit web router connecting Landing Page, customer onboarding, Profile & KYC
  * verification, Setup Checklist, Homepage dashboard, Notifications, and Admin Portal.
  */
 export function App() {
@@ -85,8 +95,9 @@ export function App() {
       <AuthProvider>
         <BrowserRouter>
           <Routes>
-            {/* Initial Splash & Auth Onboarding Routes */}
-            <Route path="/" element={<SplashPage />} />
+            {/* Landing Page & Initial Splash / Auth Onboarding Routes */}
+            <Route path="/" element={<HomeEntryRoute />} />
+            <Route path="/landing" element={<LandingPage />} />
             <Route path="/splash" element={<SplashPage />} />
             <Route path="/login" element={<LoginPage />} />
             <Route path="/register" element={<RegisterPage />} />

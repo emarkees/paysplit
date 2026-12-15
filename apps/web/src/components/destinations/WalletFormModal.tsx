@@ -162,7 +162,7 @@ export function WalletFormModal({
 
         <form onSubmit={handleSubmit} className="space-y-4 px-6" noValidate>
           <div className="space-y-1.5">
-            <Label htmlFor="modal-wallet-name" className="text-xs text-slate-700">
+            <Label htmlFor="modal-wallet-name" className="text-[14px] text-slate-700">
               Wallet Name *
             </Label>
             <Input
@@ -170,7 +170,7 @@ export function WalletFormModal({
               placeholder="e.g Children school fees"
               value={name}
               onChange={(event) => setName(event.target.value)}
-              className="h-11 rounded-xl border-slate-200 bg-slate-50/70 text-sm focus-visible:bg-white"
+              className="h-11 rounded-xl border-slate-200 bg-slate-50/70 text-[14px] focus-visible:bg-white"
               required
             />
           </div>
@@ -178,7 +178,7 @@ export function WalletFormModal({
           <div className="space-y-1.5">
             <Label
               htmlFor="modal-wallet-category"
-              className="text-xs text-slate-700"
+              className="text-[14px] text-slate-700"
             >
               Select Category
             </Label>
@@ -188,7 +188,7 @@ export function WalletFormModal({
               onChange={(event) =>
                 setCategory(event.target.value as WalletCategory)
               }
-              className="flex h-11 w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3 text-sm text-slate-900 focus-visible:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#33A7F5]"
+              className="flex h-11 w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3 text-[14px] text-slate-900 focus-visible:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#33A7F5]"
             >
               {WALLET_CATEGORIES.map((option) => (
                 <option key={option} value={option}>
@@ -201,7 +201,7 @@ export function WalletFormModal({
           <div className="space-y-2">
             <Label
               htmlFor="modal-wallet-target"
-              className="text-xs text-slate-700"
+              className="text-[14px] text-slate-700"
             >
               Budget Target Amount (₦)
             </Label>
@@ -212,10 +212,10 @@ export function WalletFormModal({
               placeholder="e.g ₦1,500,000"
               value={targetAmountNaira}
               onChange={(event) => setTargetAmountNaira(event.target.value)}
-              className="h-11 rounded-xl border-slate-200 bg-slate-50/70 text-sm focus-visible:bg-white"
+              className="h-11 rounded-xl border-slate-200 bg-slate-50/70 text-[14px] focus-visible:bg-white"
             />
 
-            <label className="flex cursor-pointer items-center gap-2 text-xs text-slate-600">
+            <label className="flex cursor-pointer items-center gap-2 text-[14px] text-slate-600">
               <input
                 type="checkbox"
                 checked={noTargetAmount}
@@ -229,7 +229,7 @@ export function WalletFormModal({
           <div className="space-y-1.5">
             <Label
               htmlFor="modal-wallet-accent"
-              className="text-xs text-slate-700"
+              className="text-[14px] text-slate-700"
             >
               Accent Color
             </Label>
@@ -247,7 +247,7 @@ export function WalletFormModal({
                 onChange={(event) =>
                   setAccentColor(event.target.value as AccentColorOption['id'])
                 }
-                className="flex h-11 w-full rounded-xl border border-slate-200 bg-slate-50/70 pl-10 pr-3 text-sm text-slate-900 focus-visible:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#33A7F5]"
+                className="flex h-11 w-full rounded-xl border border-slate-200 bg-slate-50/70 pl-10 pr-3 text-[14px] text-slate-900 focus-visible:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#33A7F5]"
               >
                 {WALLET_ACCENT_COLORS.map((color) => (
                   <option key={color.id} value={color.id}>
@@ -259,7 +259,7 @@ export function WalletFormModal({
           </div>
 
           {errorMessage ? (
-            <p role="alert" className="text-xs text-red-600">
+            <p role="alert" className="text-[14px] text-red-600">
               {errorMessage}
             </p>
           ) : null}
@@ -269,7 +269,7 @@ export function WalletFormModal({
               type="submit"
               variant="outline"
               disabled={isSubmitting}
-              className="h-11 rounded-xl border-slate-200 text-xs font-semibold text-[#33A7F5] hover:bg-sky-50"
+              className="h-11 rounded-xl border-slate-200 text-[16px] font-semibold text-[#33A7F5] hover:bg-sky-50"
             >
               {isSubmitting ? 'Saving...' : 'Save'}
             </Button>
@@ -278,7 +278,7 @@ export function WalletFormModal({
               type="button"
               disabled={isSubmitting}
               onClick={() => void handleSaveAndCreateRule()}
-              className="h-11 rounded-xl bg-[#33A7F5] text-xs font-semibold text-white shadow-none hover:bg-[#2396e3]"
+              className="h-11 rounded-xl bg-[#33A7F5] text-[14px] font-semibold text-white shadow-none hover:bg-[#2396e3]"
             >
               Create Rule
             </Button>

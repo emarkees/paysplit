@@ -233,7 +233,7 @@ export function SplitRuleFormModal({
 
         <form onSubmit={handleSubmit} className="space-y-4 px-6" noValidate>
           <div className="space-y-1.5">
-            <Label htmlFor="modal-rule-name" className="text-xs text-slate-700">
+            <Label htmlFor="modal-rule-name" className="text-[14px] text-slate-700">
               Rule Name *
             </Label>
             <Input
@@ -241,7 +241,7 @@ export function SplitRuleFormModal({
               placeholder="e.g Emergency Buffer"
               value={name}
               onChange={(event) => setName(event.target.value)}
-              className="h-11 rounded-xl border-slate-200 bg-slate-50/70 text-sm focus-visible:bg-white"
+              className="h-11 rounded-xl border-slate-200 bg-slate-50/70 text-[14px] focus-visible:bg-white"
               required
             />
           </div>
@@ -249,7 +249,7 @@ export function SplitRuleFormModal({
           <div className="space-y-1.5">
             <Label
               htmlFor="modal-rule-priority"
-              className="text-xs text-slate-700"
+              className="text-[14px] text-slate-700"
             >
               Priority
             </Label>
@@ -257,7 +257,7 @@ export function SplitRuleFormModal({
               id="modal-rule-priority"
               value={String(priority)}
               onChange={(event) => setPriority(Number(event.target.value))}
-              className="flex h-11 w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3 text-sm text-slate-900 focus-visible:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#33A7F5]"
+              className="flex h-11 w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3 text-[14px] text-slate-900 focus-visible:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#33A7F5]"
             >
               {PRIORITY_OPTIONS.map((value) => (
                 <option key={value} value={String(value)}>
@@ -275,7 +275,7 @@ export function SplitRuleFormModal({
           {!isEdit ? (
             <>
               <fieldset className="space-y-2">
-                <legend className="text-xs font-medium text-slate-700">
+                <legend className="text-[14px] font-medium text-slate-700">
                   Destination Type *
                 </legend>
 
@@ -294,7 +294,7 @@ export function SplitRuleFormModal({
                     <div>
                       <label
                         htmlFor="modal-dest-wallet"
-                        className="block cursor-pointer text-xs font-semibold text-slate-900 after:absolute after:inset-0"
+                        className="block cursor-pointer text-[14px] font-semibold text-slate-900 after:absolute after:inset-0"
                       >
                         Move to Wallet
                       </label>
@@ -330,7 +330,7 @@ export function SplitRuleFormModal({
                     <div>
                       <label
                         htmlFor="modal-dest-beneficiary"
-                        className="block cursor-pointer text-xs font-semibold text-slate-900 after:absolute after:inset-0"
+                        className="block cursor-pointer text-[14px] font-semibold text-slate-900 after:absolute after:inset-0"
                       >
                         Send to Beneficiary
                       </label>
@@ -355,7 +355,7 @@ export function SplitRuleFormModal({
               <div className="space-y-1.5">
                 <Label
                   htmlFor="modal-rule-dest-btn"
-                  className="text-xs text-slate-700"
+                  className="text-[14px] text-slate-700"
                 >
                   {destinationType === 'wallet'
                     ? 'Select Wallet *'
@@ -365,13 +365,13 @@ export function SplitRuleFormModal({
                   id="modal-rule-dest-btn"
                   type="button"
                   onClick={() => setPickerOpen(true)}
-                  className="flex h-11 w-full items-center justify-between rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 text-left text-sm text-slate-900 hover:bg-white"
+                  className="flex h-11 w-full items-center justify-between rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 text-left text-[14px] text-slate-900 hover:bg-white"
                 >
                   <span
                     className={
                       (destinationType === 'wallet' && !selectedWallet) ||
-                      (destinationType === 'beneficiary' &&
-                        !selectedBeneficiary)
+                        (destinationType === 'beneficiary' &&
+                          !selectedBeneficiary)
                         ? 'text-slate-400'
                         : 'font-medium text-slate-900'
                     }
@@ -387,7 +387,7 @@ export function SplitRuleFormModal({
               </div>
             </>
           ) : (
-            <div className="rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs text-slate-600">
+            <div className="rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-[14px] text-slate-600">
               Destination:{' '}
               <strong className="text-slate-900">
                 {initialRule?.destination?.name ?? 'Destination'}
@@ -398,7 +398,7 @@ export function SplitRuleFormModal({
           <div className="space-y-1.5">
             <Label
               htmlFor="modal-allocation-value"
-              className="text-xs text-slate-700"
+              className="text-[14px] text-slate-700"
             >
               Allocation Method &amp; Value
             </Label>
@@ -410,7 +410,7 @@ export function SplitRuleFormModal({
                   setAllocationMethod(event.target.value as AllocationMethod);
                   setAllocationValue('');
                 }}
-                className="h-11 border-r border-slate-200 bg-transparent px-3 text-sm font-medium text-slate-800 focus:outline-none"
+                className="h-11 border-r border-slate-200 bg-transparent px-3 text-[14px] font-medium text-slate-800 focus:outline-none"
               >
                 <option value="fixed">Fixed</option>
                 <option value="percentage">Percentage</option>
@@ -426,14 +426,14 @@ export function SplitRuleFormModal({
                 }
                 value={allocationValue}
                 onChange={(event) => setAllocationValue(event.target.value)}
-                className="h-11 flex-1 border-0 bg-transparent text-sm shadow-none focus-visible:ring-0"
+                className="h-11 flex-1 border-0 bg-transparent text-[14px] shadow-none focus-visible:ring-0"
                 required
               />
             </div>
           </div>
 
           {errorMessage ? (
-            <p role="alert" className="text-xs text-red-600">
+            <p role="alert" className="text-[14px] text-red-600">
               {errorMessage}
             </p>
           ) : null}
@@ -441,7 +441,7 @@ export function SplitRuleFormModal({
           <Button
             type="submit"
             disabled={isSubmitting}
-            className="h-12 w-full rounded-xl bg-[#33A7F5] text-sm font-semibold text-white shadow-none hover:bg-[#2396e3]"
+            className="h-12 w-full rounded-xl bg-[#33A7F5] text-[16px] font-semibold text-white shadow-none hover:bg-[#2396e3]"
           >
             {isSubmitting
               ? 'Saving...'

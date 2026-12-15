@@ -83,10 +83,10 @@ export function MoveWalletFundsModal({
             <ArrowRightLeft className="size-5" />
           </span>
           <div>
-            <h2 className="text-base font-bold text-slate-900">
+            <h2 className="text-[20px] font-semibold leading-[28px] text-slate-900">
               Move Funds to Salary Account
             </h2>
-            <p className="text-xs text-slate-500">
+            <p className="text-[14px] text-slate-500">
               {walletName} • Available:{' '}
               {formatMinorNaira(availableBalanceMinor)}
             </p>
@@ -95,7 +95,7 @@ export function MoveWalletFundsModal({
 
         <form onSubmit={handleSubmit} className="mt-5 space-y-4" noValidate>
           <div className="space-y-1.5">
-            <Label htmlFor="move-amount" className="text-xs text-slate-700">
+            <Label htmlFor="move-amount" className="text-[14px] text-slate-700">
               Amount (₦)
             </Label>
             <Input
@@ -104,7 +104,7 @@ export function MoveWalletFundsModal({
               placeholder="e.g. 50,000"
               value={amountNaira}
               onChange={(event) => setAmountNaira(event.target.value)}
-              className="h-12 rounded-xl border-slate-200 bg-slate-50/70 text-sm focus-visible:bg-white"
+              className="h-12 rounded-xl border-slate-200 bg-slate-50/70 text-[14px] focus-visible:bg-white"
               required
             />
           </div>
@@ -112,7 +112,7 @@ export function MoveWalletFundsModal({
           {errorMessage ? (
             <p
               role="alert"
-              className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700"
+              className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-[14px] text-red-700"
             >
               {errorMessage}
             </p>
@@ -121,7 +121,7 @@ export function MoveWalletFundsModal({
           <Button
             type="submit"
             disabled={isSubmitting}
-            className="h-12 w-full rounded-xl bg-[#33A7F5] text-sm font-semibold text-white shadow-none hover:bg-[#2396e3]"
+            className="h-12 w-full rounded-xl bg-[#33A7F5] text-[16px] font-semibold text-white shadow-none hover:bg-[#2396e3]"
           >
             {isSubmitting ? 'Moving Funds...' : 'Move to Salary Account'}
           </Button>

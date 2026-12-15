@@ -52,8 +52,8 @@ export function configureApp(app: INestApplication): void {
   );
 
   app.use(cookieParser());
-  app.use(json({ limit: '1mb' }));
-  app.use(urlencoded({ extended: true, limit: '1mb' }));
+  app.use(json({ limit: '2mb' }));
+  app.use(urlencoded({ extended: true, limit: '2mb' }));
 
   const allowedOrigins = parseAllowedOrigins(
     config.getOrThrow<string>('CORS_ORIGINS'),

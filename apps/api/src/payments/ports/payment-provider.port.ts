@@ -25,6 +25,10 @@ export interface ProvisionVirtualAccountInput {
   lastName: string;
   phoneNumber: string;
   currency: string;
+  identity?: {
+    type: 'Bvn' | 'Nin';
+    number: string;
+  };
 }
 
 export interface ProvisionVirtualAccountResult {

@@ -5,6 +5,7 @@ import {
   Inject,
   Injectable,
   NotFoundException,
+  Optional,
 } from '@nestjs/common';
 import { and, asc, desc, eq, isNull, ne } from 'drizzle-orm';
 import { RequestMetadata } from '../auth/auth.service';
@@ -18,6 +19,7 @@ import {
   users,
   wallets,
 } from '../db/schema';
+import { NotificationsService } from '../notifications/notifications.service';
 import { CreateSplitRuleDto, UpdateSplitRuleDto } from './dto/split-rules.dto';
 
 export type RuleListFilter = 'all' | 'active' | 'paused' | 'draft';
@@ -27,6 +29,7 @@ export class SplitRulesService {
   constructor(
     private readonly databaseService: DatabaseService,
     @Inject(AUDIT_LOGGER) private readonly auditLogger: AuditLoggerPort,
+    @Optional() private readonly notificationsService?: NotificationsService,
   ) {}
 
   async listRules(userId: string, filter: RuleListFilter = 'all') {
@@ -129,6 +132,21 @@ export class SplitRulesService {
         status: created!.status,
       },
     });
+
+    if (this.notificationsService) {
+      try {
+        await this.notificationsService.dispatch({
+          userId,
+          eventType: 'split_rule_created',
+          idempotencyKey: `split-rule-created:${created!.id}`,
+          title: 'Split Rule Created',
+          body: `You created a split rule — ${created!.name}.`,
+          metadata: { ruleId: created!.id, status: created!.status },
+        });
+      } catch {
+        // Non-blocking in-app alert; rule creation already succeeded.
+      }
+    }
 
     return this.formatRule(created!, kycApproved);
   }

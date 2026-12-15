@@ -40,8 +40,10 @@ export function DestinationSuccessModal({
 
         <div className="relative flex flex-col items-center text-center">
           <SuccessBadge className="size-24" />
-          <h2 className="mt-5 text-lg font-bold text-slate-900">{title}</h2>
-          <p className="mt-1 text-xs text-slate-500">{description}</p>
+          <h2 className="mt-5 text-[20px] font-semibold leading-[28px] text-slate-900">
+            {title}
+          </h2>
+          <p className="mt-1 text-[14px] text-slate-500">{description}</p>
         </div>
 
         <div className="relative mt-7 grid grid-cols-2 gap-3">
@@ -49,7 +51,7 @@ export function DestinationSuccessModal({
             type="button"
             variant="outline"
             onClick={onClose}
-            className="h-11 rounded-xl border-slate-200 text-xs font-semibold text-[#33A7F5] hover:bg-sky-50"
+            className="h-11 rounded-xl border-slate-200 text-[16px] font-semibold text-[#33A7F5] hover:bg-sky-50"
           >
             Close
           </Button>
@@ -60,7 +62,7 @@ export function DestinationSuccessModal({
               onClose();
               navigate('/dashboard');
             }}
-            className="h-11 rounded-xl bg-[#33A7F5] text-xs font-semibold text-white shadow-none hover:bg-[#2396e3]"
+            className="h-11 rounded-xl bg-[#33A7F5] text-[14px] font-semibold text-white shadow-none hover:bg-[#2396e3]"
           >
             Go Home
           </Button>

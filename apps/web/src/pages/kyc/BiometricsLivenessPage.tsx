@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
-import { Camera, UserRound } from 'lucide-react';
+import { useEffect, useRef, useState, type ChangeEvent } from 'react';
+import { Camera, Upload, UserRound } from 'lucide-react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import {
   fetchKycStatus,
@@ -27,12 +27,14 @@ export function BiometricsLivenessPage() {
   const state = (location.state as LivenessLocationState | null) ?? {};
 
   const videoRef = useRef<HTMLVideoElement | null>(null);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [verificationId, setVerificationId] = useState<string | null>(
     state.verificationId ?? null,
   );
   const [idType, setIdType] = useState<KycIdType | undefined>(state.idType);
   const [cameraReady, setCameraReady] = useState(false);
   const [cameraUnavailable, setCameraUnavailable] = useState(false);
+  const [uploadedSelfie, setUploadedSelfie] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
@@ -111,6 +113,80 @@ export function BiometricsLivenessPage() {
     };
   }, []);
 
+  function captureVideoFrame(): string | null {
+    const video = videoRef.current;
+    if (!video || !video.videoWidth || !video.videoHeight) {
+      return null;
+    }
+
+    const maxWidth = 480;
+    const scale = Math.min(1, maxWidth / video.videoWidth);
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.round(video.videoWidth * scale);
+    canvas.height = Math.round(video.videoHeight * scale);
+    const context = canvas.getContext('2d');
+    if (!context) {
+      return null;
+    }
+
+    context.drawImage(video, 0, 0, canvas.width, canvas.height);
+    return canvas.toDataURL('image/jpeg', 0.82);
+  }
+
+  function resizeImageFile(file: File): Promise<string> {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onerror = () => reject(new Error('Could not read selected photo.'));
+      reader.onload = () => {
+        const resultUrl =
+          typeof reader.result === 'string' ? reader.result : '';
+        if (!resultUrl) {
+          reject(new Error('Selected photo is empty.'));
+          return;
+        }
+
+        const img = new Image();
+        img.onerror = () => reject(new Error('Invalid selfie image format.'));
+        img.onload = () => {
+          const maxWidth = 480;
+          const scale = Math.min(1, maxWidth / (img.width || maxWidth));
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.max(1, Math.round(img.width * scale));
+          canvas.height = Math.max(1, Math.round(img.height * scale));
+          const context = canvas.getContext('2d');
+          if (!context) {
+            resolve(resultUrl);
+            return;
+          }
+          context.drawImage(img, 0, 0, canvas.width, canvas.height);
+          resolve(canvas.toDataURL('image/jpeg', 0.82));
+        };
+        img.src = resultUrl;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  async function handleFileChange(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) {
+      return;
+    }
+
+    setErrorMessage(null);
+    try {
+      const resized = await resizeImageFile(file);
+      setUploadedSelfie(resized);
+    } catch (err) {
+      setErrorMessage(
+        err instanceof Error
+          ? err.message
+          : 'Unable to load the selected selfie image.',
+      );
+    }
+  }
+
   async function handleTakeShot() {
     setErrorMessage(null);
 
@@ -121,9 +197,17 @@ export function BiometricsLivenessPage() {
       return;
     }
 
+    const captureToken =
+      uploadedSelfie ?? (cameraReady ? captureVideoFrame() : null);
+    if (!captureToken) {
+      setErrorMessage(
+        'Please enable camera access or upload a clear selfie photo before continuing.',
+      );
+      return;
+    }
+
     setIsSubmitting(true);
     try {
-      const captureToken = `${cameraReady ? 'camera' : 'sandbox'}_liveness_${Date.now()}`;
       const result = await submitKycLiveness({
         verificationId,
         captureToken,
@@ -141,7 +225,7 @@ export function BiometricsLivenessPage() {
 
       setErrorMessage(
         result.actionRequiredReason ??
-          `Current KYC status: ${result.kycStatus.replace('_', ' ')}.`,
+        `Current KYC status: ${result.kycStatus.replace('_', ' ')}.`,
       );
     } catch (err) {
       setErrorMessage(
@@ -165,29 +249,45 @@ export function BiometricsLivenessPage() {
               playsInline
               muted
               className={
-                cameraReady
+                cameraReady && !uploadedSelfie
                   ? 'size-full rounded-[999px] object-cover'
                   : 'hidden'
               }
             />
 
-            {!cameraReady ? (
+            {uploadedSelfie ? (
+              <img
+                src={uploadedSelfie}
+                alt="Selfie preview"
+                className="size-full rounded-[999px] object-cover"
+              />
+            ) : !cameraReady ? (
               <div className="flex size-full flex-col items-center justify-center gap-2 rounded-[999px] bg-gradient-to-b from-slate-100 to-slate-200/80 px-4 text-slate-500">
                 <UserRound className="size-16 text-slate-400" />
                 <span className="inline-flex items-center gap-1 text-[11px] text-slate-500">
                   <Camera className="size-3.5 text-[#33A7F5]" />
                   {cameraUnavailable
-                    ? 'Camera preview unavailable — sandbox capture ready'
+                    ? 'Camera unavailable — upload selfie below'
                     : 'Initializing camera...'}
                 </span>
               </div>
             ) : null}
           </div>
 
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept="image/*"
+            capture="user"
+            aria-label="Upload or capture selfie photo"
+            onChange={handleFileChange}
+            className="sr-only"
+          />
+
           <h2 className="mt-7 text-xl font-bold tracking-tight text-slate-900">
             Checking your Face
           </h2>
-          <p className="mt-1.5 max-w-xs text-sm leading-relaxed text-slate-500">
+          <p className="mt-1.5 max-w-xs text-[14px] leading-relaxed text-slate-500">
             Keep your face within the frame and follow the instructions.
           </p>
         </div>
@@ -196,7 +296,7 @@ export function BiometricsLivenessPage() {
           {errorMessage ? (
             <div
               role="alert"
-              className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs text-red-700"
+              className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-[14px] text-red-700"
             >
               {errorMessage}
             </div>
@@ -206,9 +306,24 @@ export function BiometricsLivenessPage() {
             type="button"
             disabled={isSubmitting}
             onClick={handleTakeShot}
-            className="h-12 w-full rounded-xl bg-[#33A7F5] text-sm font-semibold text-white shadow-none hover:bg-[#2396e3]"
+            className="h-12 w-full rounded-xl bg-[#33A7F5] text-[16px] font-semibold text-white shadow-none hover:bg-[#2396e3]"
           >
-            {isSubmitting ? 'Verifying Face...' : 'Take Shot'}
+            {isSubmitting
+              ? 'Verifying Face...'
+              : uploadedSelfie
+                ? 'Verify Uploaded Selfie'
+                : 'Take Shot'}
+          </Button>
+
+          <Button
+            type="button"
+            variant="outline"
+            disabled={isSubmitting}
+            onClick={() => fileInputRef.current?.click()}
+            className="h-11 w-full rounded-xl border-slate-200 bg-white text-[16px] font-medium text-slate-700 hover:bg-slate-50"
+          >
+            <Upload className="mr-2 size-4" />
+            {uploadedSelfie ? 'Choose Different Selfie' : 'Upload Selfie Photo'}
           </Button>
         </div>
       </div>

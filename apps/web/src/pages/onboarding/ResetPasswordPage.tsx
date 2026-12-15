@@ -65,10 +65,10 @@ export function ResetPasswordPage() {
     <OnboardingShell showBackButton backTo="/forgot-password">
       <div className="space-y-6">
         <div className="text-center">
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+          <h1 className="text-[20px] font-semibold leading-[28px] tracking-tight text-[#000000]">
             Create New Password
           </h1>
-          <p className="mt-1.5 text-sm text-slate-500">
+          <p className="mt-1.5 text-[14px] text-[#475467]">
             Choose a strong password to protect your PaySplit account
           </p>
         </div>
@@ -77,13 +77,13 @@ export function ResetPasswordPage() {
           <div className="space-y-4">
             <div
               role="status"
-              className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800"
+              className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-[14px] text-emerald-800"
             >
               {successMessage}
             </div>
             <Button
               asChild
-              className="h-12 w-full rounded-xl bg-[#33A7F5] text-sm font-semibold text-white shadow-none hover:bg-[#2196E3]"
+              className="h-12 w-full rounded-xl bg-[#33A7F5] text-[16px] font-semibold text-white shadow-none hover:bg-[#2196E3]"
             >
               <Link to="/login">Go to Login</Link>
             </Button>
@@ -92,7 +92,7 @@ export function ResetPasswordPage() {
           <form onSubmit={handleSubmit} className="space-y-4" noValidate>
             {!initialEmail ? (
               <div className="space-y-1.5">
-                <Label htmlFor="reset-email" className="text-xs text-slate-700">
+                <Label htmlFor="reset-email" className="text-[14px] text-[#344054]">
                   Email Address
                 </Label>
                 <Input
@@ -101,14 +101,14 @@ export function ResetPasswordPage() {
                   placeholder="Enter your registered email"
                   value={emailInput}
                   onChange={(event) => setEmailInput(event.target.value)}
-                  className="h-11 rounded-xl border-slate-200 bg-slate-50/70 text-sm focus-visible:bg-white"
+                  className="focus-visible:bg-white"
                 />
               </div>
             ) : null}
 
             {!initialToken ? (
               <div className="space-y-1.5">
-                <p className="text-xs font-medium text-slate-700">
+                <p className="text-[14px] font-medium text-slate-700">
                   6-Digit Reset Code
                 </p>
                 <OtpCodeInput
@@ -120,7 +120,7 @@ export function ResetPasswordPage() {
             ) : null}
 
             <div className="space-y-1.5">
-              <Label htmlFor="new-password" className="text-xs text-slate-700">
+              <Label htmlFor="new-password" className="text-[14px] text-[#344054]">
                 New Password
               </Label>
               <PasswordInput
@@ -136,7 +136,7 @@ export function ResetPasswordPage() {
             <div className="space-y-1.5">
               <Label
                 htmlFor="confirm-new-password"
-                className="text-xs text-slate-700"
+                className="text-[14px] text-[#344054]"
               >
                 Confirm New Password
               </Label>
@@ -153,7 +153,7 @@ export function ResetPasswordPage() {
             {errorMessage ? (
               <div
                 role="alert"
-                className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs text-red-700"
+                className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-[14px] text-red-700"
               >
                 {errorMessage}
               </div>
@@ -162,7 +162,7 @@ export function ResetPasswordPage() {
             <Button
               type="submit"
               disabled={isSubmitting}
-              className="h-12 w-full rounded-xl bg-[#33A7F5] text-sm font-semibold text-white shadow-none hover:bg-[#2196E3]"
+              className="h-12 w-full rounded-xl bg-[#33A7F5] text-[16px] font-semibold text-white shadow-none hover:bg-[#2196E3] mt-6"
             >
               {isSubmitting ? 'Updating password...' : 'Reset Password'}
             </Button>

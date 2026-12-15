@@ -124,7 +124,7 @@ export function BeneficiaryDetailPage() {
             <ArrowLeft className="size-4" />
           </button>
 
-          <h1 className="text-sm font-bold text-slate-900">
+          <h1 className="text-[20px] font-semibold leading-[28px] text-slate-900">
             {detail ? detail.accountName || detail.name : 'Beneficiary Details'}
           </h1>
 
@@ -147,7 +147,7 @@ export function BeneficiaryDetailPage() {
                       setMenuOpen(false);
                       setEditOpen(true);
                     }}
-                    className="block w-full px-4 py-2 text-left text-xs font-medium text-slate-800 hover:bg-slate-50"
+                    className="block w-full px-4 py-2 text-left text-[14px] font-medium text-slate-800 hover:bg-slate-50"
                   >
                     Edit
                   </button>
@@ -155,7 +155,7 @@ export function BeneficiaryDetailPage() {
                     type="button"
                     disabled={isDeleting}
                     onClick={() => void handleDelete()}
-                    className="block w-full px-4 py-2 text-left text-xs font-medium text-red-600 hover:bg-red-50"
+                    className="block w-full px-4 py-2 text-left text-[14px] font-medium text-red-600 hover:bg-red-50"
                   >
                     {isDeleting ? 'Deleting...' : 'Delete'}
                   </button>
@@ -167,13 +167,13 @@ export function BeneficiaryDetailPage() {
 
         <div className="mt-6 flex-1 space-y-5">
           {isLoading ? (
-            <p className="py-12 text-center text-xs text-slate-500">
+            <p className="py-12 text-center text-[14px] text-slate-500">
               Loading Beneficiary details...
             </p>
           ) : errorMessage && !detail ? (
             <div
               role="alert"
-              className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-xs text-red-700"
+              className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-[14px] text-red-700"
             >
               {errorMessage}
             </div>
@@ -182,7 +182,7 @@ export function BeneficiaryDetailPage() {
               {errorMessage ? (
                 <div
                   role="alert"
-                  className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs text-red-700"
+                  className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-[14px] text-red-700"
                 >
                   {errorMessage}
                 </div>
@@ -190,7 +190,7 @@ export function BeneficiaryDetailPage() {
 
               {/* Total Allocated Hero Card */}
               <div className="rounded-2xl border border-sky-100 bg-gradient-to-br from-sky-50 via-white to-sky-100/60 p-5 shadow-xs">
-                <p className="text-xs font-medium text-slate-500">
+                <p className="text-[14px] font-medium text-slate-500">
                   Total Allocated
                 </p>
                 <p className="mt-1 text-2xl font-bold tracking-tight text-slate-900">
@@ -208,7 +208,7 @@ export function BeneficiaryDetailPage() {
                       onClick={() =>
                         void handleCopyAccount(detail.accountNumberMasked)
                       }
-                      className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-900"
+                      className="inline-flex items-center gap-1.5 text-[14px] font-bold text-slate-900"
                     >
                       <span>{detail.accountNumberMasked}</span>
                       {copied ? (
@@ -219,7 +219,7 @@ export function BeneficiaryDetailPage() {
                     </button>
 
                     <p className="pt-1 text-[10px] text-slate-400">Bank Name</p>
-                    <p className="text-xs font-semibold text-slate-800">
+                    <p className="text-[14px] font-semibold text-slate-800">
                       {detail.bankName}
                     </p>
                   </div>
@@ -235,7 +235,7 @@ export function BeneficiaryDetailPage() {
 
               {/* Linked Rule Card */}
               <div className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-xs">
-                <h2 className="text-xs font-bold text-slate-900">
+                <h2 className="text-[14px] font-bold text-slate-900">
                   Linked Rule
                 </h2>
 
@@ -253,7 +253,7 @@ export function BeneficiaryDetailPage() {
                     <Button
                       asChild
                       variant="outline"
-                      className="mt-3 h-10 w-full gap-1.5 rounded-xl border-sky-100 bg-sky-50/70 text-xs font-semibold text-[#33A7F5] hover:bg-sky-100"
+                      className="mt-3 h-10 w-full gap-1.5 rounded-xl border-sky-100 bg-sky-50/70 text-[16px] font-semibold text-[#33A7F5] hover:bg-sky-100"
                     >
                       <Link to="/split-rules">
                         <RefreshCw className="size-3.5" />
@@ -263,13 +263,13 @@ export function BeneficiaryDetailPage() {
                   </>
                 ) : (
                   <div className="mt-2 space-y-3">
-                    <p className="text-xs text-slate-500">
+                    <p className="text-[14px] text-slate-500">
                       No split rule linked to this Beneficiary yet.
                     </p>
                     <Button
                       asChild
                       variant="outline"
-                      className="h-10 w-full gap-1.5 rounded-xl border-sky-100 bg-sky-50/70 text-xs font-semibold text-[#33A7F5] hover:bg-sky-100"
+                      className="h-10 w-full gap-1.5 rounded-xl border-sky-100 bg-sky-50/70 text-[16px] font-semibold text-[#33A7F5] hover:bg-sky-100"
                     >
                       <Link
                         to="/onboarding/setup/split-rule"
@@ -284,12 +284,12 @@ export function BeneficiaryDetailPage() {
 
               {/* Transfer History Section */}
               <section className="space-y-2.5">
-                <h2 className="text-xs font-bold text-slate-900">
+                <h2 className="text-[14px] font-bold text-slate-900">
                   Transfer History
                 </h2>
 
                 {detail.recentTransfers.length === 0 ? (
-                  <div className="rounded-2xl border border-slate-200/80 bg-white p-4 text-center text-xs text-slate-400">
+                  <div className="rounded-2xl border border-slate-200/80 bg-white p-4 text-center text-[14px] text-slate-400">
                     No transfers sent to this Beneficiary yet.
                   </div>
                 ) : (
@@ -304,7 +304,7 @@ export function BeneficiaryDetailPage() {
                             <ArrowUpRight className="size-4" />
                           </span>
                           <div>
-                            <p className="text-xs font-semibold text-slate-900">
+                            <p className="text-[14px] font-semibold text-slate-900">
                               Transfer to {detail.accountName}
                             </p>
                             <p className="text-[11px] text-slate-400">
@@ -314,7 +314,7 @@ export function BeneficiaryDetailPage() {
                         </div>
 
                         <div className="text-right">
-                          <p className="text-xs font-bold text-red-500">
+                          <p className="text-[14px] font-bold text-red-500">
                             -{formatMinorNaira(item.amountMinor)}
                           </p>
                           <span className="text-[10px] font-medium capitalize text-emerald-600">

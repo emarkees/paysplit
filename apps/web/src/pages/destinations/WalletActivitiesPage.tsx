@@ -25,10 +25,10 @@ function formatShortDate(isoDate: string): string {
   return Number.isNaN(date.getTime())
     ? ''
     : date.toLocaleDateString('en-US', {
-        month: 'short',
-        day: 'numeric',
-        year: 'numeric',
-      });
+      month: 'short',
+      day: 'numeric',
+      year: 'numeric',
+    });
 }
 
 /**
@@ -70,10 +70,10 @@ export function WalletActivitiesPage() {
 
       const items = walletId
         ? response.transactions.filter(
-            (tx) =>
-              tx.destination.includes('Wallet') ||
-              tx.source.includes('Wallet'),
-          )
+          (tx) =>
+            tx.destination.includes('Wallet') ||
+            tx.source.includes('Wallet'),
+        )
         : response.transactions;
 
       setTransactions(items);
@@ -111,7 +111,9 @@ export function WalletActivitiesPage() {
             <ArrowLeft className="size-4" />
           </button>
 
-          <h1 className="text-sm font-bold text-slate-900">Details</h1>
+          <h1 className="text-[20px] font-semibold leading-[28px] text-slate-900">
+            Details
+          </h1>
         </header>
 
         <div className="mt-5 space-y-3">
@@ -123,7 +125,7 @@ export function WalletActivitiesPage() {
               placeholder="Search"
               value={searchInput}
               onChange={(event) => setSearchInput(event.target.value)}
-              className="h-11 rounded-full border-slate-200 bg-slate-50/70 pl-10 text-sm focus-visible:bg-white"
+              className="h-11 rounded-full border-slate-200 bg-slate-50/70 pl-10 text-[14px] focus-visible:bg-white"
             />
           </div>
 
@@ -146,7 +148,7 @@ export function WalletActivitiesPage() {
                 aria-selected={filter === tab.id}
                 onClick={() => setFilter(tab.id)}
                 className={cn(
-                  'rounded-lg px-3 py-1 text-xs font-medium transition-colors',
+                  'rounded-lg px-3 py-1 text-[14px] font-medium transition-colors',
                   filter === tab.id
                     ? 'bg-white text-slate-900 shadow-xs'
                     : 'text-slate-500 hover:text-slate-800',
@@ -160,24 +162,24 @@ export function WalletActivitiesPage() {
 
         <div className="mt-5 flex-1 space-y-5 overflow-y-auto">
           {isLoading ? (
-            <p className="py-12 text-center text-xs text-slate-500">
+            <p className="py-12 text-center text-[14px] text-slate-500">
               Loading activity...
             </p>
           ) : errorMessage ? (
             <p
               role="alert"
-              className="rounded-xl border border-red-200 bg-red-50 p-3 text-xs text-red-700"
+              className="rounded-xl border border-red-200 bg-red-50 p-3 text-[14px] text-red-700"
             >
               {errorMessage}
             </p>
           ) : grouped.size === 0 ? (
-            <p className="py-12 text-center text-xs text-slate-400">
+            <p className="py-12 text-center text-[14px] text-slate-400">
               No activity found for this filter.
             </p>
           ) : (
             Array.from(grouped.entries()).map(([month, rows]) => (
               <section key={month} className="space-y-2.5">
-                <h2 className="text-xs font-medium text-slate-500">{month}</h2>
+                <h2 className="text-[14px] font-medium text-slate-500">{month}</h2>
                 <div className="divide-y divide-slate-100 rounded-2xl border border-slate-200/80 bg-white">
                   {rows.map((tx) => {
                     const outgoing = isOutgoingTransaction(tx.txType);
@@ -203,7 +205,7 @@ export function WalletActivitiesPage() {
                             )}
                           </span>
                           <div className="min-w-0">
-                            <p className="truncate text-xs font-semibold text-slate-900">
+                            <p className="truncate text-[14px] font-semibold text-slate-900">
                               {tx.destination || tx.description}
                             </p>
                             <p className="text-[11px] text-slate-400">
@@ -215,7 +217,7 @@ export function WalletActivitiesPage() {
                         <div className="shrink-0 text-right">
                           <p
                             className={cn(
-                              'text-xs font-bold',
+                              'text-[14px] font-bold',
                               outgoing ? 'text-red-500' : 'text-emerald-600',
                             )}
                           >
