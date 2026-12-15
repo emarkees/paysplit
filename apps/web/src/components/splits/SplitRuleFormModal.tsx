@@ -83,6 +83,38 @@ export function SplitRuleFormModal({
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   useEffect(() => {
+    if (!open) {
+      return;
+    }
+
+    const syncedValue = initialRule
+      ? initialRule.allocationMethod === 'percentage' &&
+        initialRule.percentageBps !== null
+        ? String(initialRule.percentageBps / 100)
+        : initialRule.fixedAmountMinor
+          ? String(BigInt(initialRule.fixedAmountMinor) / 100n)
+          : ''
+      : '';
+
+    setName(initialRule?.name ?? '');
+    setPriority(initialRule?.priority ?? 10);
+    setDestinationType(initialRule?.destinationType ?? 'wallet');
+    setSelectedWalletId(
+      initialRule?.destinationType === 'wallet'
+        ? (initialRule.destinationId ?? '')
+        : '',
+    );
+    setSelectedBeneficiaryId(
+      initialRule?.destinationType === 'beneficiary'
+        ? (initialRule.destinationId ?? '')
+        : '',
+    );
+    setAllocationMethod(initialRule?.allocationMethod ?? 'fixed');
+    setAllocationValue(syncedValue);
+    setErrorMessage(null);
+  }, [initialRule, open]);
+
+  useEffect(() => {
     if (!open || isEdit) {
       return;
     }
@@ -224,52 +256,54 @@ export function SplitRuleFormModal({
       aria-modal="true"
       aria-label={isEdit ? 'Edit Split Rule' : 'Create Split Rule'}
     >
-      <div className="relative max-h-[92vh] w-full max-w-[430px] overflow-y-auto rounded-t-3xl bg-white pb-8 shadow-xl sm:rounded-3xl">
+      <div className="relative max-h-[92vh] w-full max-w-[430px] overflow-y-auto rounded-t-3xl bg-white pb-8 shadow-xl sm:max-w-[678px] sm:rounded-[20px]">
         <WaveModalHeader
           title={isEdit ? 'Edit Split Rule' : 'Create Split Rule'}
-          description="Configure automatic distribution of incoming funds."
+          description="Configure automatic distribution of incoming funds according"
           onClose={onClose}
         />
 
-        <form onSubmit={handleSubmit} className="space-y-4 px-6" noValidate>
-          <div className="space-y-1.5">
-            <Label htmlFor="modal-rule-name" className="text-[14px] text-slate-700">
-              Rule Name *
-            </Label>
-            <Input
-              id="modal-rule-name"
-              placeholder="e.g Emergency Buffer"
-              value={name}
-              onChange={(event) => setName(event.target.value)}
-              className="h-11 rounded-xl border-slate-200 bg-slate-50/70 text-[14px] focus-visible:bg-white"
-              required
-            />
-          </div>
+        <form onSubmit={handleSubmit} className="space-y-4 px-6 sm:px-7" noValidate>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div className="space-y-1.5">
+              <Label htmlFor="modal-rule-name" className="text-[14px] text-slate-700">
+                Rule Name *
+              </Label>
+              <Input
+                id="modal-rule-name"
+                placeholder="e.g Emergency Buffer"
+                value={name}
+                onChange={(event) => setName(event.target.value)}
+                className="h-11 rounded-xl border-slate-200 bg-slate-50/70 text-[14px] focus-visible:bg-white"
+                required
+              />
+            </div>
 
-          <div className="space-y-1.5">
-            <Label
-              htmlFor="modal-rule-priority"
-              className="text-[14px] text-slate-700"
-            >
-              Priority
-            </Label>
-            <select
-              id="modal-rule-priority"
-              value={String(priority)}
-              onChange={(event) => setPriority(Number(event.target.value))}
-              className="flex h-11 w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3 text-[14px] text-slate-900 focus-visible:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#33A7F5]"
-            >
-              {PRIORITY_OPTIONS.map((value) => (
-                <option key={value} value={String(value)}>
-                  {value}
-                  {value === 1
-                    ? ' (Highest Priority)'
-                    : value === 10
-                      ? ' (Lowest Priority)'
-                      : ''}
-                </option>
-              ))}
-            </select>
+            <div className="space-y-1.5">
+              <Label
+                htmlFor="modal-rule-priority"
+                className="text-[14px] text-slate-700"
+              >
+                Priority
+              </Label>
+              <select
+                id="modal-rule-priority"
+                value={String(priority)}
+                onChange={(event) => setPriority(Number(event.target.value))}
+                className="flex h-11 w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3 text-[14px] text-slate-900 focus-visible:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#33A7F5]"
+              >
+                {PRIORITY_OPTIONS.map((value) => (
+                  <option key={value} value={String(value)}>
+                    {value}
+                    {value === 1
+                      ? ' (Highest Priority)'
+                      : value === 10
+                        ? ' (Lowest Priority)'
+                        : ''}
+                  </option>
+                ))}
+              </select>
+            </div>
           </div>
 
           {!isEdit ? (
@@ -279,76 +313,78 @@ export function SplitRuleFormModal({
                   Destination Type *
                 </legend>
 
-                <div
-                  className={cn(
-                    'relative flex items-center justify-between rounded-2xl border p-3 transition-colors',
-                    destinationType === 'wallet'
-                      ? 'border-slate-900 bg-white shadow-xs'
-                      : 'border-slate-200 bg-slate-50/50',
-                  )}
-                >
-                  <div className="flex items-center gap-3">
-                    <span className="flex size-8 items-center justify-center rounded-xl bg-slate-900 text-white">
-                      <Wallet className="size-4" />
-                    </span>
-                    <div>
-                      <label
-                        htmlFor="modal-dest-wallet"
-                        className="block cursor-pointer text-[14px] font-semibold text-slate-900 after:absolute after:inset-0"
-                      >
-                        Move to Wallet
-                      </label>
-                      <p className="text-[11px] text-slate-500">
-                        Internal budget, savings account
-                      </p>
+                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 sm:gap-3">
+                  <div
+                    className={cn(
+                      'relative flex items-center justify-between rounded-2xl border p-3 transition-colors',
+                      destinationType === 'wallet'
+                        ? 'border-slate-900 bg-white shadow-xs'
+                        : 'border-slate-200 bg-slate-50/50',
+                    )}
+                  >
+                    <div className="flex items-center gap-3">
+                      <span className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-slate-900 text-white">
+                        <Wallet className="size-4" />
+                      </span>
+                      <div className="min-w-0">
+                        <label
+                          htmlFor="modal-dest-wallet"
+                          className="block cursor-pointer text-[14px] font-semibold text-slate-900 after:absolute after:inset-0"
+                        >
+                          Move to Wallet
+                        </label>
+                        <p className="truncate text-[11px] text-slate-500">
+                          Internal budget, savings account
+                        </p>
+                      </div>
                     </div>
+
+                    <input
+                      id="modal-dest-wallet"
+                      type="radio"
+                      name="modalDestinationType"
+                      value="wallet"
+                      checked={destinationType === 'wallet'}
+                      onChange={() => setDestinationType('wallet')}
+                      className="relative z-10 size-4 shrink-0 accent-slate-900"
+                    />
                   </div>
 
-                  <input
-                    id="modal-dest-wallet"
-                    type="radio"
-                    name="modalDestinationType"
-                    value="wallet"
-                    checked={destinationType === 'wallet'}
-                    onChange={() => setDestinationType('wallet')}
-                    className="relative z-10 size-4 accent-slate-900"
-                  />
-                </div>
-
-                <div
-                  className={cn(
-                    'relative flex items-center justify-between rounded-2xl border p-3 transition-colors',
-                    destinationType === 'beneficiary'
-                      ? 'border-slate-900 bg-white shadow-xs'
-                      : 'border-slate-200 bg-slate-50/50',
-                  )}
-                >
-                  <div className="flex items-center gap-3">
-                    <span className="flex size-8 items-center justify-center rounded-xl bg-slate-100 text-slate-700">
-                      <Landmark className="size-4" />
-                    </span>
-                    <div>
-                      <label
-                        htmlFor="modal-dest-beneficiary"
-                        className="block cursor-pointer text-[14px] font-semibold text-slate-900 after:absolute after:inset-0"
-                      >
-                        Send to Beneficiary
-                      </label>
-                      <p className="text-[11px] text-slate-500">
-                        External bank payout
-                      </p>
+                  <div
+                    className={cn(
+                      'relative flex items-center justify-between rounded-2xl border p-3 transition-colors',
+                      destinationType === 'beneficiary'
+                        ? 'border-slate-900 bg-white shadow-xs'
+                        : 'border-slate-200 bg-slate-50/50',
+                    )}
+                  >
+                    <div className="flex items-center gap-3">
+                      <span className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-700">
+                        <Landmark className="size-4" />
+                      </span>
+                      <div className="min-w-0">
+                        <label
+                          htmlFor="modal-dest-beneficiary"
+                          className="block cursor-pointer text-[14px] font-semibold text-slate-900 after:absolute after:inset-0"
+                        >
+                          Send to Beneficiary
+                        </label>
+                        <p className="truncate text-[11px] text-slate-500">
+                          External bank payout
+                        </p>
+                      </div>
                     </div>
-                  </div>
 
-                  <input
-                    id="modal-dest-beneficiary"
-                    type="radio"
-                    name="modalDestinationType"
-                    value="beneficiary"
-                    checked={destinationType === 'beneficiary'}
-                    onChange={() => setDestinationType('beneficiary')}
-                    className="relative z-10 size-4 accent-slate-900"
-                  />
+                    <input
+                      id="modal-dest-beneficiary"
+                      type="radio"
+                      name="modalDestinationType"
+                      value="beneficiary"
+                      checked={destinationType === 'beneficiary'}
+                      onChange={() => setDestinationType('beneficiary')}
+                      className="relative z-10 size-4 shrink-0 accent-slate-900"
+                    />
+                  </div>
                 </div>
               </fieldset>
 
@@ -395,41 +431,59 @@ export function SplitRuleFormModal({
             </div>
           )}
 
-          <div className="space-y-1.5">
+          <div className="space-y-2">
             <Label
               htmlFor="modal-allocation-value"
               className="text-[14px] text-slate-700"
             >
-              Allocation Method &amp; Value
+              Allocation Method &amp; Value *
             </Label>
-            <div className="flex items-center overflow-hidden rounded-xl border border-slate-200 bg-slate-50/70 focus-within:bg-white focus-within:ring-2 focus-within:ring-[#33A7F5]">
-              <select
-                aria-label="Allocation method"
-                value={allocationMethod}
-                onChange={(event) => {
-                  setAllocationMethod(event.target.value as AllocationMethod);
-                  setAllocationValue('');
-                }}
-                className="h-11 border-r border-slate-200 bg-transparent px-3 text-[14px] font-medium text-slate-800 focus:outline-none"
-              >
-                <option value="fixed">Fixed</option>
-                <option value="percentage">Percentage</option>
-              </select>
 
-              <Input
-                id="modal-allocation-value"
-                inputMode="decimal"
-                placeholder={
-                  allocationMethod === 'fixed'
-                    ? 'amount in naira'
-                    : 'percentage (e.g. 15)'
-                }
-                value={allocationValue}
-                onChange={(event) => setAllocationValue(event.target.value)}
-                className="h-11 flex-1 border-0 bg-transparent text-[14px] shadow-none focus-visible:ring-0"
-                required
-              />
+            <div
+              role="group"
+              aria-label="Allocation method"
+              className="inline-flex rounded-xl border border-slate-200 bg-slate-50 p-1"
+            >
+              {(
+                [
+                  { id: 'fixed', label: 'Fix Amount (₦)' },
+                  { id: 'percentage', label: 'Percentage (%)' },
+                ] as const
+              ).map((opt) => (
+                <button
+                  key={opt.id}
+                  type="button"
+                  onClick={() => {
+                    if (allocationMethod !== opt.id) {
+                      setAllocationMethod(opt.id);
+                      setAllocationValue('');
+                    }
+                  }}
+                  className={cn(
+                    'rounded-lg px-3 py-1 text-[12px] font-medium transition-colors',
+                    allocationMethod === opt.id
+                      ? 'bg-white text-slate-900 shadow-xs'
+                      : 'text-slate-500 hover:text-slate-900',
+                  )}
+                >
+                  {opt.label}
+                </button>
+              ))}
             </div>
+
+            <Input
+              id="modal-allocation-value"
+              inputMode="decimal"
+              placeholder={
+                allocationMethod === 'fixed'
+                  ? 'e.g ₦30,000'
+                  : 'e.g 15'
+              }
+              value={allocationValue}
+              onChange={(event) => setAllocationValue(event.target.value)}
+              className="h-11 rounded-xl border-slate-200 bg-slate-50/70 text-[14px] focus-visible:bg-white"
+              required
+            />
           </div>
 
           {errorMessage ? (

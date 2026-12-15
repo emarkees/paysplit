@@ -9,6 +9,7 @@ import {
 import { Link, useSearchParams } from 'react-router-dom';
 import { formatMinorNaira } from '@/api/dashboard-api';
 import {
+  deleteBeneficiary,
   listBeneficiariesWithRules,
   listWalletsWithRules,
   type BeneficiaryWithRule,
@@ -19,7 +20,9 @@ import {
   listTransactions,
   type TransactionRecord,
 } from '@/api/history-api';
+import { listInAppNotifications } from '@/api/notifications-api';
 import { BeneficiaryFormModal } from '@/components/destinations/BeneficiaryFormModal';
+import { DesktopDestinationsView } from '@/components/destinations/DesktopDestinationsView';
 import { DestinationSuccessModal } from '@/components/destinations/DestinationSuccessModal';
 import { WalletFormModal } from '@/components/destinations/WalletFormModal';
 import { AppBottomNav } from '@/components/layout/AppBottomNav';
@@ -74,10 +77,19 @@ export function DestinationsPage() {
   const [wallets, setWallets] = useState<WalletWithRule[]>([]);
   const [beneficiaries, setBeneficiaries] = useState<BeneficiaryWithRule[]>([]);
   const [recentWalletTx, setRecentWalletTx] = useState<TransactionRecord[]>([]);
+  const [desktopWalletTx, setDesktopWalletTx] = useState<TransactionRecord[]>(
+    [],
+  );
   const [activeSlideIndex, setActiveSlideIndex] = useState(0);
+  const [hasUnreadNotifications, setHasUnreadNotifications] = useState(false);
 
   const [walletModalOpen, setWalletModalOpen] = useState(false);
   const [beneficiaryModalOpen, setBeneficiaryModalOpen] = useState(false);
+  const [editingBeneficiary, setEditingBeneficiary] =
+    useState<BeneficiaryWithRule | null>(null);
+  const [mutatingBeneficiaryId, setMutatingBeneficiaryId] = useState<
+    string | null
+  >(null);
   const [successInfo, setSuccessInfo] = useState<{
     title: string;
     description: string;
@@ -91,15 +103,30 @@ export function DestinationsPage() {
     setIsLoading(true);
 
     try {
-      const [walletList, beneficiaryList, txResult] = await Promise.all([
-        listWalletsWithRules(),
-        listBeneficiariesWithRules(),
-        listTransactions({ txType: 'wallet_allocation', limit: 6 }),
-      ]);
+      const [walletList, beneficiaryList, txResult, notifications] =
+        await Promise.all([
+          listWalletsWithRules(),
+          listBeneficiariesWithRules(),
+          listTransactions({ limit: 25 }),
+          listInAppNotifications().catch(() => []),
+        ]);
+
+      const walletRelatedTx = txResult.transactions.filter(
+        (tx) =>
+          tx.txType === 'wallet_allocation' ||
+          tx.txType === 'wallet_to_salary' ||
+          tx.txType === 'salary_receipt',
+      );
 
       setWallets(walletList);
       setBeneficiaries(beneficiaryList);
-      setRecentWalletTx(txResult.transactions);
+      setDesktopWalletTx(walletRelatedTx);
+      setRecentWalletTx(
+        txResult.transactions
+          .filter((tx) => tx.txType === 'wallet_allocation')
+          .slice(0, 6),
+      );
+      setHasUnreadNotifications(notifications.some((item) => !item.readAt));
     } catch (err) {
       setErrorMessage(
         err instanceof Error
@@ -119,10 +146,51 @@ export function DestinationsPage() {
     setSearchParams({ tab });
   }
 
+  async function handleDeleteBeneficiary(beneficiary: BeneficiaryWithRule) {
+    setMutatingBeneficiaryId(beneficiary.id);
+    setErrorMessage(null);
+    try {
+      await deleteBeneficiary(beneficiary.id);
+      await loadDestinations();
+    } catch (err) {
+      setErrorMessage(
+        err instanceof Error ? err.message : 'Unable to delete Beneficiary.',
+      );
+    } finally {
+      setMutatingBeneficiaryId(null);
+    }
+  }
+
   const nextSplitLabel = formatNextExpectedShort(user?.expectedSalaryDay);
 
   return (
-    <div className="flex min-h-screen w-full justify-center bg-slate-100 sm:p-6">
+    <>
+      <DesktopDestinationsView
+        activeTab={activeTab}
+        wallets={wallets}
+        beneficiaries={beneficiaries}
+        walletActivities={desktopWalletTx}
+        nextSplitLabel={nextSplitLabel}
+        isLoading={isLoading}
+        errorMessage={errorMessage}
+        mutatingBeneficiaryId={mutatingBeneficiaryId}
+        hasUnreadNotifications={hasUnreadNotifications}
+        onTabChange={handleTabSwitch}
+        onCreateWallet={() => setWalletModalOpen(true)}
+        onAddBeneficiary={() => {
+          setEditingBeneficiary(null);
+          setBeneficiaryModalOpen(true);
+        }}
+        onEditBeneficiary={(beneficiary) => {
+          setEditingBeneficiary(beneficiary);
+          setBeneficiaryModalOpen(true);
+        }}
+        onDeleteBeneficiary={(beneficiary) =>
+          void handleDeleteBeneficiary(beneficiary)
+        }
+      />
+
+      <div className="flex min-h-screen w-full justify-center bg-slate-100 sm:p-6 md:hidden">
       <div className="flex min-h-screen w-full max-w-[430px] flex-col justify-between overflow-hidden bg-slate-50 sm:min-h-[820px] sm:rounded-3xl sm:border sm:border-slate-200 sm:shadow-sm">
         <div className="flex flex-1 flex-col">
           <header className="border-b border-slate-200/70 bg-white px-5 pb-4 pt-6">
@@ -424,6 +492,7 @@ export function DestinationsPage() {
 
         <AppBottomNav />
       </div>
+      </div>
 
       <WalletFormModal
         open={walletModalOpen}
@@ -440,12 +509,21 @@ export function DestinationsPage() {
 
       <BeneficiaryFormModal
         open={beneficiaryModalOpen}
-        onClose={() => setBeneficiaryModalOpen(false)}
-        onSaved={() => {
+        initialBeneficiary={editingBeneficiary}
+        onClose={() => {
           setBeneficiaryModalOpen(false);
+          setEditingBeneficiary(null);
+        }}
+        onSaved={(_id, isEdit) => {
+          setBeneficiaryModalOpen(false);
+          setEditingBeneficiary(null);
           setSuccessInfo({
-            title: 'Beneficiary Added Successfully',
-            description: 'Your beneficiary has been saved successfully!',
+            title: isEdit
+              ? 'Beneficiary Updated Successfully'
+              : 'Beneficiary Added Successfully',
+            description: isEdit
+              ? 'Your beneficiary details have been updated.'
+              : 'Your beneficiary has been saved successfully!',
           });
           void loadDestinations();
         }}
@@ -457,6 +535,6 @@ export function DestinationsPage() {
         description={successInfo?.description ?? ''}
         onClose={() => setSuccessInfo(null)}
       />
-    </div>
+    </>
   );
 }

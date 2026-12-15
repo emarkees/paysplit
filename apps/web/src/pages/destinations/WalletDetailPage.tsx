@@ -1,9 +1,14 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   ArrowLeft,
+  ArrowRightLeft,
+  ChevronRight,
   MoreVertical,
+  Pencil,
   RefreshCw,
+  Search,
   Send,
+  Trash2,
 } from 'lucide-react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { formatMinorNaira } from '@/api/dashboard-api';
@@ -13,10 +18,32 @@ import {
   getWalletDetail,
   type WalletDetailData,
 } from '@/api/destinations-api';
-import { formatTransactionStatusLabel } from '@/api/history-api';
+import {
+  formatTransactionCategoryTag,
+  formatTransactionStatusLabel,
+  isOutgoingTransaction,
+  type TransactionRecord,
+  type TransactionType,
+} from '@/api/history-api';
+import { listInAppNotifications } from '@/api/notifications-api';
 import { MoveWalletFundsModal } from '@/components/destinations/MoveWalletFundsModal';
 import { WalletFormModal } from '@/components/destinations/WalletFormModal';
+import {
+  formatLedgerDateTime,
+  getLedgerAmountColorClass,
+} from '@/components/history/transaction-formatters';
+import {
+  LedgerDirectionIcon,
+  LedgerStatusBadge,
+  TransactionDetailsModal,
+} from '@/components/history/TransactionDetailsModal';
+import { WebTopNav } from '@/components/layout/WebTopNav';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { cn } from '@/lib/utils';
+
+const DARK_STRIPED_BAR =
+  'repeating-linear-gradient(-45deg, #27272A 0px, #27272A 5px, #111827 5px, #111827 10px)';
 
 function formatShortDate(isoDate?: string | null): string {
   if (!isoDate) {
@@ -45,6 +72,11 @@ export function WalletDetailPage() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [editOpen, setEditOpen] = useState(false);
   const [moveOpen, setMoveOpen] = useState(false);
+  const [historySearch, setHistorySearch] = useState('');
+  const [historyFilter, setHistoryFilter] = useState<'all' | 'allocated' | 'moved'>('all');
+  const [activeTransaction, setActiveTransaction] =
+    useState<TransactionRecord | null>(null);
+  const [hasUnreadNotifications, setHasUnreadNotifications] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [isDeleting, setIsDeleting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -57,8 +89,12 @@ export function WalletDetailPage() {
     setIsLoading(true);
     setErrorMessage(null);
     try {
-      const result = await getWalletDetail(id);
+      const [result, notifications] = await Promise.all([
+        getWalletDetail(id),
+        listInAppNotifications().catch(() => []),
+      ]);
       setDetail(result);
+      setHasUnreadNotifications(notifications.some((item) => !item.readAt));
     } catch (err) {
       setErrorMessage(
         err instanceof Error ? err.message : 'Unable to load Wallet details.',
@@ -67,6 +103,23 @@ export function WalletDetailPage() {
       setIsLoading(false);
     }
   }, [id]);
+
+  const filteredDesktopActivity = useMemo(() => {
+    const entries = detail?.recentActivity ?? [];
+    const query = historySearch.trim().toLowerCase();
+    return entries.filter((item) => {
+      if (historyFilter === 'allocated' && item.txType !== 'wallet_allocation') {
+        return false;
+      }
+      if (historyFilter === 'moved' && item.txType !== 'wallet_to_salary') {
+        return false;
+      }
+      if (!query) {
+        return true;
+      }
+      return `${item.reference} ${item.description}`.toLowerCase().includes(query);
+    });
+  }, [detail?.recentActivity, historyFilter, historySearch]);
 
   useEffect(() => {
     void loadWallet();
@@ -92,8 +145,405 @@ export function WalletDetailPage() {
     }
   }
 
+  const goalProgress = Math.min(
+    100,
+    Math.max(0, detail?.targetProgressPercent ?? 0),
+  );
+
   return (
-    <div className="flex min-h-screen w-full justify-center bg-slate-50 sm:items-center sm:p-6">
+    <>
+      {/* Desktop Wallet Detail View */}
+      <div className="hidden min-h-screen bg-[#FBFDFF] md:block">
+        <WebTopNav
+          activeTab="destinations"
+          hasUnreadNotifications={hasUnreadNotifications}
+        />
+
+        <main className="mx-auto w-full max-w-[1440px] px-5 pb-10 pt-6 lg:px-9">
+          <div className="mb-5">
+            <h1 className="text-[22px] font-semibold leading-tight text-slate-900">
+              Destinations
+            </h1>
+            <nav
+              aria-label="Breadcrumb"
+              className="mt-1 flex items-center gap-1.5 text-[13px]"
+            >
+              <Link to="/dashboard" className="text-[#33A7F5] hover:underline">
+                Dashboard
+              </Link>
+              <span className="text-slate-400">/</span>
+              <Link
+                to="/destinations?tab=wallet"
+                className="text-[#33A7F5] hover:underline"
+              >
+                Destinations
+              </Link>
+              <span className="text-slate-400">/</span>
+              <span className="text-slate-400">
+                {detail?.name ?? 'Wallet Details'}
+              </span>
+            </nav>
+          </div>
+
+          <div className="space-y-5 rounded-[32px] border border-[#E4E4E4] bg-white p-5">
+            {isLoading ? (
+              <p className="py-16 text-center text-[14px] text-slate-500">
+                Loading Wallet details...
+              </p>
+            ) : errorMessage && !detail ? (
+              <div
+                role="alert"
+                className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-[14px] text-red-700"
+              >
+                {errorMessage}
+              </div>
+            ) : detail ? (
+              <>
+                {/* Top Action Row */}
+                <div className="flex flex-wrap items-center justify-between gap-4">
+                  <div className="flex items-center gap-3">
+                    <button
+                      type="button"
+                      onClick={() => navigate('/destinations?tab=wallet')}
+                      aria-label="Back to Wallets"
+                      className="inline-flex size-9 items-center justify-center rounded-full border border-[#EAECF0] bg-white text-slate-700 hover:bg-slate-50"
+                    >
+                      <ArrowLeft className="size-4" />
+                    </button>
+                    <h2 className="text-[18px] font-semibold text-slate-900">
+                      {detail.name}
+                    </h2>
+                  </div>
+
+                  <div className="flex items-center gap-2.5">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={() => setEditOpen(true)}
+                      className="h-9 gap-1.5 rounded-[10px] border-[#EAECF0] px-3.5 text-[13px] font-medium text-slate-700 hover:bg-slate-50"
+                    >
+                      <Pencil className="size-3.5" />
+                      Edit Wallet
+                    </Button>
+
+                    <Button
+                      type="button"
+                      onClick={() => setMoveOpen(true)}
+                      className="h-9 gap-1.5 rounded-[10px] bg-[#33A7F5] px-4 text-[13px] font-semibold text-white shadow-none hover:bg-[#2396e3]"
+                    >
+                      <ArrowRightLeft className="size-3.5" />
+                      Move
+                    </Button>
+
+                    <Button
+                      type="button"
+                      variant="outline"
+                      disabled={isDeleting}
+                      onClick={() => void handleDelete()}
+                      aria-label={`Delete ${detail.name}`}
+                      className="h-9 gap-1.5 rounded-[10px] border-red-100 px-3 text-[13px] font-medium text-[#F04438] hover:bg-red-50"
+                    >
+                      <Trash2 className="size-3.5" />
+                      {isDeleting ? 'Deleting...' : 'Delete'}
+                    </Button>
+                  </div>
+                </div>
+
+                {errorMessage ? (
+                  <div
+                    role="alert"
+                    className="rounded-xl border border-red-200 bg-red-50 px-4 py-2.5 text-[13px] text-red-700"
+                  >
+                    {errorMessage}
+                  </div>
+                ) : null}
+
+                {/* 4 KPI Cards */}
+                <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
+                  <div className="rounded-[20px] border border-[#DCEBF7] bg-gradient-to-br from-[#EDF6FD] via-[#F7FBFF] to-white p-5">
+                    <div className="flex items-center justify-between text-[13px] font-medium text-slate-600">
+                      <span>Available Balance</span>
+                      <ChevronRight className="size-4 text-slate-400" />
+                    </div>
+                    <p className="mt-3 text-[24px] font-bold tracking-tight text-slate-900 tabular-nums">
+                      {formatMinorNaira(detail.availableBalanceMinor)}
+                    </p>
+                    <p className="mt-1 text-[11px] text-slate-400">
+                      Available in wallet
+                    </p>
+                  </div>
+
+                  <div className="rounded-[20px] border border-[#DCEBF7] bg-gradient-to-br from-[#EDF6FD] via-[#F7FBFF] to-white p-5">
+                    <div className="flex items-center justify-between text-[13px] font-medium text-slate-600">
+                      <span>Total Allocated</span>
+                      <ChevronRight className="size-4 text-slate-400" />
+                    </div>
+                    <p className="mt-3 text-[24px] font-bold tracking-tight text-slate-900 tabular-nums">
+                      {formatMinorNaira(detail.totalAllocatedMinor)}
+                    </p>
+                    <p className="mt-1 text-[11px] text-slate-400">
+                      Cumulative salary split
+                    </p>
+                  </div>
+
+                  <div className="rounded-[20px] border border-[#EAECF0] bg-white p-5">
+                    <div className="flex items-center justify-between text-[13px] font-medium text-slate-600">
+                      <span>Total Moved back</span>
+                      <ChevronRight className="size-4 text-slate-400" />
+                    </div>
+                    <p className="mt-3 text-[24px] font-bold tracking-tight text-slate-900 tabular-nums">
+                      {formatMinorNaira(detail.totalMovedToSalaryMinor)}
+                    </p>
+                    <p className="mt-1 text-[11px] text-slate-400">
+                      Transferred to main salary
+                    </p>
+                  </div>
+
+                  <div className="flex flex-col justify-between rounded-[20px] border border-[#DCEBF7] bg-gradient-to-br from-[#EDF6FD] via-[#F7FBFF] to-white p-5">
+                    <div className="text-[13px] font-medium text-slate-600">
+                      Goal Progress Target
+                    </div>
+                    <div className="mt-4">
+                      <div className="flex items-center justify-between text-[11px]">
+                        <span className="text-slate-500">
+                          {detail.targetAmountMinor
+                            ? `Target: ${formatMinorNaira(detail.targetAmountMinor)}`
+                            : 'No target amount'}
+                        </span>
+                        {detail.targetAmountMinor ? (
+                          <span className="font-semibold text-slate-800">
+                            {Math.round(goalProgress)}%
+                          </span>
+                        ) : null}
+                      </div>
+                      <div className="relative mt-2 h-4 w-full rounded-full bg-white">
+                        <div
+                          style={{
+                            width: `${detail.targetAmountMinor ? goalProgress : 0}%`,
+                            backgroundImage: DARK_STRIPED_BAR,
+                          }}
+                          className="h-full rounded-full transition-all"
+                        />
+                        {detail.targetAmountMinor && goalProgress > 0 ? (
+                          <span
+                            style={{
+                              left: `calc(${Math.min(97, Math.max(3, goalProgress))}% - 10px)`,
+                            }}
+                            aria-hidden="true"
+                            className="absolute top-1/2 size-5 -translate-y-1/2 rounded-full border-2 border-slate-500 bg-gradient-to-br from-white to-slate-200 shadow-sm"
+                          />
+                        ) : null}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Linked Rule Strip */}
+                <section className="rounded-[20px] border border-[#EAECF0] bg-white p-5">
+                  <h3 className="text-[14px] font-semibold text-slate-900">
+                    Linked Rule
+                  </h3>
+
+                  {detail.linkedRule ? (
+                    <div className="mt-3 flex flex-wrap items-center justify-between gap-4">
+                      <div>
+                        <p className="text-[11px] text-slate-400">
+                          Allocation Method/Value
+                        </p>
+                        <p className="mt-0.5 text-[20px] font-bold text-slate-900">
+                          {formatRuleAllocationValue(detail.linkedRule)}
+                        </p>
+                      </div>
+
+                      <div className="flex flex-wrap items-center gap-4">
+                        <span className="text-[12px] text-slate-400">
+                          Last Modified: {formatShortDate(detail.updatedAt)}
+                        </span>
+                        <Button
+                          asChild
+                          variant="outline"
+                          className="h-9 gap-1.5 rounded-[10px] border-[#DCEBF7] bg-sky-50/60 px-4 text-[13px] font-semibold text-[#33A7F5] hover:bg-sky-100"
+                        >
+                          <Link to="/split-rules">
+                            <RefreshCw className="size-3.5" />
+                            Reconfigure Rule
+                          </Link>
+                        </Button>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="mt-2 flex flex-wrap items-center justify-between gap-4">
+                      <p className="text-[13px] text-slate-500">
+                        No split rule linked to this Wallet yet.
+                      </p>
+                      <Button
+                        asChild
+                        variant="outline"
+                        className="h-9 rounded-[10px] border-[#DCEBF7] bg-sky-50/60 px-4 text-[13px] font-semibold text-[#33A7F5] hover:bg-sky-100"
+                      >
+                        <Link to="/split-rules">Create Split Rule</Link>
+                      </Button>
+                    </div>
+                  )}
+                </section>
+
+                {/* Wallet Transaction History */}
+                <section className="rounded-[20px] border border-[#EAECF0] bg-white p-5">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <h3 className="text-[15px] font-semibold text-slate-900">
+                      Wallet Transaction History
+                    </h3>
+
+                    <div className="flex flex-wrap items-center gap-3">
+                      <div className="relative w-[220px]">
+                        <Search className="pointer-events-none absolute left-3 top-1/2 size-3.5 -translate-y-1/2 text-slate-400" />
+                        <Input
+                          type="search"
+                          aria-label="Search wallet transactions"
+                          placeholder="Search"
+                          value={historySearch}
+                          onChange={(event) =>
+                            setHistorySearch(event.target.value)
+                          }
+                          className="h-9 rounded-[10px] border-[#E4E4E4] bg-white pl-8 text-[13px] placeholder:text-slate-400"
+                        />
+                      </div>
+
+                      <div
+                        role="tablist"
+                        aria-label="Filter wallet transactions"
+                        className="inline-flex items-center rounded-[10px] border border-[#EAECF0] bg-[#F9FAFB] p-1"
+                      >
+                        {(
+                          [
+                            { id: 'all', label: 'All' },
+                            { id: 'allocated', label: 'Allocated' },
+                            { id: 'moved', label: 'Moved' },
+                          ] as const
+                        ).map((tab) => (
+                          <button
+                            key={tab.id}
+                            type="button"
+                            role="tab"
+                            aria-selected={historyFilter === tab.id}
+                            onClick={() => setHistoryFilter(tab.id)}
+                            className={cn(
+                              'rounded-[7px] px-3 py-1 text-[12px] transition-colors',
+                              historyFilter === tab.id
+                                ? 'bg-white font-medium text-slate-900 shadow-xs'
+                                : 'text-slate-500 hover:text-slate-900',
+                            )}
+                          >
+                            {tab.label}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="mt-4 overflow-x-auto">
+                    {filteredDesktopActivity.length === 0 ? (
+                      <div className="rounded-2xl border border-dashed border-slate-200 bg-slate-50/50 py-10 text-center text-[13px] text-slate-400">
+                        No activity recorded for this Wallet yet.
+                      </div>
+                    ) : (
+                      <table className="w-full min-w-[760px] text-left text-[13px]">
+                        <thead>
+                          <tr className="border-b border-[#EAECF0] bg-[#FCFCFD] text-[12px] font-medium text-slate-400">
+                            <th className="px-3 py-3 font-medium">Reference</th>
+                            <th className="px-3 py-3 font-medium">
+                              Destination
+                            </th>
+                            <th className="px-3 py-3 font-medium">Category</th>
+                            <th className="px-3 py-3 font-medium">Date</th>
+                            <th className="px-3 py-3 font-medium">Status</th>
+                            <th className="px-3 py-3 text-right font-medium">
+                              Amount
+                            </th>
+                            <th className="w-10 px-3 py-3" />
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-[#F2F4F7]">
+                          {filteredDesktopActivity.map((item) => {
+                            const txType = (item.txType ||
+                              'wallet_allocation') as TransactionType;
+                            const outgoing = isOutgoingTransaction(txType);
+                            const txRecord: TransactionRecord = {
+                              id: item.transactionId,
+                              reference: item.reference,
+                              txType,
+                              status: item.status,
+                              description: item.description,
+                              amountMinor: item.amountMinor,
+                              feeMinor: '0',
+                              currency: item.currency,
+                              source: 'Salary Account',
+                              destination: detail.name,
+                              providerReference: null,
+                              failureReason: null,
+                              isTestMode: false,
+                              postedAt: item.postedAt,
+                              createdAt: item.createdAt,
+                            };
+
+                            return (
+                              <tr
+                                key={item.transactionId}
+                                onClick={() => setActiveTransaction(txRecord)}
+                                className="cursor-pointer transition-colors hover:bg-slate-50/80"
+                              >
+                                <td className="px-3 py-3.5 font-mono text-[12px] text-slate-600">
+                                  {item.reference}
+                                </td>
+                                <td className="px-3 py-3.5">
+                                  <div className="flex items-center gap-2.5">
+                                    <LedgerDirectionIcon txType={txType} />
+                                    <span className="font-medium text-slate-900">
+                                      {item.description || detail.name}
+                                    </span>
+                                  </div>
+                                </td>
+                                <td className="px-3 py-3.5">
+                                  <span className="inline-flex rounded-[6px] border border-[#EAECF0] bg-[#F9FAFB] px-2.5 py-0.5 text-[11px] font-medium text-slate-600">
+                                    {formatTransactionCategoryTag(txType)}
+                                  </span>
+                                </td>
+                                <td className="px-3 py-3.5 text-slate-500">
+                                  {formatLedgerDateTime(
+                                    item.postedAt ?? item.createdAt,
+                                  )}
+                                </td>
+                                <td className="px-3 py-3.5">
+                                  <LedgerStatusBadge status={item.status} />
+                                </td>
+                                <td
+                                  className={cn(
+                                    'px-3 py-3.5 text-right font-semibold tabular-nums',
+                                    getLedgerAmountColorClass(txType),
+                                  )}
+                                >
+                                  {outgoing ? '-' : ''}
+                                  {formatMinorNaira(item.amountMinor)}
+                                </td>
+                                <td className="px-3 py-3.5 text-right">
+                                  <ChevronRight className="inline size-4 text-slate-400" />
+                                </td>
+                              </tr>
+                            );
+                          })}
+                        </tbody>
+                      </table>
+                    )}
+                  </div>
+                </section>
+              </>
+            ) : null}
+          </div>
+        </main>
+      </div>
+
+      {/* Mobile Wallet Detail View */}
+      <div className="flex min-h-screen w-full justify-center bg-slate-50 sm:items-center sm:p-6 md:hidden">
       <main className="flex min-h-screen w-full max-w-[430px] flex-col bg-slate-50 px-5 pb-8 pt-6 sm:min-h-[800px] sm:rounded-3xl sm:border sm:border-slate-200/80 sm:shadow-sm">
         <header className="relative flex min-h-10 items-center justify-center">
           <button
@@ -298,6 +748,7 @@ export function WalletDetailPage() {
           ) : null}
         </div>
       </main>
+      </div>
 
       {detail ? (
         <>
@@ -321,6 +772,11 @@ export function WalletDetailPage() {
           />
         </>
       ) : null}
-    </div>
+
+      <TransactionDetailsModal
+        transaction={activeTransaction}
+        onClose={() => setActiveTransaction(null)}
+      />
+    </>
   );
 }

@@ -16,6 +16,8 @@ import {
   type TransactionRecord,
   type TransactionType,
 } from '@/api/history-api';
+import { listInAppNotifications } from '@/api/notifications-api';
+import { DesktopTransactionsView } from '@/components/history/DesktopTransactionsView';
 import { StatementExportModal } from '@/components/history/StatementExportModal';
 import { AppBottomNav } from '@/components/layout/AppBottomNav';
 import { Button } from '@/components/ui/button';
@@ -107,6 +109,8 @@ export function HistoryPage() {
   const [transactions, setTransactions] = useState<TransactionRecord[]>([]);
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
+  const [totalEntries, setTotalEntries] = useState(0);
+  const [hasUnreadNotifications, setHasUnreadNotifications] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [isLoadingMore, setIsLoadingMore] = useState(false);
   const [exportOpen, setExportOpen] = useState(false);
@@ -122,6 +126,22 @@ export function HistoryPage() {
     };
   }, [searchInput]);
 
+  useEffect(() => {
+    let active = true;
+    listInAppNotifications()
+      .then((list) => {
+        if (active) {
+          setHasUnreadNotifications(list.some((item) => !item.readAt));
+        }
+      })
+      .catch(() => {
+        // Non-blocking notification indicator check.
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
   const fetchPage = useCallback(
     async (targetPage: number, append: boolean) => {
       setErrorMessage(null);
@@ -134,7 +154,7 @@ export function HistoryPage() {
       try {
         const result = await listTransactions({
           page: targetPage,
-          limit: 20,
+          limit: 10,
           ...(debouncedQuery ? { q: debouncedQuery } : {}),
           ...(mapTabToTxType(activeTab)
             ? { txType: mapTabToTxType(activeTab) }
@@ -146,6 +166,7 @@ export function HistoryPage() {
         );
         setPage(result.pagination.page);
         setTotalPages(Math.max(1, result.pagination.totalPages));
+        setTotalEntries(result.pagination.total);
       } catch (err) {
         setErrorMessage(
           err instanceof Error
@@ -174,7 +195,24 @@ export function HistoryPage() {
   }
 
   return (
-    <div className="flex min-h-screen w-full justify-center bg-slate-100 sm:p-6">
+    <>
+      <DesktopTransactionsView
+        transactions={transactions}
+        totalEntries={totalEntries}
+        page={page}
+        totalPages={totalPages}
+        activeTab={activeTab}
+        searchInput={searchInput}
+        isLoading={isLoading}
+        errorMessage={errorMessage}
+        hasUnreadNotifications={hasUnreadNotifications}
+        onSearchChange={setSearchInput}
+        onTabChange={setActiveTab}
+        onPageChange={(targetPage) => void fetchPage(targetPage, false)}
+        onOpenExportModal={() => setExportOpen(true)}
+      />
+
+      <div className="flex min-h-screen w-full justify-center bg-slate-100 sm:p-6 md:hidden">
       <div className="flex min-h-screen w-full max-w-[430px] flex-col justify-between overflow-hidden bg-slate-50 sm:min-h-[820px] sm:rounded-3xl sm:border sm:border-slate-200 sm:shadow-sm">
         <div className="flex flex-1 flex-col">
           {/* Search & Filters Header */}
@@ -355,11 +393,12 @@ export function HistoryPage() {
 
         <AppBottomNav />
       </div>
+      </div>
 
       <StatementExportModal
         open={exportOpen}
         onClose={() => setExportOpen(false)}
       />
-    </div>
+    </>
   );
 }
