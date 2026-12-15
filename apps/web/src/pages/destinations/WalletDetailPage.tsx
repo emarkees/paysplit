@@ -7,7 +7,6 @@ import {
   Pencil,
   RefreshCw,
   Search,
-  Send,
   Trash2,
 } from 'lucide-react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
@@ -30,7 +29,9 @@ import { MoveWalletFundsModal } from '@/components/destinations/MoveWalletFundsM
 import { WalletFormModal } from '@/components/destinations/WalletFormModal';
 import {
   formatLedgerDateTime,
+  formatTransactionDestinationName,
   getLedgerAmountColorClass,
+  groupByMonthSection,
 } from '@/components/history/transaction-formatters';
 import {
   LedgerDirectionIcon,
@@ -543,8 +544,8 @@ export function WalletDetailPage() {
       </div>
 
       {/* Mobile Wallet Detail View */}
-      <div className="flex min-h-screen w-full justify-center bg-slate-50 sm:items-center sm:p-6 md:hidden">
-      <main className="flex min-h-screen w-full max-w-[430px] flex-col bg-slate-50 px-5 pb-8 pt-6 sm:min-h-[800px] sm:rounded-3xl sm:border sm:border-slate-200/80 sm:shadow-sm">
+      <div className="flex min-h-screen w-full justify-center bg-[#F7F7F7] sm:items-center sm:p-6 md:hidden">
+      <main className="flex min-h-screen w-full max-w-[430px] flex-col bg-[#F7F7F7] px-5 pb-8 pt-6 sm:min-h-[800px] sm:rounded-3xl sm:border sm:border-slate-200/80 sm:bg-white sm:shadow-sm">
         <header className="relative flex min-h-10 items-center justify-center">
           <button
             type="button"
@@ -571,7 +572,7 @@ export function WalletDetailPage() {
               </button>
 
               {menuOpen ? (
-                <div className="absolute right-0 top-10 z-30 w-32 rounded-2xl border border-slate-200 bg-white py-1.5 shadow-lg">
+                <div className="absolute right-0 top-10 z-30 w-28 rounded-2xl border border-[#E5F6FF] bg-white py-1.5 shadow-lg">
                   <button
                     type="button"
                     onClick={() => {
@@ -596,7 +597,7 @@ export function WalletDetailPage() {
                     type="button"
                     disabled={isDeleting}
                     onClick={() => void handleDelete()}
-                    className="block w-full px-4 py-2 text-left text-[14px] font-medium text-red-600 hover:bg-red-50"
+                    className="block w-full px-4 py-2 text-left text-[14px] font-medium text-[#F04438] hover:bg-red-50"
                   >
                     {isDeleting ? 'Deleting...' : 'Delete'}
                   </button>
@@ -630,7 +631,7 @@ export function WalletDetailPage() {
               ) : null}
 
               {/* Available Balance Hero Card */}
-              <div className="rounded-2xl border border-sky-100 bg-gradient-to-br from-sky-50 via-white to-sky-100/60 p-5 shadow-xs">
+              <div className="rounded-2xl border border-[#DCEBF7] bg-gradient-to-br from-[#EAF5FE] via-[#F5FAFF] to-white p-5 shadow-xs">
                 <p className="text-[14px] font-medium text-slate-500">
                   Available Balance
                 </p>
@@ -662,7 +663,7 @@ export function WalletDetailPage() {
                     <Button
                       asChild
                       variant="outline"
-                      className="mt-3 h-10 w-full gap-1.5 rounded-xl border-sky-100 bg-sky-50/70 text-[16px] font-semibold text-[#33A7F5] hover:bg-sky-100"
+                      className="mt-3 h-10 w-full gap-1.5 rounded-xl border-[#CBE6FB] bg-[#EBF6FE] text-[15px] font-semibold text-[#33A7F5] hover:bg-[#DCEFFE]"
                     >
                       <Link to="/split-rules">
                         <RefreshCw className="size-3.5" />
@@ -678,7 +679,7 @@ export function WalletDetailPage() {
                     <Button
                       asChild
                       variant="outline"
-                      className="h-10 w-full gap-1.5 rounded-xl border-sky-100 bg-sky-50/70 text-[16px] font-semibold text-[#33A7F5] hover:bg-sky-100"
+                      className="h-10 w-full gap-1.5 rounded-xl border-[#CBE6FB] bg-[#EBF6FE] text-[15px] font-semibold text-[#33A7F5] hover:bg-[#DCEFFE]"
                     >
                       <Link
                         to="/onboarding/setup/split-rule"
@@ -692,7 +693,7 @@ export function WalletDetailPage() {
               </div>
 
               {/* Recent Activity Section */}
-              <section className="space-y-2.5">
+              <section className="space-y-3">
                 <div className="flex items-center justify-between">
                   <h2 className="text-[14px] font-bold text-slate-900">
                     Recent Activity
@@ -710,37 +711,66 @@ export function WalletDetailPage() {
                     No activity recorded for this Wallet yet.
                   </div>
                 ) : (
-                  <div className="divide-y divide-slate-100 rounded-2xl border border-slate-200/80 bg-white">
-                    {detail.recentActivity.map((item) => (
-                      <Link
-                        key={item.transactionId}
-                        to={`/history/${item.transactionId}`}
-                        className="flex items-center justify-between gap-3 px-3.5 py-3 hover:bg-slate-50/70"
-                      >
-                        <div className="flex min-w-0 items-center gap-3">
-                          <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
-                            <Send className="size-4" />
-                          </span>
-                          <div className="min-w-0">
-                            <p className="truncate text-[14px] font-semibold text-slate-900">
-                              {item.description}
-                            </p>
-                            <p className="text-[11px] text-slate-400">
-                              {formatShortDate(item.createdAt)}
-                            </p>
+                  <div className="space-y-3">
+                    {groupByMonthSection(detail.recentActivity).map(
+                      ([month, rows]) => (
+                        <div key={month} className="space-y-2">
+                          <h3 className="text-[13px] font-medium text-slate-500">
+                            {month}
+                          </h3>
+                          <div className="divide-y divide-slate-100 rounded-2xl border border-slate-200/80 bg-white">
+                            {rows.map((item) => {
+                              const txType = item.txType as TransactionType;
+                              const outgoing =
+                                item.entryType === 'debit' ||
+                                isOutgoingTransaction(txType);
+
+                              return (
+                                <Link
+                                  key={item.transactionId}
+                                  to={`/history/${item.transactionId}`}
+                                  className="flex items-center justify-between gap-3 px-3.5 py-3 hover:bg-slate-50/70"
+                                >
+                                  <div className="flex min-w-0 items-center gap-3">
+                                    <LedgerDirectionIcon txType={txType} />
+                                    <div className="min-w-0">
+                                      <p className="truncate text-[14px] font-semibold text-slate-900">
+                                        {formatTransactionDestinationName({
+                                          destination: item.description,
+                                          description: item.description,
+                                        })}
+                                      </p>
+                                      <p className="text-[11px] text-slate-400">
+                                        {formatShortDate(item.createdAt)}
+                                      </p>
+                                    </div>
+                                  </div>
+
+                                  <div className="shrink-0 text-right">
+                                    <p
+                                      className={cn(
+                                        'text-[14px] font-bold',
+                                        outgoing
+                                          ? 'text-[#F04438]'
+                                          : 'text-[#12B76A]',
+                                      )}
+                                    >
+                                      {outgoing ? '-' : '+'}
+                                      {formatMinorNaira(item.amountMinor)}
+                                    </p>
+                                    <span className="text-[10px] font-medium text-[#12B76A]">
+                                      {formatTransactionStatusLabel(
+                                        item.status,
+                                      )}
+                                    </span>
+                                  </div>
+                                </Link>
+                              );
+                            })}
                           </div>
                         </div>
-
-                        <div className="shrink-0 text-right">
-                          <p className="text-[14px] font-bold text-slate-900">
-                            {formatMinorNaira(item.amountMinor)}
-                          </p>
-                          <span className="text-[10px] font-medium text-emerald-600">
-                            {formatTransactionStatusLabel(item.status)}
-                          </span>
-                        </div>
-                      </Link>
-                    ))}
+                      ),
+                    )}
                   </div>
                 )}
               </section>

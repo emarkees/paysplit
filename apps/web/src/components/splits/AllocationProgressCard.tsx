@@ -13,13 +13,17 @@ interface AllocationProgressCardProps {
   onRunNowClick: () => void;
 }
 
-const SLICE_COLORS = [
-  'bg-[#33A7F5]',
-  'bg-blue-700',
-  'bg-sky-400',
-  'bg-slate-900',
-  'bg-indigo-500',
+const SLICE_HEX_COLORS = [
+  '#33A7F5',
+  '#14B8A6',
+  '#111827',
+  '#0E5A7A',
+  '#1E3A8A',
+  '#6366F1',
 ];
+
+const STRIPE_OVERLAY =
+  'repeating-linear-gradient(-45deg, rgba(255,255,255,0.16) 0px, rgba(255,255,255,0.16) 4px, transparent 4px, transparent 8px)';
 
 function computeRuleSharePercent(
   rule: SplitRuleItem,
@@ -37,8 +41,8 @@ function computeRuleSharePercent(
 }
 
 /**
- * Matches Figma's "Allocation Progress" summary card with a multi-segment rule
- * breakdown bar, legend, 2x2 balance grid, and optional manual Run Now action.
+ * Matches Figma mobile "Allocation Progress" summary card with icy blue tint,
+ * diagonal-striped multi-segment bar, legend, 2x2 white metric cards, and Run Now CTA.
  */
 export function AllocationProgressCard({
   rules,
@@ -55,7 +59,7 @@ export function AllocationProgressCard({
     id: rule.id,
     name: rule.name,
     percent: computeRuleSharePercent(rule, salaryBase),
-    colorClass: SLICE_COLORS[index % SLICE_COLORS.length] ?? 'bg-[#33A7F5]',
+    colorHex: SLICE_HEX_COLORS[index % SLICE_HEX_COLORS.length] ?? '#33A7F5',
   }));
 
   const rawAllocatedPercent = segments.reduce(
@@ -69,81 +73,95 @@ export function AllocationProgressCard({
     rawAllocatedPercent > 100 ? 100 / rawAllocatedPercent : 1;
 
   return (
-    <section className="rounded-3xl border border-slate-200/80 bg-white p-4 shadow-xs">
-      <div className="flex items-center justify-between text-[14px]">
+    <section className="rounded-3xl border border-[#DCEBF7] bg-gradient-to-br from-[#EDF6FD] via-[#F7FBFF] to-[#E9F4FD] p-4 shadow-xs">
+      <div className="flex items-center justify-between text-[13px]">
         <span className="font-semibold text-slate-900">
           Allocation Progress
         </span>
-        <span className="font-semibold text-slate-600">
+        <span className="font-semibold text-slate-800">
           {clampedTotalPercent}% of Salary
         </span>
       </div>
 
-      {/* Multi-color allocation progress bar */}
-      <div className="mt-2.5 flex h-3.5 w-full overflow-hidden rounded-full bg-slate-200">
+      {/* Striped multi-color allocation progress bar */}
+      <div className="mt-2.5 flex h-4 w-full overflow-hidden rounded-lg bg-[#E4E7EC]">
         {segments.map((segment) =>
           segment.percent > 0 ? (
             <div
               key={segment.id}
-              style={{ width: `${segment.percent * scaleFactor}%` }}
+              style={{
+                width: `${segment.percent * scaleFactor}%`,
+                backgroundColor: segment.colorHex,
+                backgroundImage: STRIPE_OVERLAY,
+              }}
               title={`${segment.name}: ${segment.percent.toFixed(1)}%`}
-              className={cn('h-full transition-all', segment.colorClass)}
+              className="h-full transition-all"
             />
           ) : null,
         )}
       </div>
 
       {/* Legend */}
-      <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1.5 text-[10px] text-slate-600">
+      <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1.5 text-[11px] text-slate-600">
         {segments.slice(0, 4).map((segment) => (
           <span key={segment.id} className="inline-flex items-center gap-1.5">
-            <span className={cn('size-2 rounded-full', segment.colorClass)} />
-            {segment.name}
+            <span
+              className="size-2 rounded-full"
+              style={{ backgroundColor: segment.colorHex }}
+            />
+            <span>{segment.name}</span>
           </span>
         ))}
         <span className="inline-flex items-center gap-1.5">
           <span className="size-2 rounded-full bg-slate-300" />
-          Spent Balance
+          <span>Spend Balance</span>
         </span>
       </div>
 
-      {/* 2x2 Financial Summary Grid */}
+      {/* 2x2 White Mini-Cards Grid matching Figma Mobile Split Rules */}
       <div className="mt-4 grid grid-cols-2 gap-2.5">
-        <div className="rounded-2xl border border-slate-100 bg-slate-50/70 p-3">
-          <p className="text-[10px] text-slate-500">Main Account Balance</p>
-          <p className="mt-1 text-[14px] font-bold text-slate-900">
+        <div className="rounded-2xl border border-[#EAECF0] bg-white p-3">
+          <p className="text-[10px] text-slate-500">Monthly Salary Baseline</p>
+          <p className="mt-1 text-[14px] font-bold text-slate-900 tabular-nums">
             {formatMinorNaira(salaryReceivedMinor)}
           </p>
         </div>
 
-        <div className="rounded-2xl border border-slate-100 bg-slate-50/70 p-3">
+        <div className="rounded-2xl border border-[#EAECF0] bg-white p-3">
           <p className="text-[10px] text-slate-500">Spend Account Remainder</p>
-          <p className="mt-1 text-[14px] font-bold text-emerald-600">
+          <p className="mt-1 text-[14px] font-bold text-[#12B76A] tabular-nums">
             {formatMinorNaira(salaryRemainingMinor)}
           </p>
         </div>
 
-        <div className="rounded-2xl border border-slate-100 bg-slate-50/70 p-3">
+        <div className="rounded-2xl border border-[#EAECF0] bg-white p-3">
           <p className="text-[10px] text-slate-500">Total Allocated</p>
-          <p className="mt-1 text-[14px] font-bold text-slate-900">
+          <p className="mt-1 text-[14px] font-bold text-slate-900 tabular-nums">
             {formatMinorNaira(totalAllocatedMinor)}
           </p>
         </div>
 
-        <div className="flex flex-col justify-between rounded-2xl border border-slate-100 bg-slate-50/70 p-3">
-          <p className="text-[10px] text-slate-500">Manual Split</p>
-          <Button
-            type="button"
-            size="sm"
-            onClick={onRunNowClick}
-            disabled={!eligibleToRunNow}
-            className="mt-1 h-7 w-full gap-1 rounded-lg bg-[#33A7F5] px-2 text-[11px] font-semibold text-white shadow-none hover:bg-[#2396e3] disabled:bg-slate-200 disabled:text-slate-500"
-          >
-            <Play className="size-3 fill-current" />
-            Run Now
-          </Button>
+        <div className="rounded-2xl border border-[#EAECF0] bg-white p-3">
+          <p className="text-[10px] text-slate-500">Total Unallocated</p>
+          <p className="mt-1 text-[14px] font-bold text-slate-900 tabular-nums">
+            {formatMinorNaira(salaryRemainingMinor)}
+          </p>
         </div>
       </div>
+
+      {eligibleToRunNow ? (
+        <Button
+          type="button"
+          size="sm"
+          onClick={onRunNowClick}
+          className={cn(
+            'mt-3 h-9 w-full gap-1.5 rounded-xl bg-[#33A7F5] text-[13px] font-semibold text-white shadow-none hover:bg-[#2396e3]',
+          )}
+        >
+          <Play className="size-3.5 fill-current" />
+          Run Manual Split Now
+        </Button>
+      ) : null}
     </section>
   );
 }

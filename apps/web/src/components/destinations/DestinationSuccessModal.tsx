@@ -27,12 +27,12 @@ export function DestinationSuccessModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-slate-950/60 backdrop-blur-[1px] sm:items-center sm:p-4"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-slate-950/50 backdrop-blur-[5px] sm:items-center sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-label={title}
     >
-      <div className="relative w-full max-w-[430px] overflow-hidden rounded-t-3xl bg-white px-6 pb-8 pt-10 shadow-xl sm:rounded-3xl">
+      <div className="relative w-full max-w-[430px] overflow-hidden rounded-t-[28px] bg-white px-6 pb-8 pt-10 shadow-xl sm:rounded-3xl">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-x-0 top-0 h-48 bg-[radial-gradient(circle_at_50%_20%,rgba(51,167,245,0.12),transparent_70%)]"
@@ -62,7 +62,7 @@ export function DestinationSuccessModal({
               onClose();
               navigate('/dashboard');
             }}
-            className="h-11 rounded-xl bg-[#33A7F5] text-[14px] font-semibold text-white shadow-none hover:bg-[#2396e3]"
+            className="h-11 rounded-xl bg-[#33A7F5] text-[16px] font-semibold text-white shadow-none hover:bg-[#2396e3]"
           >
             Go Home
           </Button>

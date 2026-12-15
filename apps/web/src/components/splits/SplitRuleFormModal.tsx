@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { ChevronDown, Landmark, Wallet } from 'lucide-react';
+import { ChevronDown, Users, Wallet } from 'lucide-react';
 import {
   listBeneficiaries,
   listWallets,
@@ -251,12 +251,12 @@ export function SplitRuleFormModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-slate-950/60 backdrop-blur-[1px] sm:items-center sm:p-4"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-slate-950/50 backdrop-blur-[5px] sm:items-center sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-label={isEdit ? 'Edit Split Rule' : 'Create Split Rule'}
     >
-      <div className="relative max-h-[92vh] w-full max-w-[430px] overflow-y-auto rounded-t-3xl bg-white pb-8 shadow-xl sm:max-w-[678px] sm:rounded-[20px]">
+      <div className="relative max-h-[92vh] w-full max-w-[430px] overflow-y-auto rounded-t-[28px] bg-white pb-8 shadow-xl sm:max-w-[678px] sm:rounded-[20px]">
         <WaveModalHeader
           title={isEdit ? 'Edit Split Rule' : 'Create Split Rule'}
           description="Configure automatic distribution of incoming funds according"
@@ -274,7 +274,7 @@ export function SplitRuleFormModal({
                 placeholder="e.g Emergency Buffer"
                 value={name}
                 onChange={(event) => setName(event.target.value)}
-                className="h-11 rounded-xl border-slate-200 bg-slate-50/70 text-[14px] focus-visible:bg-white"
+                className="h-[50px] rounded-xl border-[#D0D5DD] bg-white text-[14px] focus-visible:bg-white sm:h-11 sm:border-slate-200 sm:bg-slate-50/70"
                 required
               />
             </div>
@@ -290,7 +290,7 @@ export function SplitRuleFormModal({
                 id="modal-rule-priority"
                 value={String(priority)}
                 onChange={(event) => setPriority(Number(event.target.value))}
-                className="flex h-11 w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3 text-[14px] text-slate-900 focus-visible:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#33A7F5]"
+                className="flex h-[50px] w-full rounded-xl border border-[#D0D5DD] bg-white px-3 text-[14px] text-slate-900 focus-visible:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#33A7F5] sm:h-11 sm:border-slate-200 sm:bg-slate-50/70"
               >
                 {PRIORITY_OPTIONS.map((value) => (
                   <option key={value} value={String(value)}>
@@ -313,17 +313,24 @@ export function SplitRuleFormModal({
                   Destination Type *
                 </legend>
 
-                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 sm:gap-3">
+                <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 sm:gap-3">
                   <div
                     className={cn(
-                      'relative flex items-center justify-between rounded-2xl border p-3 transition-colors',
+                      'relative flex items-center justify-between rounded-2xl border p-3.5 transition-colors',
                       destinationType === 'wallet'
-                        ? 'border-slate-900 bg-white shadow-xs'
-                        : 'border-slate-200 bg-slate-50/50',
+                        ? 'border-[#171918] bg-white ring-1 ring-[#171918]'
+                        : 'border-slate-200/80 bg-[#F9FAFB]',
                     )}
                   >
                     <div className="flex items-center gap-3">
-                      <span className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-slate-900 text-white">
+                      <span
+                        className={cn(
+                          'flex size-9 shrink-0 items-center justify-center rounded-xl transition-colors',
+                          destinationType === 'wallet'
+                            ? 'bg-[#171918] text-white'
+                            : 'bg-slate-200/70 text-slate-700',
+                        )}
+                      >
                         <Wallet className="size-4" />
                       </span>
                       <div className="min-w-0">
@@ -334,7 +341,7 @@ export function SplitRuleFormModal({
                           Move to Wallet
                         </label>
                         <p className="truncate text-[11px] text-slate-500">
-                          Internal budget, savings account
+                          Internal budget, savings account.
                         </p>
                       </div>
                     </div>
@@ -346,21 +353,41 @@ export function SplitRuleFormModal({
                       value="wallet"
                       checked={destinationType === 'wallet'}
                       onChange={() => setDestinationType('wallet')}
-                      className="relative z-10 size-4 shrink-0 accent-slate-900"
+                      className="sr-only"
                     />
+                    <span
+                      aria-hidden="true"
+                      className={cn(
+                        'flex size-5 shrink-0 items-center justify-center rounded-full border-2',
+                        destinationType === 'wallet'
+                          ? 'border-[#171918]'
+                          : 'border-slate-300',
+                      )}
+                    >
+                      {destinationType === 'wallet' ? (
+                        <span className="size-2.5 rounded-full bg-[#171918]" />
+                      ) : null}
+                    </span>
                   </div>
 
                   <div
                     className={cn(
-                      'relative flex items-center justify-between rounded-2xl border p-3 transition-colors',
+                      'relative flex items-center justify-between rounded-2xl border p-3.5 transition-colors',
                       destinationType === 'beneficiary'
-                        ? 'border-slate-900 bg-white shadow-xs'
-                        : 'border-slate-200 bg-slate-50/50',
+                        ? 'border-[#171918] bg-white ring-1 ring-[#171918]'
+                        : 'border-slate-200/80 bg-[#F9FAFB]',
                     )}
                   >
                     <div className="flex items-center gap-3">
-                      <span className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-700">
-                        <Landmark className="size-4" />
+                      <span
+                        className={cn(
+                          'flex size-9 shrink-0 items-center justify-center rounded-xl transition-colors',
+                          destinationType === 'beneficiary'
+                            ? 'bg-[#171918] text-white'
+                            : 'bg-slate-200/70 text-slate-700',
+                        )}
+                      >
+                        <Users className="size-4" />
                       </span>
                       <div className="min-w-0">
                         <label
@@ -382,8 +409,21 @@ export function SplitRuleFormModal({
                       value="beneficiary"
                       checked={destinationType === 'beneficiary'}
                       onChange={() => setDestinationType('beneficiary')}
-                      className="relative z-10 size-4 shrink-0 accent-slate-900"
+                      className="sr-only"
                     />
+                    <span
+                      aria-hidden="true"
+                      className={cn(
+                        'flex size-5 shrink-0 items-center justify-center rounded-full border-2',
+                        destinationType === 'beneficiary'
+                          ? 'border-[#171918]'
+                          : 'border-slate-300',
+                      )}
+                    >
+                      {destinationType === 'beneficiary' ? (
+                        <span className="size-2.5 rounded-full bg-[#171918]" />
+                      ) : null}
+                    </span>
                   </div>
                 </div>
               </fieldset>
@@ -401,7 +441,7 @@ export function SplitRuleFormModal({
                   id="modal-rule-dest-btn"
                   type="button"
                   onClick={() => setPickerOpen(true)}
-                  className="flex h-11 w-full items-center justify-between rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 text-left text-[14px] text-slate-900 hover:bg-white"
+                  className="flex h-[50px] w-full items-center justify-between rounded-xl border border-[#D0D5DD] bg-white px-3.5 text-left text-[14px] text-slate-900 hover:border-slate-400 sm:h-11 sm:border-slate-200 sm:bg-slate-50/70"
                 >
                   <span
                     className={
@@ -439,51 +479,87 @@ export function SplitRuleFormModal({
               Allocation Method &amp; Value *
             </Label>
 
-            <div
-              role="group"
-              aria-label="Allocation method"
-              className="inline-flex rounded-xl border border-slate-200 bg-slate-50 p-1"
-            >
-              {(
-                [
-                  { id: 'fixed', label: 'Fix Amount (₦)' },
-                  { id: 'percentage', label: 'Percentage (%)' },
-                ] as const
-              ).map((opt) => (
-                <button
-                  key={opt.id}
-                  type="button"
-                  onClick={() => {
-                    if (allocationMethod !== opt.id) {
-                      setAllocationMethod(opt.id);
-                      setAllocationValue('');
-                    }
-                  }}
-                  className={cn(
-                    'rounded-lg px-3 py-1 text-[12px] font-medium transition-colors',
-                    allocationMethod === opt.id
-                      ? 'bg-white text-slate-900 shadow-xs'
-                      : 'text-slate-500 hover:text-slate-900',
-                  )}
-                >
-                  {opt.label}
-                </button>
-              ))}
+            {/* Mobile Composite Method + Value Input matching Figma `Create Split Rule` overlay */}
+            <div className="flex h-[50px] w-full items-center overflow-hidden rounded-xl border border-slate-200 bg-white focus-within:ring-2 focus-within:ring-[#33A7F5] sm:hidden">
+              <select
+                aria-label="Allocation method"
+                value={allocationMethod}
+                onChange={(event) => {
+                  const next = event.target.value as 'fixed' | 'percentage';
+                  if (allocationMethod !== next) {
+                    setAllocationMethod(next);
+                    setAllocationValue('');
+                  }
+                }}
+                className="h-full border-r border-slate-200 bg-transparent px-3 text-[14px] font-medium text-slate-700 focus:outline-none"
+              >
+                <option value="fixed">Fixed</option>
+                <option value="percentage">Percentage</option>
+              </select>
+
+              <Input
+                aria-label="Allocation amount or percentage"
+                inputMode="decimal"
+                placeholder={
+                  allocationMethod === 'fixed'
+                    ? 'amount in naira'
+                    : 'percentage (e.g. 15)'
+                }
+                value={allocationValue}
+                onChange={(event) => setAllocationValue(event.target.value)}
+                className="h-full flex-1 rounded-none border-0 bg-transparent px-3 text-[14px] shadow-none focus-visible:ring-0"
+                required
+              />
             </div>
 
-            <Input
-              id="modal-allocation-value"
-              inputMode="decimal"
-              placeholder={
-                allocationMethod === 'fixed'
-                  ? 'e.g ₦30,000'
-                  : 'e.g 15'
-              }
-              value={allocationValue}
-              onChange={(event) => setAllocationValue(event.target.value)}
-              className="h-11 rounded-xl border-slate-200 bg-slate-50/70 text-[14px] focus-visible:bg-white"
-              required
-            />
+            {/* Tablet/Desktop Pill Switcher + Separate Input */}
+            <div className="hidden space-y-2 sm:block">
+              <div
+                role="group"
+                aria-label="Allocation method"
+                className="inline-flex rounded-xl border border-slate-200 bg-slate-50 p-1"
+              >
+                {(
+                  [
+                    { id: 'fixed', label: 'Fix Amount (₦)' },
+                    { id: 'percentage', label: 'Percentage (%)' },
+                  ] as const
+                ).map((opt) => (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    onClick={() => {
+                      if (allocationMethod !== opt.id) {
+                        setAllocationMethod(opt.id);
+                        setAllocationValue('');
+                      }
+                    }}
+                    className={cn(
+                      'rounded-lg px-3 py-1 text-[12px] font-medium transition-colors',
+                      allocationMethod === opt.id
+                        ? 'bg-white text-slate-900 shadow-xs'
+                        : 'text-slate-500 hover:text-slate-900',
+                    )}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
+
+              <Input
+                id="modal-allocation-value"
+                inputMode="decimal"
+                placeholder={
+                  allocationMethod === 'fixed'
+                    ? 'e.g ₦30,000'
+                    : 'e.g 15'
+                }
+                value={allocationValue}
+                onChange={(event) => setAllocationValue(event.target.value)}
+                className="h-11 rounded-xl border-slate-200 bg-slate-50/70 text-[14px] focus-visible:bg-white"
+                required
+              />
+            </div>
           </div>
 
           {errorMessage ? (
