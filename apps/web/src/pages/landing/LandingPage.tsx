@@ -62,17 +62,26 @@ function GooglePlayIcon() {
   );
 }
 
+interface LandingPageProps {
+  /** Renders only the dark Landing backdrop cleanly for blurred desktop auth modal overlays. */
+  backdropOnly?: boolean;
+}
+
 /**
  * Web Landing Page matching the Figma `Landing Page` frame (`node-id=6418-11594`).
  * Features sticky Top bar, Arimo display headline, store badges, and angled MacBook Pro preview.
  */
-export function LandingPage() {
+export function LandingPage({ backdropOnly = false }: LandingPageProps) {
   const [activeTopic, setActiveTopic] = useState<LandingInfoTopic | null>(null);
   const [installPrompt, setInstallPrompt] =
     useState<BeforeInstallPromptEvent | null>(null);
   const [showMobileAppModal, setShowMobileAppModal] = useState(false);
 
   useEffect(() => {
+    if (backdropOnly) {
+      return;
+    }
+
     function handleBeforeInstallPrompt(event: Event) {
       event.preventDefault();
       setInstallPrompt(event as BeforeInstallPromptEvent);
@@ -85,7 +94,7 @@ export function LandingPage() {
         handleBeforeInstallPrompt,
       );
     };
-  }, []);
+  }, [backdropOnly]);
 
   async function handleStoreBadgeClick() {
     if (installPrompt) {
@@ -182,7 +191,7 @@ export function LandingPage() {
       </main>
 
       {/* Info Modal for Top Nav Links (About PaySplit, Blog, Contact) */}
-      {activeTopic ? (
+      {!backdropOnly && activeTopic ? (
         <div
           role="dialog"
           aria-modal="true"
@@ -237,7 +246,7 @@ export function LandingPage() {
       ) : null}
 
       {/* Mobile App / PWA Install Modal when Store Badges are Clicked */}
-      {showMobileAppModal ? (
+      {!backdropOnly && showMobileAppModal ? (
         <div
           role="dialog"
           aria-modal="true"

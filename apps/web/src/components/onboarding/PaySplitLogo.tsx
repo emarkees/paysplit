@@ -5,9 +5,10 @@ interface PaySplitLogoProps {
   /**
    * `"light"` renders a white mark on the blue splash screen;
    * `"brand"` renders PaySplit blue wedges;
-   * `"circle"` renders a `#33A7F5` circle with white diagonal split cut for desktop nav.
+   * `"circle"` renders a `#33A7F5` circle with diagonal split cut for desktop nav;
+   * `"dark-circle"` renders a `#000000` circle with white diagonal split cut for desktop auth modals.
    */
-  variant?: 'light' | 'brand' | 'circle';
+  variant?: 'light' | 'brand' | 'circle' | 'dark-circle';
 }
 
 /**
@@ -17,7 +18,10 @@ export function PaySplitLogo({
   className,
   variant = 'light',
 }: PaySplitLogoProps) {
-  if (variant === 'circle') {
+  if (variant === 'circle' || variant === 'dark-circle') {
+    const circleFill = variant === 'dark-circle' ? '#000000' : '#33A7F5';
+    const cutStroke = variant === 'dark-circle' ? '#FFFFFF' : '#06121D';
+
     return (
       <svg
         viewBox="0 0 32 32"
@@ -26,10 +30,10 @@ export function PaySplitLogo({
         role="img"
         className={cn('size-8', className)}
       >
-        <circle cx="16" cy="16" r="15" fill="#33A7F5" />
+        <circle cx="16" cy="16" r="15" fill={circleFill} />
         <path
           d="M9.5 22.5L22.5 9.5"
-          stroke="#06121D"
+          stroke={cutStroke}
           strokeWidth="3.2"
           strokeLinecap="round"
         />
