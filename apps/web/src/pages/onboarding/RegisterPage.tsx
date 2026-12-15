@@ -93,7 +93,7 @@ export function RegisterPage() {
       showBackButton
       backTo="/login"
       topRightAction={
-        <span className='text-[14px]'>
+        <span className="text-[14px]">
           Already have an account?{' '}
           <Link
             to="/login"
@@ -103,46 +103,57 @@ export function RegisterPage() {
           </Link>
         </span>
       }
+      desktopFooter={
+        <p className="text-[14px] text-[#475467]">
+          Already have an account?{' '}
+          <Link to="/login" className="font-medium text-[#33A7F5] hover:underline">
+            Sign in
+          </Link>
+        </p>
+      }
     >
-      <div className="space-y-6">
+      <div className="space-y-6 md:space-y-5">
         <div className="text-center">
-          <h1 className="text-[20px] font-semibold leading-[28px] tracking-tight text-[#000000]">
-            Create Account
+          <h1 className="text-[20px] font-semibold leading-[28px] tracking-tight text-[#000000] md:text-[24px] md:leading-[32px]">
+            <span className="hidden md:inline">Create an account</span>
+            <span className="md:hidden">Create Account</span>
           </h1>
           <p className="mt-1.5 text-[14px] text-[#475467]">
-            Enter your details, to create your account
+            Enter your details to create your account
           </p>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4" noValidate>
-          <div className="space-y-1.5">
-            <Label htmlFor="register-first-name" className="text-[14px] text-[#344054]">
-              First Name
-            </Label>
-            <Input
-              id="register-first-name"
-              autoComplete="given-name"
-              placeholder="e.g John"
-              value={firstName}
-              onChange={(event) => setFirstName(event.target.value)}
-              className="focus-visible:bg-white"
-              required
-            />
-          </div>
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+            <div className="space-y-1.5">
+              <Label htmlFor="register-first-name" className="text-[14px] text-[#344054]">
+                First Name
+              </Label>
+              <Input
+                id="register-first-name"
+                autoComplete="given-name"
+                placeholder="Enter first name"
+                value={firstName}
+                onChange={(event) => setFirstName(event.target.value)}
+                className="focus-visible:bg-white"
+                required
+              />
+            </div>
 
-          <div className="space-y-1.5">
-            <Label htmlFor="register-last-name" className="text-[14px] text-[#344054]">
-              Last Name
-            </Label>
-            <Input
-              id="register-last-name"
-              autoComplete="family-name"
-              placeholder="e.g Doe"
-              value={lastName}
-              onChange={(event) => setLastName(event.target.value)}
-              className="focus-visible:bg-white"
-              required
-            />
+            <div className="space-y-1.5">
+              <Label htmlFor="register-last-name" className="text-[14px] text-[#344054]">
+                Last Name
+              </Label>
+              <Input
+                id="register-last-name"
+                autoComplete="family-name"
+                placeholder="Enter last name"
+                value={lastName}
+                onChange={(event) => setLastName(event.target.value)}
+                className="focus-visible:bg-white"
+                required
+              />
+            </div>
           </div>
 
           <div className="space-y-1.5">
@@ -153,7 +164,7 @@ export function RegisterPage() {
               id="register-email"
               type="email"
               autoComplete="email"
-              placeholder="e.g John@gmail.com"
+              placeholder="Enter your email"
               value={email}
               onChange={(event) => setEmail(event.target.value)}
               className="focus-visible:bg-white"
@@ -175,7 +186,7 @@ export function RegisterPage() {
             />
           </div>
 
-          <ul className="grid grid-cols-1 gap-1 rounded-xl bg-white/90 px-3.5 py-2.5 text-[14px] text-slate-600">
+          <ul className="grid grid-cols-1 gap-1 rounded-xl bg-white/90 px-3.5 py-2.5 text-[12px] text-slate-600 md:grid-cols-2 md:border md:border-slate-200/80 md:bg-slate-50/70">
             {passwordChecks.map((check) => (
               <li
                 key={check.label}
@@ -220,9 +231,14 @@ export function RegisterPage() {
           <Button
             type="submit"
             disabled={isSubmitting}
-            className="h-12 w-full rounded-xl text-[16px] font-semibold shadow-none mt-6"
+            className="mt-6 h-12 w-full rounded-xl bg-[#33A7F5] text-[16px] font-semibold text-white shadow-none hover:bg-[#2196E3]"
           >
-            {isSubmitting ? 'Creating account...' : 'Sign Up'}
+            <span className="hidden md:inline">
+              {isSubmitting ? 'Creating account...' : 'Confirm'}
+            </span>
+            <span className="md:hidden">
+              {isSubmitting ? 'Creating account...' : 'Sign Up'}
+            </span>
           </Button>
         </form>
       </div>

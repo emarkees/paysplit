@@ -26,6 +26,7 @@ export function LoginPage() {
 
   const [email, setEmail] = useState(() => rememberedCustomer?.email ?? '');
   const [password, setPassword] = useState('');
+  const [rememberMe, setRememberMe] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [needsVerification, setNeedsVerification] = useState(false);
@@ -46,6 +47,9 @@ export function LoginPage() {
     setIsSubmitting(true);
     try {
       const loggedInUser = await signIn(trimmedEmail, password);
+      if (!rememberMe) {
+        clearRememberedCustomer();
+      }
       if (!loggedInUser.countryCode || !loggedInUser.phoneNumber) {
         navigate('/onboarding/profile', { replace: true });
         return;
@@ -111,14 +115,41 @@ export function LoginPage() {
           </button>
         </span>
       }
+      desktopFooter={
+        <div className="space-y-1.5">
+          <p className="text-[14px] text-[#475467]">
+            Don&apos;t have an account?{' '}
+            <Link
+              to="/register"
+              className="font-medium text-[#33A7F5] hover:underline"
+            >
+              Create One
+            </Link>
+          </p>
+          {rememberedCustomer ? (
+            <button
+              type="button"
+              onClick={handleSwitchAccount}
+              className="text-[12px] font-medium text-[#33A7F5] hover:underline"
+            >
+              Not {rememberedCustomer.firstName}? Switch Account
+            </button>
+          ) : null}
+        </div>
+      }
     >
       <div className="space-y-6">
         <div className="text-center">
-          <h1 className="text-[20px] font-bold tracking-tight text-[#000000]">
+          <h1 className="text-[20px] font-bold tracking-tight text-[#000000] md:text-[24px]">
             Welcome back!
           </h1>
           <p className="mt-1.5 text-[14px] text-[#475467]">
-            Enter your details, to log in to your account
+            <span className="hidden md:inline">
+              Please enter your details, to log in to your account
+            </span>
+            <span className="md:hidden">
+              Enter your details, to log in to your account
+            </span>
           </p>
         </div>
 
@@ -169,10 +200,24 @@ export function LoginPage() {
             />
           </div>
 
-          <div className="flex justify-end">
+          <div className="flex items-center justify-between gap-2">
+            <label
+              htmlFor="remember-30-days"
+              className="hidden cursor-pointer items-center gap-2 text-[14px] font-normal text-[#344054] md:inline-flex"
+            >
+              <input
+                id="remember-30-days"
+                type="checkbox"
+                checked={rememberMe}
+                onChange={(event) => setRememberMe(event.target.checked)}
+                className="size-4 rounded border-slate-300 text-[#33A7F5] focus:ring-[#33A7F5]"
+              />
+              <span>Remember for 30 days</span>
+            </label>
+
             <Link
               to="/forgot-password"
-              className="text-[14px] font-medium text-[#33A7F5] hover:underline"
+              className="ml-auto text-[14px] font-medium text-[#33A7F5] hover:underline"
             >
               Forgot password
             </Link>
@@ -201,11 +246,16 @@ export function LoginPage() {
             disabled={isSubmitting}
             className="mt-6 h-12 w-full rounded-xl bg-[#33A7F5] text-[16px] font-semibold text-white shadow-none hover:bg-[#2196E3]"
           >
-            {isSubmitting ? 'Logging in...' : 'Login'}
+            <span className="hidden md:inline">
+              {isSubmitting ? 'Signing in...' : 'Confirm'}
+            </span>
+            <span className="md:hidden">
+              {isSubmitting ? 'Logging in...' : 'Login'}
+            </span>
           </Button>
         </form>
 
-        <div className="flex flex-col items-center gap-2 pt-4">
+        <div className="flex flex-col items-center gap-2 pt-4 md:hidden">
           <button
             type="button"
             onClick={handleBiometricClick}
