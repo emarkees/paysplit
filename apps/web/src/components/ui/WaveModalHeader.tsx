@@ -51,9 +51,11 @@ export function WaveModalHeader({
       </button>
 
       <div className="relative z-10 px-6 text-center">
-        <h2 className="text-lg font-bold text-slate-900">{title}</h2>
+        <h2 className="text-[20px] font-semibold leading-[28px] text-slate-900">
+          {title}
+        </h2>
         {description ? (
-          <p className="mt-1 text-xs text-slate-500">{description}</p>
+          <p className="mt-1 text-[14px] text-slate-500">{description}</p>
         ) : null}
       </div>
     </div>

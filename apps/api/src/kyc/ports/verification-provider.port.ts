@@ -49,6 +49,8 @@ export interface VerifyChallengeInput {
 export interface SubmitLivenessInput {
   providerReference: string;
   captureToken: string;
+  idType?: KycIdType;
+  idNumber?: string;
 }
 
 export interface LivenessResult {

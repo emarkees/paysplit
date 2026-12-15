@@ -18,10 +18,10 @@ export function TwoFactorPage() {
               <ShieldCheck className="size-5" />
             </span>
             <div>
-              <h2 className="text-sm font-bold text-slate-900">
+              <h2 className="text-[14px] font-bold text-slate-900">
                 Account Verification Active
               </h2>
-              <p className="mt-1 text-xs leading-relaxed text-slate-600">
+              <p className="mt-1 text-[14px] leading-relaxed text-slate-600">
                 Sensitive recovery flows and session security alerts are tied to
                 your verified PaySplit identity.
               </p>
@@ -36,7 +36,7 @@ export function TwoFactorPage() {
                 <Mail className="size-4" />
               </span>
               <div>
-                <p className="text-sm font-medium text-slate-900">
+                <p className="text-[14px] font-medium text-slate-900">
                   Verified Email Protection
                 </p>
                 <p className="text-[11px] text-slate-500">
@@ -59,7 +59,7 @@ export function TwoFactorPage() {
                 <Smartphone className="size-4" />
               </span>
               <div>
-                <p className="text-sm font-medium text-slate-900">
+                <p className="text-[14px] font-medium text-slate-900">
                   Trusted Device Sessions
                 </p>
                 <p className="text-[11px] text-slate-500">
@@ -67,7 +67,7 @@ export function TwoFactorPage() {
                 </p>
               </div>
             </div>
-            <span className="text-xs font-semibold text-[#33A7F5]">Manage</span>
+            <span className="text-[14px] font-semibold text-[#33A7F5]">Manage</span>
           </Link>
         </div>
       </div>

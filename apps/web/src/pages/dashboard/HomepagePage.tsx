@@ -136,7 +136,7 @@ export function HomepagePage() {
       : 100;
 
   const unreadNotifications = notifications.filter((item) => !item.readAt);
-  const latestNotification = unreadNotifications[0] ?? notifications[0] ?? null;
+  const activeNotification = unreadNotifications[0] ?? null;
 
   const walletsSplitTotalMinor = (dashboard?.recentSplits ?? []).reduce(
     (sum, item) => sum + BigInt(item.allocatedToWalletsMinor || '0'),
@@ -178,11 +178,11 @@ export function HomepagePage() {
                 aria-label="Open profile settings"
                 className="flex items-center gap-3 rounded-xl py-0.5 pr-2 transition-opacity hover:opacity-90"
               >
-                <div className="flex size-10 items-center justify-center rounded-full bg-[#33A7F5]/20 text-sm font-bold text-[#33A7F5] ring-1 ring-[#33A7F5]/40">
+                <div className="flex size-10 items-center justify-center rounded-full bg-[#33A7F5]/20 text-[14px] font-bold text-[#33A7F5] ring-1 ring-[#33A7F5]/40">
                   {initials}
                 </div>
                 <div>
-                  <h1 className="text-sm font-bold text-white">
+                  <h1 className="text-[14px] font-bold text-white">
                     Hello, {user?.firstName ?? 'there'}!
                   </h1>
                   <p className="text-[11px] text-slate-400">
@@ -214,32 +214,35 @@ export function HomepagePage() {
               </div>
             </header>
 
-            {/* Latest Notification Bar */}
-            <div className="relative z-10 mt-5 rounded-2xl border border-white/10 bg-white/5 px-4 py-3 backdrop-blur-xs">
-              <div className="flex items-center justify-between text-xs">
-                <span className="inline-flex items-center gap-1.5 font-medium text-white">
-                  <Bell className="size-3.5 text-[#33A7F5]" />
-                  Notification
-                </span>
-                <Link
-                  to="/notifications"
-                  className="inline-flex items-center gap-0.5 font-medium text-[#33A7F5] hover:underline"
-                >
-                  <span>View</span>
-                  <ChevronRight className="size-3.5" />
-                </Link>
-              </div>
-              <p className="mt-1.5 line-clamp-2 text-[11px] leading-relaxed text-slate-300">
-                {latestNotification
-                  ? latestNotification.body
-                  : 'Split alerts, salary credit confirmations, and wallet updates will appear here.'}
-              </p>
-            </div>
+            {/* Latest Notification Bar — shown only when an unread notification exists */}
+            {activeNotification ? (
+              <Link
+                to="/notifications"
+                className="relative z-10 mt-5 block rounded-2xl border border-white/10 bg-white/5 px-4 py-3 backdrop-blur-xs transition-colors hover:bg-white/10"
+              >
+                <div className="flex items-center justify-between text-[14px]">
+                  <span className="inline-flex items-center gap-1.5 font-semibold text-white">
+                    <Bell className="size-3.5 text-[#33A7F5]" />
+                    <span>Notification</span>
+                    <span className="ml-1 inline-flex items-center rounded-full bg-[#33A7F5]/20 px-2 py-0.5 text-[10px] font-semibold text-[#33A7F5]">
+                      {unreadNotifications.length} new
+                    </span>
+                  </span>
+                  <span className="inline-flex items-center gap-0.5 text-xs font-medium text-[#33A7F5]">
+                    <span>View</span>
+                    <ChevronRight className="size-3.5" />
+                  </span>
+                </div>
+                <p className="mt-1.5 line-clamp-2 text-xs leading-[18px] text-slate-300">
+                  {activeNotification.title}: {activeNotification.body}
+                </p>
+              </Link>
+            ) : null}
 
             {/* White Salary Account Balance Card */}
             <div className="relative z-10 mt-4 rounded-2xl bg-white p-4 text-slate-900 shadow-sm">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-medium text-slate-500">
+                <span className="text-[14px] font-medium text-slate-500">
                   Salary Account Balance
                 </span>
                 <button
@@ -260,8 +263,8 @@ export function HomepagePage() {
                 {hideBalance
                   ? '₦••••••'
                   : formatMinorNaira(
-                      dashboard?.summary.salaryRemainingMinor ?? '0',
-                    )}
+                    dashboard?.summary.salaryRemainingMinor ?? '0',
+                  )}
               </p>
 
               <div className="mt-2.5 flex items-center justify-between border-t border-slate-100 pt-2.5 text-[11px]">
@@ -286,7 +289,7 @@ export function HomepagePage() {
             {state.setupCompletedMessage ? (
               <div
                 role="status"
-                className="rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs font-medium text-emerald-800"
+                className="rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-[14px] font-medium text-emerald-800"
               >
                 {state.setupCompletedMessage}
               </div>
@@ -295,7 +298,7 @@ export function HomepagePage() {
             {errorMessage ? (
               <div
                 role="alert"
-                className="rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-xs text-red-700"
+                className="rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-[14px] text-red-700"
               >
                 {errorMessage}
               </div>
@@ -313,7 +316,7 @@ export function HomepagePage() {
                     <ShieldCheck className="size-4" />
                   </span>
                   <div>
-                    <p className="text-xs font-bold text-[#33A7F5]">
+                    <p className="text-[14px] font-bold text-[#33A7F5]">
                       Complete Onboarding ({setupPercent}%)
                     </p>
                     <p className="mt-0.5 text-[11px] leading-relaxed text-slate-600">

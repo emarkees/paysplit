@@ -195,7 +195,7 @@ export function CreateSplitRuleStepPage() {
           </h2>
 
           <div className="space-y-1.5">
-            <Label htmlFor="rule-name" className="text-xs text-slate-700">
+            <Label htmlFor="rule-name" className="text-[14px] text-slate-700">
               Rule Name
             </Label>
             <Input
@@ -203,20 +203,20 @@ export function CreateSplitRuleStepPage() {
               placeholder="e.g Emergency Buffer"
               value={ruleName}
               onChange={(event) => setRuleName(event.target.value)}
-              className="h-12 rounded-xl border-slate-200 bg-slate-50/70 text-sm focus-visible:bg-white"
+              className="h-12 rounded-xl border-slate-200 bg-slate-50/70 text-[14px] focus-visible:bg-white"
               required
             />
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="rule-priority" className="text-xs text-slate-700">
+            <Label htmlFor="rule-priority" className="text-[14px] text-slate-700">
               Priority
             </Label>
             <select
               id="rule-priority"
               value={String(priority)}
               onChange={(event) => setPriority(Number(event.target.value))}
-              className="flex h-12 w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3 text-sm text-slate-900 focus-visible:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#33A7F5]"
+              className="flex h-12 w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3 text-[14px] text-slate-900 focus-visible:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#33A7F5]"
             >
               {PRIORITY_OPTIONS.map((value) => (
                 <option key={value} value={String(value)}>
@@ -232,7 +232,7 @@ export function CreateSplitRuleStepPage() {
           </div>
 
           <fieldset className="space-y-2">
-            <legend className="text-xs font-medium text-slate-700">
+            <legend className="text-[14px] font-medium text-slate-700">
               Destination Type *
             </legend>
 
@@ -251,11 +251,11 @@ export function CreateSplitRuleStepPage() {
                 <div>
                   <label
                     htmlFor="dest-type-wallet"
-                    className="block cursor-pointer text-sm font-semibold text-slate-900 after:absolute after:inset-0"
+                    className="block cursor-pointer text-[14px] font-semibold text-slate-900 after:absolute after:inset-0"
                   >
                     Move to Wallet
                   </label>
-                  <p className="text-xs text-slate-500">
+                  <p className="text-[14px] text-slate-500">
                     Internal budget, savings account
                   </p>
                 </div>
@@ -287,11 +287,11 @@ export function CreateSplitRuleStepPage() {
                 <div>
                   <label
                     htmlFor="dest-type-beneficiary"
-                    className="block cursor-pointer text-sm font-semibold text-slate-900 after:absolute after:inset-0"
+                    className="block cursor-pointer text-[14px] font-semibold text-slate-900 after:absolute after:inset-0"
                   >
                     Send to Beneficiary
                   </label>
-                  <p className="text-xs text-slate-500">
+                  <p className="text-[14px] text-slate-500">
                     External bank payout
                   </p>
                 </div>
@@ -310,7 +310,7 @@ export function CreateSplitRuleStepPage() {
           </fieldset>
 
           <div className="space-y-1.5">
-            <Label htmlFor="rule-destination-trigger" className="text-xs text-slate-700">
+            <Label htmlFor="rule-destination-trigger" className="text-[14px] text-slate-700">
               {destinationType === 'wallet'
                 ? 'Select Wallet'
                 : 'Select Beneficiary'}
@@ -319,12 +319,12 @@ export function CreateSplitRuleStepPage() {
               id="rule-destination-trigger"
               type="button"
               onClick={() => setPickerOpen(true)}
-              className="flex h-12 w-full items-center justify-between rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 text-left text-sm text-slate-900 transition-colors hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#33A7F5]"
+              className="flex h-12 w-full items-center justify-between rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 text-left text-[14px] text-slate-900 transition-colors hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#33A7F5]"
             >
               <span
                 className={
                   (destinationType === 'wallet' && !selectedWallet) ||
-                  (destinationType === 'beneficiary' && !selectedBeneficiary)
+                    (destinationType === 'beneficiary' && !selectedBeneficiary)
                     ? 'text-slate-400'
                     : 'font-medium text-slate-900'
                 }
@@ -340,7 +340,7 @@ export function CreateSplitRuleStepPage() {
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="allocation-value" className="text-xs text-slate-700">
+            <Label htmlFor="allocation-value" className="text-[14px] text-slate-700">
               Allocation Method &amp; Value
             </Label>
             <div className="flex items-center overflow-hidden rounded-xl border border-slate-200 bg-slate-50/70 focus-within:bg-white focus-within:ring-2 focus-within:ring-[#33A7F5]">
@@ -351,7 +351,7 @@ export function CreateSplitRuleStepPage() {
                   setAllocationMethod(event.target.value as AllocationMethod);
                   setAllocationValue('');
                 }}
-                className="h-12 border-r border-slate-200 bg-transparent px-3 text-sm font-medium text-slate-800 focus:outline-none"
+                className="h-12 border-r border-slate-200 bg-transparent px-3 text-[14px] font-medium text-slate-800 focus:outline-none"
               >
                 <option value="fixed">Fixed</option>
                 <option value="percentage">Percentage</option>
@@ -367,7 +367,7 @@ export function CreateSplitRuleStepPage() {
                 }
                 value={allocationValue}
                 onChange={(event) => setAllocationValue(event.target.value)}
-                className="h-12 flex-1 border-0 bg-transparent text-sm shadow-none focus-visible:ring-0"
+                className="h-12 flex-1 border-0 bg-transparent text-[14px] shadow-none focus-visible:ring-0"
                 required
               />
             </div>
@@ -376,7 +376,7 @@ export function CreateSplitRuleStepPage() {
           {errorMessage ? (
             <div
               role="alert"
-              className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs text-red-700"
+              className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-[14px] text-red-700"
             >
               {errorMessage}
             </div>
@@ -386,7 +386,7 @@ export function CreateSplitRuleStepPage() {
         <Button
           type="submit"
           disabled={isSubmitting}
-          className="h-12 w-full rounded-xl bg-[#33A7F5] text-sm font-semibold text-white shadow-none hover:bg-[#2396e3]"
+          className="h-12 w-full rounded-xl bg-[#33A7F5] text-[16px] font-semibold text-white shadow-none hover:bg-[#2396e3]"
         >
           {isSubmitting ? 'Completing Setup...' : 'Complete Setup'}
         </Button>

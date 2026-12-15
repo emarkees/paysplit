@@ -17,8 +17,29 @@ interface DojahLookupResponse {
   error?: string;
 }
 
+interface DojahLivenessResponse {
+  entity?: {
+    liveness?: {
+      liveness_check?: boolean;
+      liveness_probability?: number;
+    };
+  };
+  error?: string;
+}
+
+interface DojahFaceVerifyResponse {
+  entity?: {
+    selfie_verification?: {
+      confidence_value?: number;
+      match?: boolean;
+    };
+  };
+  error?: string;
+}
+
 /**
- * Dojah Nigeria sandbox/production adapter for BVN or NIN verification and webhooks.
+ * Dojah Nigeria sandbox/production adapter for BVN/NIN verification,
+ * selfie liveness detection, facial similarity matching, and webhooks.
  */
 @Injectable()
 export class DojahNigeriaAdapter implements VerificationProvider {
@@ -26,15 +47,57 @@ export class DojahNigeriaAdapter implements VerificationProvider {
 
   constructor(private readonly configService: ConfigService) {}
 
-  async startKyc(input: StartKycInput): Promise<StartKycResult> {
+  private getCredentials() {
     const appId = this.configService.get<string>('DOJAH_APP_ID');
     const privateKey = this.configService.get<string>('DOJAH_PRIVATE_KEY');
-    const baseUrl = this.configService.getOrThrow<string>('DOJAH_BASE_URL');
+    const rawBaseUrl = this.configService.getOrThrow<string>('DOJAH_BASE_URL');
+    const threshold =
+      this.configService.get<number>('DOJAH_FACE_MATCH_THRESHOLD') ?? 80;
 
     if (!appId || !privateKey) {
       throw new Error(
         'DOJAH_APP_ID and DOJAH_PRIVATE_KEY are required when KYC_NIGERIA_PROVIDER=dojah.',
       );
+    }
+
+    return {
+      appId,
+      privateKey,
+      baseUrl: rawBaseUrl.replace(/\/+$/, ''),
+      threshold,
+    };
+  }
+
+  private extractBase64Image(captureToken: string): string | null {
+    const stripped = captureToken
+      .trim()
+      .replace(/^data:image\/[a-zA-Z0-9+.-]+;base64,/, '');
+
+    if (!stripped || !/^[A-Za-z0-9+/=]+$/.test(stripped)) {
+      return null;
+    }
+
+    return stripped;
+  }
+
+  async startKyc(input: StartKycInput): Promise<StartKycResult> {
+    const { appId, privateKey, baseUrl } = this.getCredentials();
+    const ref = `dojah_${randomUUID()}`;
+
+    if (
+      (input.idType !== 'bvn' && input.idType !== 'nin') ||
+      !/^\d{11}$/.test(input.idNumber)
+    ) {
+      return {
+        provider: this.providerName,
+        providerReference: ref,
+        status: 'rejected',
+        livenessStatus: 'not_started',
+        challengeRequired: false,
+        actionRequiredReason:
+          'Please enter a valid 11-digit BVN or NIN for Nigeria verification.',
+        rawPayload: { invalidInput: true, idType: input.idType },
+      };
     }
 
     const endpoint =
@@ -52,7 +115,6 @@ export class DojahNigeriaAdapter implements VerificationProvider {
     });
 
     const data = (await response.json()) as DojahLookupResponse;
-    const ref = `dojah_${randomUUID()}`;
 
     if (!response.ok || !data.entity) {
       return {
@@ -73,7 +135,8 @@ export class DojahNigeriaAdapter implements VerificationProvider {
       status: 'in_progress',
       livenessStatus: 'pending',
       challengeRequired: false,
-      actionRequiredReason: 'Complete liveness verification to finish KYC.',
+      actionRequiredReason:
+        'Complete face liveness verification to finish KYC.',
       rawPayload: { verified: true, idType: input.idType },
     };
   }
@@ -90,48 +153,111 @@ export class DojahNigeriaAdapter implements VerificationProvider {
   }
 
   async submitLiveness(input: SubmitLivenessInput): Promise<LivenessResult> {
-    const appId = this.configService.get<string>('DOJAH_APP_ID');
-    const privateKey = this.configService.get<string>('DOJAH_PRIVATE_KEY');
-    const baseUrl = this.configService.getOrThrow<string>('DOJAH_BASE_URL');
+    const { appId, privateKey, baseUrl, threshold } = this.getCredentials();
+    const selfieImage = this.extractBase64Image(input.captureToken);
 
-    if (!appId || !privateKey) {
-      throw new Error(
-        'DOJAH_APP_ID and DOJAH_PRIVATE_KEY are required when KYC_NIGERIA_PROVIDER=dojah.',
-      );
-    }
-
-    const response = await fetch(`${baseUrl}/api/v1/ml/liveness/`, {
-      method: 'POST',
-      headers: {
-        AppId: appId,
-        Authorization: privateKey,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({ image: input.captureToken }),
-    });
-
-    if (!response.ok) {
+    if (!selfieImage) {
       return {
         status: 'action_required',
         livenessStatus: 'retry_required',
         actionRequiredReason:
-          'Liveness verification could not be confirmed. Please retry.',
-        rawPayload: { statusCode: response.status },
+          'Please capture or upload a clear selfie photo to verify your face.',
+        rawPayload: { invalidImage: true },
       };
     }
 
-    const payload = (await response.json()) as {
-      entity?: { liveness?: { liveness_check?: boolean } };
+    const headers = {
+      AppId: appId,
+      Authorization: privateKey,
+      'Content-Type': 'application/json',
     };
-    const passed = payload.entity?.liveness?.liveness_check === true;
+
+    // Step 1: Verify real-face liveness against Dojah ML endpoint.
+    const livenessResponse = await fetch(`${baseUrl}/api/v1/ml/liveness/`, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({ image: selfieImage }),
+    });
+
+    const livenessPayload =
+      (await livenessResponse.json().catch(() => ({}))) as DojahLivenessResponse;
+    const livenessPassed =
+      livenessResponse.ok &&
+      livenessPayload.entity?.liveness?.liveness_check === true;
+
+    if (!livenessPassed) {
+      return {
+        status: 'action_required',
+        livenessStatus: 'retry_required',
+        actionRequiredReason:
+          livenessPayload.error ??
+          'Face liveness check did not pass. Please ensure good lighting and retry.',
+        rawPayload: {
+          livenessPassed: false,
+          statusCode: livenessResponse.status,
+        },
+      };
+    }
+
+    // Step 2: When BVN or NIN is present, match the live selfie against official registry photo.
+    if (
+      input.idNumber &&
+      (input.idType === 'bvn' || input.idType === 'nin')
+    ) {
+      const verifyEndpoint =
+        input.idType === 'bvn'
+          ? `${baseUrl}/api/v1/kyc/bvn/verify`
+          : `${baseUrl}/api/v1/kyc/nin/verify`;
+      const verifyBody =
+        input.idType === 'bvn'
+          ? { bvn: input.idNumber, selfie_image: selfieImage, threshold }
+          : { nin: input.idNumber, selfie_image: selfieImage, threshold };
+
+      const verifyResponse = await fetch(verifyEndpoint, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify(verifyBody),
+      });
+
+      const verifyPayload =
+        (await verifyResponse.json().catch(() => ({}))) as DojahFaceVerifyResponse;
+      const selfieVerification = verifyPayload.entity?.selfie_verification;
+      const faceMatched =
+        verifyResponse.ok && selfieVerification?.match === true;
+
+      if (!faceMatched) {
+        return {
+          status: 'action_required',
+          livenessStatus: 'retry_required',
+          actionRequiredReason:
+            verifyPayload.error ??
+            'Your selfie did not match the photo on your submitted ID. Please retry in good lighting.',
+          rawPayload: {
+            livenessPassed: true,
+            faceMatched: false,
+            confidenceValue: selfieVerification?.confidence_value ?? null,
+            idType: input.idType,
+            statusCode: verifyResponse.status,
+          },
+        };
+      }
+
+      return {
+        status: 'approved',
+        livenessStatus: 'passed',
+        rawPayload: {
+          livenessPassed: true,
+          faceMatched: true,
+          confidenceValue: selfieVerification?.confidence_value ?? null,
+          idType: input.idType,
+        },
+      };
+    }
 
     return {
-      status: passed ? 'approved' : 'action_required',
-      livenessStatus: passed ? 'passed' : 'retry_required',
-      actionRequiredReason: passed
-        ? undefined
-        : 'Liveness check did not pass. Please retry.',
-      rawPayload: { passed },
+      status: 'approved',
+      livenessStatus: 'passed',
+      rawPayload: { livenessPassed: true },
     };
   }
 

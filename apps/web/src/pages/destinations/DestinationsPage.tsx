@@ -126,7 +126,7 @@ export function DestinationsPage() {
       <div className="flex min-h-screen w-full max-w-[430px] flex-col justify-between overflow-hidden bg-slate-50 sm:min-h-[820px] sm:rounded-3xl sm:border sm:border-slate-200 sm:shadow-sm">
         <div className="flex flex-1 flex-col">
           <header className="border-b border-slate-200/70 bg-white px-5 pb-4 pt-6">
-            <h1 className="text-center text-sm font-bold text-slate-900">
+            <h1 className="text-center text-[20px] font-semibold leading-[28px] text-slate-900">
               Destination
             </h1>
 
@@ -148,7 +148,7 @@ export function DestinationsPage() {
                   aria-selected={activeTab === tab.id}
                   onClick={() => handleTabSwitch(tab.id)}
                   className={cn(
-                    'rounded-xl py-1.5 text-xs font-semibold transition-colors',
+                    'rounded-xl py-1.5 text-[14px] font-semibold transition-colors',
                     activeTab === tab.id
                       ? 'bg-[#33A7F5] text-white shadow-xs'
                       : 'text-slate-600 hover:text-slate-900',
@@ -162,13 +162,13 @@ export function DestinationsPage() {
 
           <main className="flex flex-1 flex-col px-5 py-5">
             {isLoading ? (
-              <p className="py-14 text-center text-xs text-slate-500">
+              <p className="py-14 text-center text-[14px] text-slate-500">
                 Loading {activeTab === 'wallet' ? 'Wallets' : 'Beneficiaries'}...
               </p>
             ) : errorMessage ? (
               <div
                 role="alert"
-                className="rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-xs text-red-700"
+                className="rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-[14px] text-red-700"
               >
                 {errorMessage}
               </div>
@@ -212,7 +212,7 @@ export function DestinationsPage() {
                                   <WalletIcon className="size-4" />
                                 </span>
                                 <div>
-                                  <h2 className="text-sm font-bold text-slate-900">
+                                  <h2 className="text-[14px] font-bold text-slate-900">
                                     {wallet.name}
                                   </h2>
                                   <p className="text-[11px] text-slate-500">
@@ -221,7 +221,7 @@ export function DestinationsPage() {
                                 </div>
                               </div>
 
-                              <span className="text-sm font-bold text-slate-900">
+                              <span className="text-[14px] font-bold text-slate-900">
                                 {formatMinorNaira(wallet.availableBalanceMinor)}
                               </span>
                             </div>
@@ -285,7 +285,7 @@ export function DestinationsPage() {
                   </div>
                 ) : (
                   <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-6 text-center">
-                    <p className="text-xs font-medium text-slate-500">
+                    <p className="text-[14px] font-medium text-slate-500">
                       No Wallets created yet. Create your first goal Wallet
                       below.
                     </p>
@@ -295,7 +295,7 @@ export function DestinationsPage() {
                 <Button
                   type="button"
                   onClick={() => setWalletModalOpen(true)}
-                  className="h-11 w-full gap-1.5 rounded-xl bg-[#33A7F5] text-xs font-semibold text-white shadow-none hover:bg-[#2396e3]"
+                  className="h-11 w-full gap-1.5 rounded-xl bg-[#33A7F5] text-[14px] font-semibold text-white shadow-none hover:bg-[#2396e3]"
                 >
                   <Plus className="size-4" />
                   Create Wallet
@@ -303,19 +303,19 @@ export function DestinationsPage() {
 
                 <section className="space-y-2.5">
                   <div className="flex items-center justify-between">
-                    <h2 className="text-xs font-bold text-slate-900">
+                    <h2 className="text-[14px] font-bold text-slate-900">
                       Recent Activity
                     </h2>
                     <Link
                       to="/destinations/activities"
-                      className="text-xs font-medium text-[#33A7F5] hover:underline"
+                      className="text-[14px] font-medium text-[#33A7F5] hover:underline"
                     >
                       See all
                     </Link>
                   </div>
 
                   {recentWalletTx.length === 0 ? (
-                    <div className="rounded-2xl border border-slate-200/80 bg-white p-4 text-center text-xs text-slate-400">
+                    <div className="rounded-2xl border border-slate-200/80 bg-white p-4 text-center text-[14px] text-slate-400">
                       No wallet activity recorded yet.
                     </div>
                   ) : (
@@ -331,7 +331,7 @@ export function DestinationsPage() {
                               <Send className="size-4" />
                             </span>
                             <div className="min-w-0">
-                              <p className="truncate text-xs font-semibold text-slate-900">
+                              <p className="truncate text-[14px] font-semibold text-slate-900">
                                 {tx.destination.replace(/^Wallet:\s*/, '') ||
                                   tx.description}
                               </p>
@@ -342,7 +342,7 @@ export function DestinationsPage() {
                           </div>
 
                           <div className="shrink-0 text-right">
-                            <p className="text-xs font-bold text-slate-900">
+                            <p className="text-[14px] font-bold text-slate-900">
                               {formatMinorNaira(tx.amountMinor)}
                             </p>
                             <span className="text-[10px] font-medium text-emerald-600">
@@ -372,7 +372,7 @@ export function DestinationsPage() {
                         <span className="h-1.5 w-14 rounded-full bg-slate-300" />
                       </div>
                     </div>
-                    <p className="text-sm font-semibold text-slate-600">
+                    <p className="text-[14px] font-semibold text-slate-600">
                       No Saved Beneficiary Yet
                     </p>
                   </div>
@@ -385,10 +385,10 @@ export function DestinationsPage() {
                         className="flex items-center justify-between gap-3 rounded-2xl border border-slate-200/80 bg-white px-4 py-3.5 shadow-xs transition-colors hover:bg-slate-50"
                       >
                         <div>
-                          <p className="text-sm font-semibold text-slate-900">
+                          <p className="text-[14px] font-semibold text-slate-900">
                             {beneficiary.accountName || beneficiary.name}
                           </p>
-                          <p className="mt-0.5 text-xs text-slate-500">
+                          <p className="mt-0.5 text-[14px] text-slate-500">
                             {beneficiary.bankName}
                           </p>
                         </div>
@@ -412,7 +412,7 @@ export function DestinationsPage() {
                 <Button
                   type="button"
                   onClick={() => setBeneficiaryModalOpen(true)}
-                  className="h-11 w-full gap-1.5 rounded-xl bg-[#33A7F5] text-xs font-semibold text-white shadow-none hover:bg-[#2396e3]"
+                  className="h-11 w-full gap-1.5 rounded-xl bg-[#33A7F5] text-[14px] font-semibold text-white shadow-none hover:bg-[#2396e3]"
                 >
                   <Plus className="size-4" />
                   Add Beneficiary

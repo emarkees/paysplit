@@ -69,7 +69,7 @@ export function DeleteAccountModal({
         />
 
         <form onSubmit={handleSubmit} className="space-y-4 px-6 pb-7 pt-2">
-          <div className="flex items-start gap-2.5 rounded-2xl border border-amber-200 bg-amber-50 p-3 text-xs leading-relaxed text-amber-900">
+          <div className="flex items-start gap-2.5 rounded-2xl border border-amber-200 bg-amber-50 p-3 text-[14px] leading-relaxed text-amber-900">
             <AlertTriangle className="mt-0.5 size-4 shrink-0 text-amber-600" />
             <span>
               Your wallets and dedicated salary account must have a ₦0.00
@@ -78,7 +78,7 @@ export function DeleteAccountModal({
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="delete-account-password" className="text-xs text-slate-700">
+            <Label htmlFor="delete-account-password" className="text-[14px] text-slate-700">
               Current Password
             </Label>
             <PasswordInput
@@ -94,7 +94,7 @@ export function DeleteAccountModal({
           {errorMessage ? (
             <p
               role="alert"
-              className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700"
+              className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-[14px] text-red-700"
             >
               {errorMessage}
             </p>
@@ -105,14 +105,14 @@ export function DeleteAccountModal({
               type="button"
               variant="outline"
               onClick={onClose}
-              className="h-11 rounded-xl border-slate-200 text-xs font-semibold text-slate-700"
+              className="h-11 rounded-xl border-slate-200 text-[16px] font-semibold text-slate-700"
             >
               Cancel
             </Button>
             <Button
               type="submit"
               disabled={isSubmitting}
-              className="h-11 rounded-xl bg-red-600 text-xs font-semibold text-white hover:bg-red-700"
+              className="h-11 rounded-xl bg-red-600 text-[16px] font-semibold text-white hover:bg-red-700"
             >
               {isSubmitting ? 'Closing...' : 'Delete Account'}
             </Button>

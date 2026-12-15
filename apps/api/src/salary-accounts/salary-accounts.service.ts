@@ -3,12 +3,15 @@ import {
   Inject,
   Injectable,
   NotFoundException,
+  Optional,
 } from '@nestjs/common';
-import { eq, sql } from 'drizzle-orm';
+import { and, desc, eq, sql } from 'drizzle-orm';
 import { RequestMetadata } from '../auth/auth.service';
 import { AUDIT_LOGGER, AuditLoggerPort } from '../common/audit/audit.port';
+import { EncryptionService } from '../common/security/encryption.service';
 import { DatabaseService } from '../db/database.service';
 import {
+  kycVerifications,
   ledgerAccounts,
   ledgerEntries,
   ledgerTransactions,
@@ -27,6 +30,7 @@ export class SalaryAccountsService {
     private readonly databaseService: DatabaseService,
     @Inject(PAYMENT_PROVIDER) private readonly paymentProvider: PaymentProvider,
     @Inject(AUDIT_LOGGER) private readonly auditLogger: AuditLoggerPort,
+    @Optional() private readonly encryptionService?: EncryptionService,
   ) {}
 
   async getSalaryAccount(userId: string) {
@@ -152,6 +156,7 @@ export class SalaryAccountsService {
     }
 
     const currency = user.countryCode === 'NG' ? 'NGN' : 'USD';
+    const identity = await this.resolveCustomerIdentity(user.id);
     const result = await this.paymentProvider.provisionVirtualAccount({
       userId: user.id,
       email: user.email,
@@ -159,6 +164,7 @@ export class SalaryAccountsService {
       lastName: user.lastName,
       phoneNumber: user.phoneNumber,
       currency,
+      ...(identity ? { identity } : {}),
     });
 
     const now = new Date();
@@ -281,5 +287,47 @@ export class SalaryAccountsService {
       );
 
     return BigInt(row?.balance ?? '0');
+  }
+
+  private async resolveCustomerIdentity(
+    userId: string,
+  ): Promise<{ type: 'Bvn' | 'Nin'; number: string } | undefined> {
+    if (!this.encryptionService) {
+      return undefined;
+    }
+
+    const [verification] = await this.databaseService.db
+      .select({
+        idType: kycVerifications.idType,
+        encryptedIdentifier: kycVerifications.encryptedIdentifier,
+      })
+      .from(kycVerifications)
+      .where(
+        and(
+          eq(kycVerifications.userId, userId),
+          eq(kycVerifications.status, 'approved'),
+        ),
+      )
+      .orderBy(desc(kycVerifications.verifiedAt), desc(kycVerifications.createdAt))
+      .limit(1);
+
+    if (
+      !verification ||
+      (verification.idType !== 'bvn' && verification.idType !== 'nin')
+    ) {
+      return undefined;
+    }
+
+    try {
+      const decrypted = this.encryptionService.decrypt(
+        verification.encryptedIdentifier,
+      );
+      return {
+        type: verification.idType === 'bvn' ? 'Bvn' : 'Nin',
+        number: decrypted,
+      };
+    } catch {
+      return undefined;
+    }
   }
 }

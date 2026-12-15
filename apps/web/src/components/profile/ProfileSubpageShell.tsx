@@ -31,7 +31,9 @@ export function ProfileSubpageShell({
             <ArrowLeft className="size-4" />
           </button>
 
-          <h1 className="text-base font-bold text-slate-900">{title}</h1>
+          <h1 className="text-[20px] font-semibold leading-[28px] text-slate-900">
+            {title}
+          </h1>
 
           <div className="size-9" aria-hidden="true" />
         </header>

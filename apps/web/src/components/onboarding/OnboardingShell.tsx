@@ -39,10 +39,10 @@ export function OnboardingShell({
   }
 
   return (
-    <div className="flex min-h-screen w-full justify-center bg-slate-50 sm:items-center sm:p-6">
+    <div className="flex min-h-screen w-full justify-center bg-slate-0 sm:items-center sm:p-6">
       <main
         className={cn(
-          'flex min-h-screen w-full max-w-[430px] flex-col justify-between bg-white px-6 pb-8 pt-6 sm:min-h-[760px] sm:rounded-3xl sm:border sm:border-slate-200/80 sm:shadow-sm',
+          'flex min-h-screen w-full max-w-[430px] flex-col justify-between bg-gray-200 px-6 pb-8 pt-6 sm:min-h-[760px] sm:rounded-3xl sm:border sm:border-slate-200/80 sm:shadow-sm',
           className,
         )}
       >
@@ -53,7 +53,7 @@ export function OnboardingShell({
                 type="button"
                 onClick={handleBack}
                 aria-label="Go back"
-                className="inline-flex size-10 items-center justify-center rounded-full border border-slate-200 bg-slate-50 text-slate-700 transition-colors hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                className="inline-flex size-10 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-700 transition-colors hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               >
                 <ArrowLeft className="size-4" />
               </button>
@@ -62,7 +62,7 @@ export function OnboardingShell({
             )}
 
             {topRightAction ? (
-              <div className="text-right text-xs text-slate-600">
+              <div className="text-right text-[14px] text-[#344054]">
                 {topRightAction}
               </div>
             ) : null}
@@ -72,7 +72,7 @@ export function OnboardingShell({
         </div>
 
         {footer ? (
-          <footer className="mt-8 pt-4 text-center text-xs text-slate-600">
+          <footer className="mt-8 pt-4 text-center text-[14px] text-[#344054]">
             {footer}
           </footer>
         ) : null}

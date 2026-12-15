@@ -93,7 +93,7 @@ export function RegisterPage() {
       showBackButton
       backTo="/login"
       topRightAction={
-        <span>
+        <span className='text-[14px]'>
           Already have an account?{' '}
           <Link
             to="/login"
@@ -106,17 +106,17 @@ export function RegisterPage() {
     >
       <div className="space-y-6">
         <div className="text-center">
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+          <h1 className="text-[20px] font-semibold leading-[28px] tracking-tight text-[#000000]">
             Create Account
           </h1>
-          <p className="mt-1.5 text-sm text-slate-500">
+          <p className="mt-1.5 text-[14px] text-[#475467]">
             Enter your details, to create your account
           </p>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4" noValidate>
           <div className="space-y-1.5">
-            <Label htmlFor="register-first-name" className="text-xs text-slate-700">
+            <Label htmlFor="register-first-name" className="text-[14px] text-[#344054]">
               First Name
             </Label>
             <Input
@@ -125,13 +125,13 @@ export function RegisterPage() {
               placeholder="e.g John"
               value={firstName}
               onChange={(event) => setFirstName(event.target.value)}
-              className="h-12 rounded-xl border-slate-200 bg-slate-50/70 text-sm focus-visible:bg-white"
+              className="focus-visible:bg-white"
               required
             />
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="register-last-name" className="text-xs text-slate-700">
+            <Label htmlFor="register-last-name" className="text-[14px] text-[#344054]">
               Last Name
             </Label>
             <Input
@@ -140,13 +140,13 @@ export function RegisterPage() {
               placeholder="e.g Doe"
               value={lastName}
               onChange={(event) => setLastName(event.target.value)}
-              className="h-12 rounded-xl border-slate-200 bg-slate-50/70 text-sm focus-visible:bg-white"
+              className="focus-visible:bg-white"
               required
             />
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="register-email" className="text-xs text-slate-700">
+            <Label htmlFor="register-email" className="text-[14px] text-[#344054]">
               Email Address
             </Label>
             <Input
@@ -156,13 +156,13 @@ export function RegisterPage() {
               placeholder="e.g John@gmail.com"
               value={email}
               onChange={(event) => setEmail(event.target.value)}
-              className="h-12 rounded-xl border-slate-200 bg-slate-50/70 text-sm focus-visible:bg-white"
+              className="focus-visible:bg-white"
               required
             />
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="register-password" className="text-xs text-slate-700">
+            <Label htmlFor="register-password" className="text-[14px] text-[#344054]">
               Password
             </Label>
             <PasswordInput
@@ -175,7 +175,7 @@ export function RegisterPage() {
             />
           </div>
 
-          <ul className="grid grid-cols-1 gap-1 rounded-xl bg-slate-50 px-3.5 py-2.5 text-xs text-slate-600">
+          <ul className="grid grid-cols-1 gap-1 rounded-xl bg-white/90 px-3.5 py-2.5 text-[14px] text-slate-600">
             {passwordChecks.map((check) => (
               <li
                 key={check.label}
@@ -194,7 +194,7 @@ export function RegisterPage() {
           <div className="space-y-1.5">
             <Label
               htmlFor="register-confirm-password"
-              className="text-xs text-slate-700"
+              className="text-[14px] text-[#344054]"
             >
               Confirm Password
             </Label>
@@ -211,7 +211,7 @@ export function RegisterPage() {
           {errorMessage ? (
             <div
               role="alert"
-              className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs text-red-700"
+              className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-[14px] text-red-700"
             >
               {errorMessage}
             </div>
@@ -220,7 +220,7 @@ export function RegisterPage() {
           <Button
             type="submit"
             disabled={isSubmitting}
-            className="h-12 w-full rounded-xl text-sm font-semibold shadow-none"
+            className="h-12 w-full rounded-xl text-[16px] font-semibold shadow-none mt-6"
           >
             {isSubmitting ? 'Creating account...' : 'Sign Up'}
           </Button>

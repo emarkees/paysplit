@@ -72,7 +72,7 @@ export function DestinationPickerSheet({
 
         <div className="mt-2 max-h-72 space-y-2.5 overflow-y-auto px-6">
           {items.length === 0 ? (
-            <p className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-center text-xs text-slate-500">
+            <p className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-center text-[14px] text-slate-500">
               {emptyMessage}
             </p>
           ) : (
@@ -105,11 +105,11 @@ export function DestinationPickerSheet({
                     ) : null}
 
                     <div>
-                      <p className="text-sm font-semibold text-slate-900">
+                      <p className="text-[14px] font-semibold text-slate-900">
                         {item.title}
                       </p>
                       {item.subtitle ? (
-                        <p className="text-xs text-slate-500">
+                        <p className="text-[14px] text-slate-500">
                           {item.subtitle}
                         </p>
                       ) : null}

@@ -85,10 +85,10 @@ export function StatementExportModal({
           <X className="size-4" />
         </button>
 
-        <h2 className="text-base font-bold text-slate-900">
+        <h2 className="text-[20px] font-semibold leading-[28px] text-slate-900">
           Export Account Statement
         </h2>
-        <p className="mt-1 text-xs text-slate-500">
+        <p className="mt-1 text-[14px] text-slate-500">
           Download a reconciled CSV or PDF statement for any date range.
         </p>
 
@@ -100,7 +100,7 @@ export function StatementExportModal({
                 type="button"
                 onClick={() => setFormat(option)}
                 className={cn(
-                  'h-10 rounded-xl border text-xs font-semibold uppercase transition-colors',
+                  'h-10 rounded-xl border text-[14px] font-semibold uppercase transition-colors',
                   format === option
                     ? 'border-[#33A7F5] bg-sky-50 text-[#33A7F5]'
                     : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50',
@@ -113,7 +113,7 @@ export function StatementExportModal({
 
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1.5">
-              <Label htmlFor="statement-from" className="text-xs text-slate-700">
+              <Label htmlFor="statement-from" className="text-[14px] text-slate-700">
                 From
               </Label>
               <Input
@@ -121,13 +121,13 @@ export function StatementExportModal({
                 type="date"
                 value={from}
                 onChange={(event) => setFrom(event.target.value)}
-                className="h-11 rounded-xl border-slate-200 bg-slate-50/70 text-xs"
+                className="h-11 rounded-xl border-slate-200 bg-slate-50/70 text-[14px]"
                 required
               />
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor="statement-to" className="text-xs text-slate-700">
+              <Label htmlFor="statement-to" className="text-[14px] text-slate-700">
                 To
               </Label>
               <Input
@@ -135,14 +135,14 @@ export function StatementExportModal({
                 type="date"
                 value={to}
                 onChange={(event) => setTo(event.target.value)}
-                className="h-11 rounded-xl border-slate-200 bg-slate-50/70 text-xs"
+                className="h-11 rounded-xl border-slate-200 bg-slate-50/70 text-[14px]"
                 required
               />
             </div>
           </div>
 
           {errorMessage ? (
-            <p role="alert" className="text-xs text-red-600">
+            <p role="alert" className="text-[14px] text-red-600">
               {errorMessage}
             </p>
           ) : null}
@@ -150,7 +150,7 @@ export function StatementExportModal({
           <Button
             type="submit"
             disabled={isExporting}
-            className="h-12 w-full gap-2 rounded-xl bg-[#33A7F5] text-sm font-semibold text-white shadow-none hover:bg-[#2396e3]"
+            className="h-12 w-full gap-2 rounded-xl bg-[#33A7F5] text-[16px] font-semibold text-white shadow-none hover:bg-[#2396e3]"
           >
             <Download className="size-4" />
             {isExporting

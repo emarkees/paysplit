@@ -139,18 +139,20 @@ export function TransactionDetailPage() {
             <ArrowLeft className="size-4" />
           </button>
 
-          <h1 className="text-sm font-bold text-slate-900">Details</h1>
+          <h1 className="text-[20px] font-semibold leading-[28px] text-slate-900">
+            Details
+          </h1>
         </header>
 
         <div className="mt-6 flex-1 space-y-5">
           {isLoading ? (
-            <p className="py-12 text-center text-xs text-slate-500">
+            <p className="py-12 text-center text-[14px] text-slate-500">
               Loading transaction details...
             </p>
           ) : errorMessage && !detail ? (
             <div
               role="alert"
-              className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-xs text-red-700"
+              className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-[14px] text-red-700"
             >
               {errorMessage}
             </div>
@@ -183,7 +185,7 @@ export function TransactionDetailPage() {
                   </Badge>
                 </div>
 
-                <dl className="mt-5 space-y-3 border-t border-slate-100 pt-4 text-xs">
+                <dl className="mt-5 space-y-3 border-t border-slate-100 pt-4 text-[14px]">
                   <div className="flex items-start justify-between gap-4">
                     <dt className="text-slate-400">Settlement Reference</dt>
                     <dd className="text-right font-medium text-slate-900">
@@ -235,7 +237,7 @@ export function TransactionDetailPage() {
               {errorMessage ? (
                 <div
                   role="alert"
-                  className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs text-red-700"
+                  className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-[14px] text-red-700"
                 >
                   {errorMessage}
                 </div>
@@ -247,7 +249,7 @@ export function TransactionDetailPage() {
                     type="button"
                     variant="outline"
                     onClick={() => void handleToggleJsonReceipt()}
-                    className="h-11 gap-1.5 rounded-xl border-slate-200 text-xs font-semibold"
+                    className="h-11 gap-1.5 rounded-xl border-slate-200 text-[14px] font-semibold"
                   >
                     <FileJson className="size-4 text-[#33A7F5]" />
                     {receiptJson ? 'Hide Receipt' : 'View Receipt'}
@@ -257,7 +259,7 @@ export function TransactionDetailPage() {
                     type="button"
                     disabled={isDownloadingPdf}
                     onClick={() => void handleDownloadPdf()}
-                    className="h-11 gap-1.5 rounded-xl bg-[#33A7F5] text-xs font-semibold text-white shadow-none hover:bg-[#2396e3]"
+                    className="h-11 gap-1.5 rounded-xl bg-[#33A7F5] text-[14px] font-semibold text-white shadow-none hover:bg-[#2396e3]"
                   >
                     <Download className="size-4" />
                     {isDownloadingPdf ? 'Downloading...' : 'Download PDF'}

@@ -85,7 +85,7 @@ export function IncomeInfoPage() {
           </h2>
 
           <div className="space-y-1.5">
-            <Label htmlFor="income-employer" className="text-xs text-slate-700">
+            <Label htmlFor="income-employer" className="text-[14px] text-slate-700">
               Employer
             </Label>
             <Input
@@ -93,13 +93,13 @@ export function IncomeInfoPage() {
               placeholder="e.g. Talent Nation"
               value={employerName}
               onChange={(event) => setEmployerName(event.target.value)}
-              className="h-12 rounded-xl border-slate-200 bg-slate-50/70 text-sm focus-visible:bg-white"
+              className="h-12 rounded-xl border-slate-200 bg-slate-50/70 text-[14px] focus-visible:bg-white"
               required
             />
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="income-amount" className="text-xs text-slate-700">
+            <Label htmlFor="income-amount" className="text-[14px] text-slate-700">
               Monthly Salary Amount (₦)
             </Label>
             <Input
@@ -108,19 +108,19 @@ export function IncomeInfoPage() {
               placeholder="e.g. 500,000"
               value={monthlySalaryAmount}
               onChange={(event) => setMonthlySalaryAmount(event.target.value)}
-              className="h-12 rounded-xl border-slate-200 bg-slate-50/70 text-sm focus-visible:bg-white"
+              className="h-12 rounded-xl border-slate-200 bg-slate-50/70 text-[14px] focus-visible:bg-white"
             />
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="income-payday" className="text-xs text-slate-700">
+            <Label htmlFor="income-payday" className="text-[14px] text-slate-700">
               Expected Payday of Month
             </Label>
             <select
               id="income-payday"
               value={expectedSalaryDay}
               onChange={(event) => setExpectedSalaryDay(event.target.value)}
-              className="flex h-12 w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3 text-sm text-slate-900 focus-visible:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#33A7F5]"
+              className="flex h-12 w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3 text-[14px] text-slate-900 focus-visible:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#33A7F5]"
               required
             >
               <option value="">Select</option>
@@ -139,7 +139,7 @@ export function IncomeInfoPage() {
           {errorMessage ? (
             <div
               role="alert"
-              className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs text-red-700"
+              className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-[14px] text-red-700"
             >
               {errorMessage}
             </div>
@@ -149,7 +149,7 @@ export function IncomeInfoPage() {
         <Button
           type="submit"
           disabled={isSubmitting}
-          className="h-12 w-full rounded-xl bg-[#33A7F5] text-sm font-semibold text-white shadow-none hover:bg-[#2396e3]"
+          className="h-12 w-full rounded-xl bg-[#33A7F5] text-[16px] font-semibold text-white shadow-none hover:bg-[#2396e3]"
         >
           {isSubmitting ? 'Saving...' : 'Next'}
         </Button>

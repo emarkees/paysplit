@@ -22,8 +22,17 @@ describe('validateEnv', () => {
       ...validEnv,
       EMAIL_PROVIDER: 'resend',
       RESEND_API_KEY: 're_test_key',
+      PAYMENT_PROVIDER: 'hepaid',
+      HEPAID_SECRET_KEY: 'hp_test_sk_example',
+      DOJAH_PUBLIC_KEY: 'prod_pk_example',
     });
     expect(resendParsed.EMAIL_PROVIDER).toBe('resend');
+    expect(resendParsed.PAYMENT_PROVIDER).toBe('hepaid');
+    expect(resendParsed.HEPAID_BASE_URL).toBe(
+      'https://hepaid-be-dev-14573850302.europe-west1.run.app/v1',
+    );
+    expect(resendParsed.DOJAH_PUBLIC_KEY).toBe('prod_pk_example');
+    expect(resendParsed.DOJAH_FACE_MATCH_THRESHOLD).toBe(80);
   });
 
   it('fails fast when required secrets or encryption key are invalid', () => {

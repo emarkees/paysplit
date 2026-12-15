@@ -39,17 +39,17 @@ export function AccountCreatedPage() {
         <div className="relative flex flex-col items-center">
           <SuccessBadge />
 
-          <h1 className="mt-6 text-center text-2xl font-bold tracking-tight text-slate-900">
+          <h1 className="mt-6 text-center text-[20px] font-semibold leading-[28px] tracking-tight text-slate-900">
             Welcome to PaySplit, {displayName}
           </h1>
 
-          <p className="mt-2 max-w-xs text-center text-sm leading-relaxed text-slate-500">
+          <p className="mt-2 max-w-xs text-center text-[14px] leading-relaxed text-slate-500">
             Your account has been created successfully. Let&apos;s personalise
             your profile and set up your salary partitions in under 3 minutes.
           </p>
 
           {state.verifiedMessage ? (
-            <p className="mt-3 rounded-full bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-700">
+            <p className="mt-3 rounded-full bg-emerald-50 px-3 py-1 text-[14px] font-medium text-emerald-700">
               {state.verifiedMessage}
             </p>
           ) : null}
@@ -60,10 +60,10 @@ export function AccountCreatedPage() {
                 <Star className="size-3 fill-current" />
                 Step 1
               </Badge>
-              <h2 className="mt-2.5 text-sm font-semibold text-slate-900">
+              <h2 className="mt-2.5 text-[14px] font-semibold text-slate-900">
                 Profile &amp; Identity Verification
               </h2>
-              <p className="mt-0.5 text-xs text-slate-500">
+              <p className="mt-0.5 text-[14px] text-slate-500">
                 Biometric liveness
               </p>
             </div>
@@ -80,10 +80,10 @@ export function AccountCreatedPage() {
                 <Star className="size-3 fill-current" />
                 Step 2
               </Badge>
-              <h2 className="mt-2.5 text-sm font-semibold text-slate-900">
+              <h2 className="mt-2.5 text-[14px] font-semibold text-slate-900">
                 Setup Checklist
               </h2>
-              <p className="mt-0.5 text-xs text-slate-500">
+              <p className="mt-0.5 text-[14px] text-slate-500">
                 Income, vaults &amp; rules
               </p>
             </div>
@@ -94,14 +94,14 @@ export function AccountCreatedPage() {
           <Button
             asChild
             variant="outline"
-            className="h-12 rounded-xl border-slate-200 text-sm font-semibold text-primary hover:bg-sky-50 hover:text-primary"
+            className="h-12 rounded-xl border-slate-200 text-[16px] font-semibold text-primary hover:bg-sky-50 hover:text-primary"
           >
             <Link to={dashboardDestination}>Go to Dashboard</Link>
           </Button>
 
           <Button
             asChild
-            className="h-12 rounded-xl text-sm font-semibold shadow-none"
+            className="h-12 rounded-xl text-[16px] font-semibold shadow-none"
           >
             <Link to={kycDestination}>Continue to KYC</Link>
           </Button>
