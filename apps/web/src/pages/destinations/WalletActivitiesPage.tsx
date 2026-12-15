@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { ArrowDownLeft, ArrowLeft, ArrowUpRight, Search } from 'lucide-react';
+import { ArrowLeft, Search } from 'lucide-react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { formatMinorNaira } from '@/api/dashboard-api';
 import {
@@ -8,6 +8,8 @@ import {
   listTransactions,
   type TransactionRecord,
 } from '@/api/history-api';
+import { formatTransactionDestinationName } from '@/components/history/transaction-formatters';
+import { LedgerDirectionIcon } from '@/components/history/TransactionDetailsModal';
 import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
 
@@ -99,14 +101,14 @@ export function WalletActivitiesPage() {
   }
 
   return (
-    <div className="flex min-h-screen w-full justify-center bg-slate-50 sm:items-center sm:p-6">
-      <main className="flex min-h-screen w-full max-w-[430px] flex-col bg-white px-5 pb-8 pt-6 sm:min-h-[780px] sm:rounded-3xl sm:border sm:border-slate-200/80 sm:shadow-sm">
+    <div className="flex min-h-screen w-full justify-center bg-[#F7F7F7] sm:items-center sm:p-6">
+      <main className="flex min-h-screen w-full max-w-[430px] flex-col bg-[#F7F7F7] px-5 pb-8 pt-6 sm:min-h-[780px] sm:rounded-3xl sm:border sm:border-slate-200/80 sm:bg-white sm:shadow-sm">
         <header className="relative flex min-h-10 items-center justify-center">
           <button
             type="button"
             onClick={() => navigate(-1)}
             aria-label="Go back"
-            className="absolute left-0 inline-flex size-10 items-center justify-center rounded-full border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100"
+            className="absolute left-0 inline-flex size-10 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-700 hover:bg-slate-100"
           >
             <ArrowLeft className="size-4" />
           </button>
@@ -125,14 +127,14 @@ export function WalletActivitiesPage() {
               placeholder="Search"
               value={searchInput}
               onChange={(event) => setSearchInput(event.target.value)}
-              className="h-11 rounded-full border-slate-200 bg-slate-50/70 pl-10 text-[14px] focus-visible:bg-white"
+              className="h-11 rounded-full border-slate-200 bg-white pl-10 text-[14px] focus-visible:bg-white"
             />
           </div>
 
           <div
             role="tablist"
             aria-label="Filter activities"
-            className="inline-flex items-center rounded-xl border border-slate-200 bg-slate-50 p-1"
+            className="inline-flex items-center gap-1 rounded-xl bg-slate-200/60 p-1"
           >
             {(
               [
@@ -148,7 +150,7 @@ export function WalletActivitiesPage() {
                 aria-selected={filter === tab.id}
                 onClick={() => setFilter(tab.id)}
                 className={cn(
-                  'rounded-lg px-3 py-1 text-[14px] font-medium transition-colors',
+                  'rounded-lg px-3 py-1.5 text-[14px] font-medium leading-none transition-colors',
                   filter === tab.id
                     ? 'bg-white text-slate-900 shadow-xs'
                     : 'text-slate-500 hover:text-slate-800',
@@ -190,23 +192,10 @@ export function WalletActivitiesPage() {
                         className="flex items-center justify-between gap-3 px-3.5 py-3 hover:bg-slate-50"
                       >
                         <div className="flex min-w-0 items-center gap-3">
-                          <span
-                            className={cn(
-                              'flex size-9 shrink-0 items-center justify-center rounded-xl',
-                              outgoing
-                                ? 'bg-red-50 text-red-500'
-                                : 'bg-emerald-50 text-emerald-600',
-                            )}
-                          >
-                            {outgoing ? (
-                              <ArrowUpRight className="size-4" />
-                            ) : (
-                              <ArrowDownLeft className="size-4" />
-                            )}
-                          </span>
+                          <LedgerDirectionIcon txType={tx.txType} />
                           <div className="min-w-0">
                             <p className="truncate text-[14px] font-semibold text-slate-900">
-                              {tx.destination || tx.description}
+                              {formatTransactionDestinationName(tx)}
                             </p>
                             <p className="text-[11px] text-slate-400">
                               {formatShortDate(tx.createdAt)}

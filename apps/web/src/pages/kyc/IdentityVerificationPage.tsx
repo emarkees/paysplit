@@ -8,6 +8,7 @@ import {
   type KycIdType,
 } from '@/api/kyc-api';
 import { KycShell } from '@/components/kyc/KycShell';
+import { OtpCodeInput } from '@/components/onboarding/OtpCodeInput';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -284,20 +285,14 @@ export function IdentityVerificationPage() {
                 {challengeMessage}
               </div>
 
-              <div className="space-y-1.5">
-                <Label
-                  htmlFor="kyc-challenge-code"
-                  className="text-[14px] text-slate-700"
-                >
-                  Verification Code
-                </Label>
-                <Input
-                  id="kyc-challenge-code"
-                  placeholder="Enter provider verification code"
+              <div className="space-y-2 text-center">
+                <p className="text-[16px] font-semibold text-slate-900">
+                  Verify {idType.toUpperCase()}
+                </p>
+                <OtpCodeInput
                   value={challengeCode}
-                  onChange={(event) => setChallengeCode(event.target.value)}
-                  className="h-12 rounded-xl border-slate-200 bg-slate-50/70 text-[14px] focus-visible:bg-white"
-                  required
+                  onChange={setChallengeCode}
+                  autoPasteFromClipboard
                 />
               </div>
             </form>
@@ -308,11 +303,55 @@ export function IdentityVerificationPage() {
               className="space-y-5"
               noValidate
             >
-              {/* Region Radio Cards matching Figma `Select Verification Region` */}
+              {/* Mobile Select Controls matching Figma `Select Verification Region` (`6165-6834`) */}
+              <div className="space-y-3.5 md:hidden">
+                <div className="space-y-1.5">
+                  <Label
+                    htmlFor="kyc-mobile-method"
+                    className="text-[14px] text-[#344054]"
+                  >
+                    Identity Verification Method
+                  </Label>
+                  <select
+                    id="kyc-mobile-method"
+                    value={method}
+                    onChange={(event) =>
+                      handleMethodChange(event.target.value as VerificationMethod)
+                    }
+                    className="flex h-[50px] w-full rounded-[12px] border border-[#D0D5DD] bg-white px-3.5 text-[14px] text-slate-900 shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#33A7F5]"
+                  >
+                    <option value="nigeria">Nigerian Identity</option>
+                    <option value="international">International Identity</option>
+                  </select>
+                </div>
+
+                <div className="space-y-1.5">
+                  <Label htmlFor="kyc-mobile-id-type" className="sr-only">
+                    Document Type
+                  </Label>
+                  <select
+                    id="kyc-mobile-id-type"
+                    value={idType}
+                    onChange={(event) => {
+                      setIdType(event.target.value as KycIdType);
+                      setErrorMessage(null);
+                    }}
+                    className="flex h-[50px] w-full rounded-[12px] border border-[#D0D5DD] bg-white px-3.5 text-[14px] text-slate-900 shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#33A7F5]"
+                  >
+                    {activeIdOptions.map((option) => (
+                      <option key={option.value} value={option.value}>
+                        {option.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              {/* Desktop Region Radio Cards matching Figma `Select Verification Region` */}
               <div
                 role="radiogroup"
                 aria-label="Verification region"
-                className="grid grid-cols-1 gap-3 sm:grid-cols-2"
+                className="hidden grid-cols-1 gap-3 sm:grid-cols-2 md:grid"
               >
                 <button
                   type="button"
@@ -402,8 +441,8 @@ export function IdentityVerificationPage() {
                 </div>
               ) : null}
 
-              {/* Segmented Pill Toggle (`Select Identity Verification Method *`) */}
-              <div className="space-y-2">
+              {/* Desktop Segmented Pill Toggle (`Select Identity Verification Method *`) */}
+              <div className="hidden space-y-2 md:block">
                 <span className="block text-[14px] font-medium text-[#344054]">
                   Select Identity Verification Method *
                 </span>
@@ -443,7 +482,7 @@ export function IdentityVerificationPage() {
                 <div className="space-y-2">
                   <Label
                     htmlFor="kyc-ng-number"
-                    className="sr-only"
+                    className="block text-[14px] font-medium text-[#344054] md:sr-only"
                   >
                     {idType.toUpperCase()}
                   </Label>
@@ -451,7 +490,7 @@ export function IdentityVerificationPage() {
                     id="kyc-ng-number"
                     inputMode="numeric"
                     maxLength={11}
-                    placeholder="e.g,. 22234918239"
+                    placeholder="e.g., 22234918239"
                     value={idNumber}
                     onChange={(event) => setIdNumber(event.target.value)}
                     className="h-[50px] rounded-[12px] border-[#D0D5DD] bg-white text-[14px] text-slate-900 placeholder:text-slate-400 md:h-[58px]"
@@ -460,13 +499,25 @@ export function IdentityVerificationPage() {
                   <p className="text-[12px] leading-relaxed text-[#667085]">
                     {idType === 'bvn' ? (
                       <>
-                        Dial <span className="font-medium text-[#33A7F5]">*565*0#</span>{' '}
-                        on your registered mobile number to check BVN.{' '}
+                        <span className="font-medium text-[#344054] md:hidden">
+                          Don&apos;t know your BVN?{' '}
+                        </span>
+                        <span className="hidden md:inline">Dial </span>
+                        <span className="font-medium text-[#33A7F5]">
+                          <span className="md:hidden">Dial *565*0#</span>
+                          <span className="hidden md:inline">*565*0#</span>
+                        </span>
+                        <span className="hidden md:inline">
+                          {' '}
+                          on your registered mobile number to check BVN.{' '}
+                        </span>
                       </>
                     ) : null}
-                    Your identifier is strictly encrypted and transmitted via
-                    secure TLS to the approved verification provider. It is
-                    never logged in plaintext.
+                    <span className="hidden md:inline">
+                      Your identifier is strictly encrypted and transmitted via
+                      secure TLS to the approved verification provider. It is
+                      never logged in plaintext.
+                    </span>
                   </p>
                 </div>
               ) : (
@@ -590,13 +641,26 @@ export function IdentityVerificationPage() {
           disabled={isSubmitting}
           className="h-12 w-full rounded-[12px] bg-[#33A7F5] text-[16px] font-semibold text-white shadow-none hover:bg-[#2396e3] md:h-[60px]"
         >
-          {isSubmitting
-            ? 'Verifying...'
-            : pendingVerificationId
-              ? 'Verify Code'
-              : method === 'nigeria'
-                ? `Verify ${idType.toUpperCase()}`
-                : 'Submit for verification'}
+          {isSubmitting ? (
+            'Verifying...'
+          ) : pendingVerificationId ? (
+            <>
+              <span className="md:hidden">Continue</span>
+              <span className="hidden md:inline">Verify Code</span>
+            </>
+          ) : method === 'nigeria' ? (
+            <>
+              <span className="md:hidden">Continue</span>
+              <span className="hidden md:inline">
+                Verify {idType.toUpperCase()}
+              </span>
+            </>
+          ) : (
+            <>
+              <span className="md:hidden">Continue</span>
+              <span className="hidden md:inline">Submit for verification</span>
+            </>
+          )}
         </Button>
       </div>
     </KycShell>

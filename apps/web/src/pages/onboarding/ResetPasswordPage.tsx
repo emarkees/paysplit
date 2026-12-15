@@ -66,10 +66,14 @@ export function ResetPasswordPage() {
       <div className="space-y-6">
         <div className="text-center">
           <h1 className="text-[20px] font-semibold leading-[28px] tracking-tight text-[#000000]">
-            Create New Password
+            <span className="hidden md:inline">Create New Password</span>
+            <span className="md:hidden">Reset Password</span>
           </h1>
           <p className="mt-1.5 text-[14px] text-[#475467]">
-            Choose a strong password to protect your PaySplit account
+            <span className="hidden md:inline">
+              Choose a strong password to protect your PaySplit account
+            </span>
+            <span className="md:hidden">Kindly enter your new password</span>
           </p>
         </div>
 
@@ -162,9 +166,16 @@ export function ResetPasswordPage() {
             <Button
               type="submit"
               disabled={isSubmitting}
-              className="h-12 w-full rounded-xl bg-[#33A7F5] text-[16px] font-semibold text-white shadow-none hover:bg-[#2196E3] mt-6"
+              className="mt-6 h-12 w-full rounded-xl bg-[#33A7F5] text-[16px] font-semibold text-white shadow-none hover:bg-[#2196E3]"
             >
-              {isSubmitting ? 'Updating password...' : 'Reset Password'}
+              {isSubmitting ? (
+                'Updating password...'
+              ) : (
+                <>
+                  <span className="hidden md:inline">Reset Password</span>
+                  <span className="md:hidden">Continue</span>
+                </>
+              )}
             </Button>
           </form>
         )}

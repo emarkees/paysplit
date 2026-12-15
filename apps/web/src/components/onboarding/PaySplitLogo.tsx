@@ -4,44 +4,26 @@ interface PaySplitLogoProps {
   className?: string;
   /**
    * `"light"` renders a white mark on the blue splash screen;
-   * `"brand"` renders PaySplit blue wedges;
-   * `"circle"` renders a `#33A7F5` circle with diagonal split cut for desktop nav;
-   * `"dark-circle"` renders a `#000000` circle with white diagonal split cut for desktop auth modals.
+   * `"brand"` / `"circle"` renders PaySplit primary blue `#33A7F5` mark;
+   * `"dark-circle"` renders a `#000000` mark for desktop auth modals.
    */
   variant?: 'light' | 'brand' | 'circle' | 'dark-circle';
 }
 
 /**
- * Geometric PaySplit emblem matching the Splash screen and Desktop Landing marks in Figma.
+ * Geometric PaySplit equal-sided rounded octagon split emblem matching
+ * the updated Figma logo across mobile Splash, Auth, Onboarding, Landing, and Desktop nav.
  */
 export function PaySplitLogo({
   className,
   variant = 'light',
 }: PaySplitLogoProps) {
-  if (variant === 'circle' || variant === 'dark-circle') {
-    const circleFill = variant === 'dark-circle' ? '#000000' : '#33A7F5';
-    const cutStroke = variant === 'dark-circle' ? '#FFFFFF' : '#06121D';
-
-    return (
-      <svg
-        viewBox="0 0 32 32"
-        fill="none"
-        aria-label="PaySplit logo"
-        role="img"
-        className={cn('size-8', className)}
-      >
-        <circle cx="16" cy="16" r="15" fill={circleFill} />
-        <path
-          d="M9.5 22.5L22.5 9.5"
-          stroke={cutStroke}
-          strokeWidth="3.2"
-          strokeLinecap="round"
-        />
-      </svg>
-    );
-  }
-
-  const fill = variant === 'light' ? '#ffffff' : '#1d9bf0';
+  const fill =
+    variant === 'light'
+      ? '#FFFFFF'
+      : variant === 'dark-circle'
+        ? '#000000'
+        : '#33A7F5';
 
   return (
     <svg
@@ -49,16 +31,31 @@ export function PaySplitLogo({
       fill="none"
       aria-label="PaySplit logo"
       role="img"
-      className={cn('size-16', className)}
+      className={cn(
+        variant === 'circle' || variant === 'dark-circle'
+          ? 'size-8'
+          : 'size-16',
+        className,
+      )}
     >
-      {/* Top-left wedge of the split coin/badge */}
+      {/* Top-left half of equal-sided rounded octagon */}
       <path
-        d="M46.5 14.5C37.2 7.4 23.8 8.3 15.6 16.8C8.3 24.4 7.7 36.1 13.7 44.3L46.5 14.5Z"
+        d="M47.27 13.34L43.92 9.98Q41.94 8 39.14 8H24.86Q22.06 8 20.08 9.98L9.98 20.08Q8 22.06 8 24.86V39.14Q8 41.94 9.98 43.92L13.34 47.27Z"
         fill={fill}
       />
-      {/* Bottom-right wedge separated by the clean diagonal split channel */}
+      {/* Bottom-right half separated by 45-degree diagonal split */}
       <path
-        d="M17.5 49.5C26.8 56.6 40.2 55.7 48.4 47.2C55.7 39.6 56.3 27.9 50.3 19.7L17.5 49.5Z"
+        d="M16.72 50.67L20.08 54.02Q22.06 56 24.86 56H39.14Q41.94 56 43.92 54.02L54.02 43.92Q56 41.94 56 39.14V24.86Q56 22.06 54.02 20.08L50.67 16.72Z"
+        fill={fill}
+      />
+      {/* Top-right protruding diagonal bar tip */}
+      <path
+        d="M47.27 13.34L51.97 8.64A2.4 2.4 0 0 1 55.37 12.04L50.67 16.72Z"
+        fill={fill}
+      />
+      {/* Bottom-left protruding diagonal bar tip */}
+      <path
+        d="M16.72 50.67L12.04 55.37A2.4 2.4 0 0 1 8.64 51.97L13.34 47.27Z"
         fill={fill}
       />
     </svg>

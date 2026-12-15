@@ -328,7 +328,7 @@ export function AnalyticsPage() {
 
       {/* Compact Mobile Fallback View */}
       <div className="flex min-h-screen w-full justify-center bg-slate-100 sm:p-6 md:hidden">
-        <div className="flex min-h-screen w-full max-w-[430px] flex-col justify-between overflow-hidden bg-slate-50 sm:min-h-[820px] sm:rounded-3xl sm:border sm:border-slate-200 sm:shadow-sm">
+        <div className="flex min-h-screen w-full max-w-[430px] flex-col justify-between overflow-x-clip bg-slate-50 sm:min-h-[820px] sm:rounded-3xl sm:border sm:border-slate-200 sm:shadow-sm">
           <div>
             <header className="flex items-center justify-between border-b border-slate-200/70 bg-white px-5 pb-4 pt-6">
               <button

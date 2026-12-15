@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ArrowLeft, Download, FileJson } from 'lucide-react';
+import { ArrowLeft, Check, Copy, Download, FileJson } from 'lucide-react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { formatMinorNaira } from '@/api/dashboard-api';
 import {
@@ -49,6 +49,7 @@ export function TransactionDetailPage() {
     useState<TransactionReceiptJson | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isDownloadingPdf, setIsDownloadingPdf] = useState(false);
+  const [copiedReference, setCopiedReference] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   useEffect(() => {
@@ -126,9 +127,19 @@ export function TransactionDetailPage() {
     }
   }
 
+  async function handleCopyReference(reference: string) {
+    try {
+      await navigator.clipboard.writeText(reference);
+      setCopiedReference(true);
+      window.setTimeout(() => setCopiedReference(false), 1800);
+    } catch {
+      setCopiedReference(false);
+    }
+  }
+
   return (
-    <div className="flex min-h-screen w-full justify-center bg-slate-50 sm:items-center sm:p-6">
-      <main className="flex min-h-screen w-full max-w-[430px] flex-col bg-white px-6 pb-8 pt-6 sm:min-h-[780px] sm:rounded-3xl sm:border sm:border-slate-200/80 sm:shadow-sm">
+    <div className="flex min-h-screen w-full justify-center bg-[#F7F7F7] sm:items-center sm:p-6">
+      <main className="flex min-h-screen w-full max-w-[430px] flex-col bg-[#F7F7F7] px-6 pb-8 pt-6 sm:min-h-[780px] sm:rounded-3xl sm:border sm:border-slate-200/80 sm:bg-white sm:shadow-sm">
         <header className="relative flex min-h-10 items-center justify-center">
           <button
             type="button"
@@ -188,8 +199,20 @@ export function TransactionDetailPage() {
                 <dl className="mt-5 space-y-3 border-t border-slate-100 pt-4 text-[14px]">
                   <div className="flex items-start justify-between gap-4">
                     <dt className="text-slate-400">Settlement Reference</dt>
-                    <dd className="text-right font-medium text-slate-900">
-                      Ref: {detail.reference}
+                    <dd className="flex items-center justify-end gap-1.5 text-right font-medium text-slate-900">
+                      <span>Ref: {detail.reference}</span>
+                      <button
+                        type="button"
+                        onClick={() => void handleCopyReference(detail.reference)}
+                        aria-label="Copy settlement reference"
+                        className="inline-flex size-6 items-center justify-center rounded-md text-[#33A7F5] transition-colors hover:bg-sky-50"
+                      >
+                        {copiedReference ? (
+                          <Check className="size-3.5 text-emerald-600" />
+                        ) : (
+                          <Copy className="size-3.5" />
+                        )}
+                      </button>
                     </dd>
                   </div>
 

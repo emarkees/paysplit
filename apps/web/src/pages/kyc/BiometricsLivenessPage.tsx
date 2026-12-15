@@ -333,7 +333,7 @@ export function BiometricsLivenessPage() {
               ? 'Verifying Face...'
               : uploadedSelfie
                 ? 'Verify Uploaded Selfie'
-                : 'Take shot'}
+                : 'Take Shot'}
           </Button>
 
           <Button

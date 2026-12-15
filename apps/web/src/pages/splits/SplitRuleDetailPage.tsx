@@ -127,8 +127,8 @@ export function SplitRuleDetailPage() {
         : 'Activate';
 
   return (
-    <div className="flex min-h-screen w-full justify-center bg-slate-50 sm:items-center sm:p-6">
-      <main className="flex min-h-screen w-full max-w-[430px] flex-col bg-slate-50 px-5 pb-8 pt-6 sm:min-h-[780px] sm:rounded-3xl sm:border sm:border-slate-200/80 sm:shadow-sm">
+    <div className="flex min-h-screen w-full justify-center bg-[#F7F7F7] sm:items-center sm:p-6">
+      <main className="flex min-h-screen w-full max-w-[430px] flex-col bg-[#F7F7F7] px-5 pb-8 pt-6 sm:min-h-[780px] sm:rounded-3xl sm:border sm:border-slate-200/80 sm:bg-white sm:shadow-sm">
         <header className="relative flex min-h-10 items-center justify-center">
           <button
             type="button"
@@ -155,7 +155,7 @@ export function SplitRuleDetailPage() {
               </button>
 
               {menuOpen ? (
-                <div className="absolute right-0 top-10 z-30 w-32 rounded-2xl border border-slate-200 bg-white py-1.5 shadow-lg">
+                <div className="absolute right-0 top-10 z-30 w-28 rounded-2xl border border-[#E5F6FF] bg-white py-1.5 shadow-lg">
                   <button
                     type="button"
                     onClick={() => {
@@ -178,7 +178,7 @@ export function SplitRuleDetailPage() {
                     type="button"
                     disabled={isMutating}
                     onClick={() => void handleDelete()}
-                    className="block w-full px-4 py-2 text-left text-[14px] font-medium text-red-600 hover:bg-red-50"
+                    className="block w-full px-4 py-2 text-left text-[14px] font-medium text-[#F04438] hover:bg-red-50"
                   >
                     Delete
                   </button>

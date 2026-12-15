@@ -73,10 +73,10 @@ export function SetupShell({
   }
 
   return (
-    <div className="relative flex min-h-screen w-full justify-center bg-slate-50 md:items-center md:p-6">
+    <div className="relative flex min-h-screen w-full justify-center bg-[#F7F7F7] md:items-center md:bg-slate-50 md:p-6">
       <DesktopDashboardBackdrop />
 
-      <main className="relative z-10 flex min-h-screen w-full max-w-[430px] flex-col bg-white px-6 pb-8 pt-6 md:min-h-0 md:max-w-[678px] md:overflow-hidden md:rounded-[20px] md:border md:border-slate-200/70 md:p-0 md:shadow-[0_8px_8px_-4px_rgba(16,24,40,0.04),0_20px_24px_-4px_rgba(16,24,40,0.10)]">
+      <main className="relative z-10 flex min-h-screen w-full max-w-[430px] flex-col bg-[#F7F7F7] px-6 pb-8 pt-6 md:min-h-0 md:max-w-[678px] md:overflow-hidden md:rounded-[20px] md:border md:border-slate-200/70 md:bg-white md:p-0 md:shadow-[0_8px_8px_-4px_rgba(16,24,40,0.04),0_20px_24px_-4px_rgba(16,24,40,0.10)]">
         {/* Mobile Header (`< md`) */}
         <header className="space-y-4 md:hidden">
           <div className="flex items-center">
@@ -84,7 +84,7 @@ export function SetupShell({
               type="button"
               onClick={handleBack}
               aria-label="Go back"
-              className="inline-flex size-10 items-center justify-center rounded-full border border-slate-200 bg-slate-50 text-slate-700 transition-colors hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#33A7F5]"
+              className="inline-flex size-10 items-center justify-center rounded-full border border-slate-200/90 bg-white text-slate-700 shadow-2xs transition-colors hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#33A7F5]"
             >
               <ArrowLeft className="size-4" />
             </button>

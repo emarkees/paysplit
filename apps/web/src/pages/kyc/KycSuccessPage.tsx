@@ -25,11 +25,11 @@ export function KycSuccessPage() {
   return (
     <>
       {/* Mobile Fullscreen Card (`< md`) */}
-      <div className="flex min-h-screen w-full justify-center bg-slate-50 md:hidden">
-        <main className="relative flex min-h-screen w-full max-w-[430px] flex-col justify-between overflow-hidden bg-white px-6 pb-8 pt-12">
+      <div className="flex min-h-screen w-full justify-center bg-[#F7F7F7] md:hidden">
+        <main className="relative flex min-h-screen w-full max-w-[430px] flex-col justify-between overflow-hidden bg-[#F7F7F7] px-6 pb-8 pt-12">
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 top-0 h-64 bg-[radial-gradient(circle_at_50%_28%,rgba(51,167,245,0.14),transparent_68%)]"
+            className="pointer-events-none absolute inset-x-0 top-0 h-72 bg-[radial-gradient(circle_at_50%_24%,rgba(51,167,245,0.14),transparent_68%),linear-gradient(to_bottom,#ffffff,rgba(247,247,247,0))]"
           />
 
           <div className="relative flex flex-col items-center">
@@ -62,7 +62,7 @@ export function KycSuccessPage() {
                 <div className="h-6 border-l border-dashed border-sky-300" />
               </div>
 
-              <div className="rounded-2xl border border-sky-200 bg-white p-4 shadow-xs">
+              <div className="rounded-2xl border border-[#CBE6FB] bg-white p-4 shadow-xs">
                 <Badge className="gap-1 rounded-full bg-[#33A7F5] px-2.5 py-0.5 text-[11px] font-semibold text-white hover:bg-[#33A7F5]">
                   <Star className="size-3 fill-current" />
                   Step 2

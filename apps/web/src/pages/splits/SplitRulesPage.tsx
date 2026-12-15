@@ -148,8 +148,8 @@ export function SplitRulesPage() {
         onDeleteRule={(rule) => void handleDeleteRule(rule)}
       />
 
-      <div className="flex min-h-screen w-full justify-center bg-slate-100 sm:p-6 md:hidden">
-      <div className="flex min-h-screen w-full max-w-[430px] flex-col justify-between overflow-hidden bg-slate-50 sm:min-h-[820px] sm:rounded-3xl sm:border sm:border-slate-200 sm:shadow-sm">
+      <div className="flex min-h-screen w-full justify-center bg-[#F7F7F7] sm:p-6 md:hidden">
+      <div className="flex min-h-screen w-full max-w-[430px] flex-col justify-between overflow-x-clip bg-[#F7F7F7] sm:min-h-[820px] sm:rounded-3xl sm:border sm:border-slate-200 sm:shadow-sm">
         <div className="flex flex-1 flex-col">
           <header className="border-b border-slate-200/70 bg-white px-5 pb-4 pt-6">
             <h1 className="text-center text-[20px] font-semibold leading-[28px] text-slate-900">
@@ -180,7 +180,7 @@ export function SplitRulesPage() {
                 <div
                   role="tablist"
                   aria-label="Filter split rules by status"
-                  className="inline-flex items-center rounded-xl border border-slate-200 bg-white p-1"
+                  className="inline-flex items-center rounded-xl border border-slate-200/80 bg-[#ECEEF2] p-1"
                 >
                   {(['all', 'active', 'paused'] as const).map((tab) => (
                     <button
@@ -192,7 +192,7 @@ export function SplitRulesPage() {
                       className={cn(
                         'rounded-lg px-2.5 py-1 text-[14px] font-medium capitalize transition-colors',
                         filter === tab
-                          ? 'bg-slate-900 text-white'
+                          ? 'bg-white text-slate-900 shadow-xs'
                           : 'text-slate-500 hover:text-slate-900',
                       )}
                     >
@@ -247,9 +247,7 @@ export function SplitRulesPage() {
                         </div>
                         <p className="mt-0.5 truncate text-[11px] text-slate-500">
                           {rule.destination?.name ?? 'Destination'} •{' '}
-                          {rule.destinationType === 'wallet'
-                            ? 'Wallet'
-                            : 'Bank Account'}
+                          {formatSplitRuleValue(rule)}
                         </p>
                       </div>
 
@@ -257,17 +255,17 @@ export function SplitRulesPage() {
                         <div className="text-right">
                           <Badge
                             className={cn(
-                              'rounded-full px-2 py-0.5 text-[10px] font-medium shadow-none',
+                              'rounded-full px-2.5 py-0.5 text-[10px] font-medium shadow-none',
                               rule.status === 'active'
-                                ? 'bg-emerald-50 text-emerald-700 hover:bg-emerald-50'
+                                ? 'bg-[#ECFDF3] text-[#12B76A] hover:bg-[#ECFDF3]'
                                 : rule.status === 'paused'
                                   ? 'bg-amber-50 text-amber-700 hover:bg-amber-50'
                                   : 'bg-slate-100 text-slate-600 hover:bg-slate-100',
                             )}
                           >
                             {rule.allocationMethod === 'fixed'
-                              ? `Fixed • ${formatSplitRuleValue(rule)}`
-                              : `Pct • ${formatSplitRuleValue(rule)}`}
+                              ? 'Fixed Amount'
+                              : 'Percentage'}
                           </Badge>
                         </div>
                         <ChevronRight className="size-4 text-slate-400" />

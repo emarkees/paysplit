@@ -131,14 +131,14 @@ export function NotificationsPage() {
   const hasUnread = notifications.some((item) => !item.readAt);
 
   return (
-    <div className="flex min-h-screen w-full justify-center bg-slate-50 sm:items-center sm:p-6">
-      <main className="flex min-h-screen w-full max-w-[430px] flex-col bg-white px-6 pb-8 pt-6 sm:min-h-[780px] sm:rounded-3xl sm:border sm:border-slate-200/80 sm:shadow-sm">
+    <div className="flex min-h-screen w-full justify-center bg-[#F7F7F7] sm:items-center sm:p-6">
+      <main className="flex min-h-screen w-full max-w-[430px] flex-col bg-[#F7F7F7] px-6 pb-8 pt-6 sm:min-h-[780px] sm:rounded-3xl sm:border sm:border-slate-200/80 sm:bg-white sm:shadow-sm">
         <header className="relative flex min-h-10 items-center justify-center">
           <button
             type="button"
             onClick={() => navigate(-1)}
             aria-label="Go back"
-            className="absolute left-0 inline-flex size-10 items-center justify-center rounded-full border border-slate-200 bg-slate-50 text-slate-700 transition-colors hover:bg-slate-100"
+            className="absolute left-0 inline-flex size-10 items-center justify-center rounded-full border border-slate-200/90 bg-white text-slate-700 shadow-2xs transition-colors hover:bg-slate-100"
           >
             <ArrowLeft className="size-4" />
           </button>
@@ -163,7 +163,7 @@ export function NotificationsPage() {
         <div
           role="tablist"
           aria-label="Filter notifications"
-          className="mt-5 flex items-center gap-2 border-b border-slate-100 pb-3"
+          className="mt-5 inline-flex self-start rounded-xl border border-slate-200 bg-slate-100/80 p-1"
         >
           {(['all', 'unread', 'read'] as const).map((tab) => (
             <button
@@ -173,10 +173,10 @@ export function NotificationsPage() {
               aria-selected={filter === tab}
               onClick={() => setFilter(tab)}
               className={cn(
-                'rounded-full px-3 py-1 text-[14px] font-medium capitalize transition-colors',
+                'rounded-lg px-3.5 py-1 text-[13px] font-medium capitalize transition-colors',
                 filter === tab
-                  ? 'bg-slate-900 text-white'
-                  : 'text-slate-500 hover:bg-slate-100 hover:text-slate-800',
+                  ? 'bg-white text-slate-900 shadow-xs'
+                  : 'text-slate-500 hover:text-slate-800',
               )}
             >
               {tab}
