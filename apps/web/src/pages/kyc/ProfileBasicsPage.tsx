@@ -94,26 +94,6 @@ export function ProfileBasicsPage() {
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="kyc-country" className="text-[14px] text-[#344054]">
-              Country
-            </Label>
-            <select
-              id="kyc-country"
-              value={countryCode}
-              onChange={(event) => handleCountryChange(event.target.value)}
-              className="flex h-[50px] w-full rounded-[12px] border border-[#D0D5DD] bg-white px-3.5 text-[14px] text-slate-900 shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#33A7F5] md:h-[58px]"
-              required
-            >
-              <option value="">Select country</option>
-              {SUPPORTED_COUNTRIES.map((country) => (
-                <option key={country.code} value={country.code}>
-                  {country.name} ({country.currency})
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div className="space-y-1.5">
             <Label htmlFor="kyc-phone" className="text-[14px] text-[#344054]">
               Mobile Phone Number
             </Label>
@@ -142,6 +122,26 @@ export function ProfileBasicsPage() {
                 required
               />
             </div>
+          </div>
+
+          <div className="space-y-1.5">
+            <Label htmlFor="kyc-country" className="text-[14px] text-[#344054]">
+              Residence Country
+            </Label>
+            <select
+              id="kyc-country"
+              value={countryCode}
+              onChange={(event) => handleCountryChange(event.target.value)}
+              className="flex h-[50px] w-full rounded-[12px] border border-[#D0D5DD] bg-white px-3.5 text-[14px] text-slate-900 shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#33A7F5] md:h-[58px]"
+              required
+            >
+              <option value="">Select</option>
+              {SUPPORTED_COUNTRIES.map((country) => (
+                <option key={country.code} value={country.code}>
+                  {country.name} ({country.currency})
+                </option>
+              ))}
+            </select>
           </div>
 
           {errorMessage ? (

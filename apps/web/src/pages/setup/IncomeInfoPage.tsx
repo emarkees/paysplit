@@ -115,7 +115,7 @@ export function IncomeInfoPage() {
 
             <div className="space-y-1.5">
               <Label htmlFor="income-payday" className="text-[14px] text-[#344054]">
-                Expected Payday Day of Month
+                Expected Payday of Month
               </Label>
               <select
                 id="income-payday"

@@ -89,19 +89,19 @@ export function KycShell({
   }
 
   return (
-    <div className="min-h-screen w-full bg-slate-50 md:bg-[#FBFDFF]">
+    <div className="min-h-screen w-full bg-[#F7F7F7] md:bg-[#FBFDFF]">
       {/* Desktop Top Navigation (`md+`) */}
       <WebTopNav activeTab="dashboard" />
 
       {/* Mobile Layout (`< md`) */}
       <div className="flex min-h-screen w-full justify-center md:hidden">
-        <main className="flex min-h-screen w-full max-w-[430px] flex-col bg-white px-6 pb-8 pt-6">
+        <main className="flex min-h-screen w-full max-w-[430px] flex-col bg-[#F7F7F7] px-6 pb-8 pt-6">
           <header className="relative flex min-h-10 items-center justify-center">
             <button
               type="button"
               onClick={handleBack}
               aria-label="Go back"
-              className="absolute left-0 inline-flex size-10 items-center justify-center rounded-full border border-slate-200 bg-slate-50 text-slate-700 transition-colors hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#33A7F5]"
+              className="absolute left-0 inline-flex size-10 items-center justify-center rounded-full border border-slate-200/90 bg-white text-slate-700 shadow-2xs transition-colors hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#33A7F5]"
             >
               <ArrowLeft className="size-4" />
             </button>

@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { ChevronDown, Landmark, Wallet } from 'lucide-react';
+import { ChevronDown, Users, Wallet } from 'lucide-react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import {
   createSplitRule,
@@ -245,11 +245,18 @@ export function CreateSplitRuleStepPage() {
                   'relative flex items-center justify-between rounded-[14px] border p-3.5 transition-colors',
                   destinationType === 'wallet'
                     ? 'border-[#171918] bg-white ring-1 ring-[#171918]'
-                    : 'border-[#D0D5DD] bg-white',
+                    : 'border-slate-200/80 bg-[#F9FAFB]',
                 )}
               >
                 <div className="flex items-center gap-3">
-                  <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-slate-900 text-white">
+                  <span
+                    className={cn(
+                      'flex size-9 shrink-0 items-center justify-center rounded-xl transition-colors',
+                      destinationType === 'wallet'
+                        ? 'bg-[#171918] text-white'
+                        : 'bg-slate-200/70 text-slate-700',
+                    )}
+                  >
                     <Wallet className="size-4" />
                   </span>
                   <div className="min-w-0">
@@ -260,7 +267,7 @@ export function CreateSplitRuleStepPage() {
                       Move to Wallet
                     </label>
                     <p className="truncate text-[12px] text-slate-500">
-                      Internal budget, savings account
+                      Internal budget, savings account.
                     </p>
                   </div>
                 </div>
@@ -272,8 +279,21 @@ export function CreateSplitRuleStepPage() {
                   value="wallet"
                   checked={destinationType === 'wallet'}
                   onChange={() => setDestinationType('wallet')}
-                  className="relative z-10 size-4 shrink-0 accent-slate-900"
+                  className="sr-only"
                 />
+                <span
+                  aria-hidden="true"
+                  className={cn(
+                    'flex size-5 shrink-0 items-center justify-center rounded-full border-2',
+                    destinationType === 'wallet'
+                      ? 'border-[#171918]'
+                      : 'border-slate-300',
+                  )}
+                >
+                  {destinationType === 'wallet' ? (
+                    <span className="size-2.5 rounded-full bg-[#171918]" />
+                  ) : null}
+                </span>
               </div>
 
               <div
@@ -281,12 +301,19 @@ export function CreateSplitRuleStepPage() {
                   'relative flex items-center justify-between rounded-[14px] border p-3.5 transition-colors',
                   destinationType === 'beneficiary'
                     ? 'border-[#171918] bg-white ring-1 ring-[#171918]'
-                    : 'border-[#D0D5DD] bg-white',
+                    : 'border-slate-200/80 bg-[#F9FAFB]',
                 )}
               >
                 <div className="flex items-center gap-3">
-                  <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-700">
-                    <Landmark className="size-4" />
+                  <span
+                    className={cn(
+                      'flex size-9 shrink-0 items-center justify-center rounded-xl transition-colors',
+                      destinationType === 'beneficiary'
+                        ? 'bg-[#171918] text-white'
+                        : 'bg-slate-200/70 text-slate-700',
+                    )}
+                  >
+                    <Users className="size-4" />
                   </span>
                   <div className="min-w-0">
                     <label
@@ -308,8 +335,21 @@ export function CreateSplitRuleStepPage() {
                   value="beneficiary"
                   checked={destinationType === 'beneficiary'}
                   onChange={() => setDestinationType('beneficiary')}
-                  className="relative z-10 size-4 shrink-0 accent-slate-900"
+                  className="sr-only"
                 />
+                <span
+                  aria-hidden="true"
+                  className={cn(
+                    'flex size-5 shrink-0 items-center justify-center rounded-full border-2',
+                    destinationType === 'beneficiary'
+                      ? 'border-[#171918]'
+                      : 'border-slate-300',
+                  )}
+                >
+                  {destinationType === 'beneficiary' ? (
+                    <span className="size-2.5 rounded-full bg-[#171918]" />
+                  ) : null}
+                </span>
               </div>
             </div>
           </fieldset>
@@ -349,52 +389,87 @@ export function CreateSplitRuleStepPage() {
               Allocation Method &amp; Value *
             </Label>
 
-            <div className="inline-flex gap-1 rounded-[10px] border border-slate-200/80 bg-[#F4F5F7] p-1">
-              <button
-                type="button"
-                onClick={() => {
-                  setAllocationMethod('fixed');
+            {/* Mobile Composite Method + Value Input matching Figma `Salary Partition` (`steps/746`) */}
+            <div className="flex h-[50px] w-full items-center overflow-hidden rounded-[12px] border border-[#D0D5DD] bg-white focus-within:ring-2 focus-within:ring-[#33A7F5] md:hidden">
+              <select
+                aria-label="Allocation method"
+                value={allocationMethod}
+                onChange={(event) => {
+                  setAllocationMethod(
+                    event.target.value as 'fixed' | 'percentage',
+                  );
                   setAllocationValue('');
                 }}
-                className={cn(
-                  'cursor-pointer rounded-[8px] px-3 py-1.5 text-[13px] font-medium transition-colors',
+                className="h-full border-r border-slate-200 bg-transparent px-3.5 text-[14px] font-medium text-slate-700 focus:outline-none"
+              >
+                <option value="fixed">Fixed</option>
+                <option value="percentage">Percentage</option>
+              </select>
+
+              <Input
+                aria-label="Allocation amount or percentage"
+                inputMode="decimal"
+                placeholder={
                   allocationMethod === 'fixed'
-                    ? 'bg-white text-slate-900 shadow-xs'
-                    : 'text-slate-500 hover:text-slate-800',
-                )}
-              >
-                Fix Amount (₦)
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setAllocationMethod('percentage');
-                  setAllocationValue('');
-                }}
-                className={cn(
-                  'cursor-pointer rounded-[8px] px-3 py-1.5 text-[13px] font-medium transition-colors',
-                  allocationMethod === 'percentage'
-                    ? 'bg-white text-slate-900 shadow-xs'
-                    : 'text-slate-500 hover:text-slate-800',
-                )}
-              >
-                Percentage (%)
-              </button>
+                    ? 'amount in naira'
+                    : 'percentage (e.g. 15)'
+                }
+                value={allocationValue}
+                onChange={(event) => setAllocationValue(event.target.value)}
+                className="h-full flex-1 rounded-none border-0 bg-transparent px-3.5 text-[14px] shadow-none focus-visible:ring-0"
+                required
+              />
             </div>
 
-            <Input
-              id="allocation-value"
-              inputMode="decimal"
-              placeholder={
-                allocationMethod === 'fixed'
-                  ? 'e.g ₦30,000'
-                  : 'e.g 15'
-              }
-              value={allocationValue}
-              onChange={(event) => setAllocationValue(event.target.value)}
-              className="h-[50px] rounded-[12px] border-[#D0D5DD] bg-white text-[14px] focus-visible:bg-white"
-              required
-            />
+            {/* Desktop Pill Switcher + Input (`md+`) */}
+            <div className="hidden space-y-2 md:block">
+              <div className="inline-flex gap-1 rounded-[10px] border border-slate-200/80 bg-[#F4F5F7] p-1">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setAllocationMethod('fixed');
+                    setAllocationValue('');
+                  }}
+                  className={cn(
+                    'cursor-pointer rounded-[8px] px-3 py-1.5 text-[13px] font-medium transition-colors',
+                    allocationMethod === 'fixed'
+                      ? 'bg-white text-slate-900 shadow-xs'
+                      : 'text-slate-500 hover:text-slate-800',
+                  )}
+                >
+                  Fix Amount (₦)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setAllocationMethod('percentage');
+                    setAllocationValue('');
+                  }}
+                  className={cn(
+                    'cursor-pointer rounded-[8px] px-3 py-1.5 text-[13px] font-medium transition-colors',
+                    allocationMethod === 'percentage'
+                      ? 'bg-white text-slate-900 shadow-xs'
+                      : 'text-slate-500 hover:text-slate-800',
+                  )}
+                >
+                  Percentage (%)
+                </button>
+              </div>
+
+              <Input
+                id="allocation-value"
+                inputMode="decimal"
+                placeholder={
+                  allocationMethod === 'fixed'
+                    ? 'e.g ₦30,000'
+                    : 'e.g 15'
+                }
+                value={allocationValue}
+                onChange={(event) => setAllocationValue(event.target.value)}
+                className="h-[50px] rounded-[12px] border-[#D0D5DD] bg-white text-[14px] focus-visible:bg-white"
+                required
+              />
+            </div>
           </div>
 
           {errorMessage ? (
