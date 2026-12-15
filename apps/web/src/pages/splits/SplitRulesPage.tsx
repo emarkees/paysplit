@@ -6,14 +6,20 @@ import {
   type DashboardSummaryData,
 } from '@/api/dashboard-api';
 import {
+  activateSplitRule,
+  deleteSplitRule,
   formatSplitRuleValue,
   listSplitRulesFiltered,
+  pauseSplitRule,
+  resumeSplitRule,
   type SplitRuleFilter,
   type SplitRuleItem,
 } from '@/api/split-rules-api';
+import { listInAppNotifications } from '@/api/notifications-api';
 import { DestinationSuccessModal } from '@/components/destinations/DestinationSuccessModal';
 import { AppBottomNav } from '@/components/layout/AppBottomNav';
 import { AllocationProgressCard } from '@/components/splits/AllocationProgressCard';
+import { DesktopSplitRulesView } from '@/components/splits/DesktopSplitRulesView';
 import { RunNowPreviewModal } from '@/components/splits/RunNowPreviewModal';
 import { SplitRuleFormModal } from '@/components/splits/SplitRuleFormModal';
 import { Badge } from '@/components/ui/badge';
@@ -31,8 +37,14 @@ export function SplitRulesPage() {
   const [dashboard, setDashboard] = useState<DashboardSummaryData | null>(null);
 
   const [createOpen, setCreateOpen] = useState(false);
+  const [editingRule, setEditingRule] = useState<SplitRuleItem | null>(null);
   const [runNowOpen, setRunNowOpen] = useState(false);
-  const [successOpen, setSuccessOpen] = useState(false);
+  const [successInfo, setSuccessInfo] = useState<{
+    title: string;
+    description: string;
+  } | null>(null);
+  const [hasUnreadNotifications, setHasUnreadNotifications] = useState(false);
+  const [mutatingRuleId, setMutatingRuleId] = useState<string | null>(null);
 
   const [isLoading, setIsLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -42,17 +54,20 @@ export function SplitRulesPage() {
       setIsLoading(true);
       setErrorMessage(null);
       try {
-        const [allList, filteredList, dashResult] = await Promise.all([
-          listSplitRulesFiltered('all'),
-          selectedFilter === 'all'
-            ? Promise.resolve(null)
-            : listSplitRulesFiltered(selectedFilter),
-          fetchDashboardSummary(),
-        ]);
+        const [allList, filteredList, dashResult, notifications] =
+          await Promise.all([
+            listSplitRulesFiltered('all'),
+            selectedFilter === 'all'
+              ? Promise.resolve(null)
+              : listSplitRulesFiltered(selectedFilter),
+            fetchDashboardSummary(),
+            listInAppNotifications().catch(() => []),
+          ]);
 
         setAllRules(allList);
         setVisibleRules(filteredList ?? allList);
         setDashboard(dashResult);
+        setHasUnreadNotifications(notifications.some((item) => !item.readAt));
       } catch (err) {
         setErrorMessage(
           err instanceof Error
@@ -70,9 +85,71 @@ export function SplitRulesPage() {
     void loadRulesAndSummary(filter);
   }, [filter, loadRulesAndSummary]);
 
+  async function handleToggleRuleStatus(rule: SplitRuleItem) {
+    setMutatingRuleId(rule.id);
+    setErrorMessage(null);
+    try {
+      if (rule.status === 'active') {
+        await pauseSplitRule(rule.id);
+      } else if (rule.status === 'paused') {
+        await resumeSplitRule(rule.id);
+      } else {
+        await activateSplitRule(rule.id);
+      }
+      await loadRulesAndSummary(filter);
+    } catch (err) {
+      setErrorMessage(
+        err instanceof Error
+          ? err.message
+          : 'Unable to update split rule status.',
+      );
+    } finally {
+      setMutatingRuleId(null);
+    }
+  }
+
+  async function handleDeleteRule(rule: SplitRuleItem) {
+    setMutatingRuleId(rule.id);
+    setErrorMessage(null);
+    try {
+      await deleteSplitRule(rule.id);
+      await loadRulesAndSummary(filter);
+    } catch (err) {
+      setErrorMessage(
+        err instanceof Error ? err.message : 'Unable to delete split rule.',
+      );
+    } finally {
+      setMutatingRuleId(null);
+    }
+  }
+
   return (
-    <div className="flex min-h-screen w-full justify-center bg-slate-100 sm:p-6">
-      <div className="flex min-h-screen w-full max-w-[430px] flex-col justify-between overflow-hidden bg-slate-50 sm:min-h-[820px] sm:rounded-3xl sm:border sm:border-slate-200 sm:shadow-sm">
+    <>
+      <DesktopSplitRulesView
+        allRules={allRules}
+        visibleRules={visibleRules}
+        dashboard={dashboard}
+        filter={filter}
+        onFilterChange={(nextFilter) => setFilter(nextFilter)}
+        isLoading={isLoading}
+        errorMessage={errorMessage}
+        mutatingRuleId={mutatingRuleId}
+        hasUnreadNotifications={hasUnreadNotifications}
+        onAddNewRule={() => {
+          setEditingRule(null);
+          setCreateOpen(true);
+        }}
+        onRunNowClick={() => setRunNowOpen(true)}
+        onEditRule={(rule) => {
+          setEditingRule(rule);
+          setCreateOpen(true);
+        }}
+        onToggleRuleStatus={(rule) => void handleToggleRuleStatus(rule)}
+        onDeleteRule={(rule) => void handleDeleteRule(rule)}
+      />
+
+      <div className="flex min-h-screen w-full justify-center bg-[#F7F7F7] sm:p-6 md:hidden">
+      <div className="flex min-h-screen w-full max-w-[430px] flex-col justify-between overflow-x-clip bg-[#F7F7F7] sm:min-h-[820px] sm:rounded-3xl sm:border sm:border-slate-200 sm:shadow-sm">
         <div className="flex flex-1 flex-col">
           <header className="border-b border-slate-200/70 bg-white px-5 pb-4 pt-6">
             <h1 className="text-center text-[20px] font-semibold leading-[28px] text-slate-900">
@@ -103,7 +180,7 @@ export function SplitRulesPage() {
                 <div
                   role="tablist"
                   aria-label="Filter split rules by status"
-                  className="inline-flex items-center rounded-xl border border-slate-200 bg-white p-1"
+                  className="inline-flex items-center rounded-xl border border-slate-200/80 bg-[#ECEEF2] p-1"
                 >
                   {(['all', 'active', 'paused'] as const).map((tab) => (
                     <button
@@ -115,7 +192,7 @@ export function SplitRulesPage() {
                       className={cn(
                         'rounded-lg px-2.5 py-1 text-[14px] font-medium capitalize transition-colors',
                         filter === tab
-                          ? 'bg-slate-900 text-white'
+                          ? 'bg-white text-slate-900 shadow-xs'
                           : 'text-slate-500 hover:text-slate-900',
                       )}
                     >
@@ -170,9 +247,7 @@ export function SplitRulesPage() {
                         </div>
                         <p className="mt-0.5 truncate text-[11px] text-slate-500">
                           {rule.destination?.name ?? 'Destination'} •{' '}
-                          {rule.destinationType === 'wallet'
-                            ? 'Wallet'
-                            : 'Bank Account'}
+                          {formatSplitRuleValue(rule)}
                         </p>
                       </div>
 
@@ -180,17 +255,17 @@ export function SplitRulesPage() {
                         <div className="text-right">
                           <Badge
                             className={cn(
-                              'rounded-full px-2 py-0.5 text-[10px] font-medium shadow-none',
+                              'rounded-full px-2.5 py-0.5 text-[10px] font-medium shadow-none',
                               rule.status === 'active'
-                                ? 'bg-emerald-50 text-emerald-700 hover:bg-emerald-50'
+                                ? 'bg-[#ECFDF3] text-[#12B76A] hover:bg-[#ECFDF3]'
                                 : rule.status === 'paused'
                                   ? 'bg-amber-50 text-amber-700 hover:bg-amber-50'
                                   : 'bg-slate-100 text-slate-600 hover:bg-slate-100',
                             )}
                           >
                             {rule.allocationMethod === 'fixed'
-                              ? `Fixed • ${formatSplitRuleValue(rule)}`
-                              : `Pct • ${formatSplitRuleValue(rule)}`}
+                              ? 'Fixed Amount'
+                              : 'Percentage'}
                           </Badge>
                         </div>
                         <ChevronRight className="size-4 text-slate-400" />
@@ -205,13 +280,24 @@ export function SplitRulesPage() {
 
         <AppBottomNav />
       </div>
+      </div>
 
       <SplitRuleFormModal
         open={createOpen}
-        onClose={() => setCreateOpen(false)}
-        onSaved={() => {
+        initialRule={editingRule}
+        onClose={() => {
           setCreateOpen(false);
-          setSuccessOpen(true);
+          setEditingRule(null);
+        }}
+        onSaved={(_id, isEdit) => {
+          setCreateOpen(false);
+          setEditingRule(null);
+          setSuccessInfo({
+            title: isEdit ? 'Split Rule Updated' : 'Split Rule Created',
+            description: isEdit
+              ? 'Your split rule changes have been saved.'
+              : 'Your split rule has been created successfully!',
+          });
           void loadRulesAndSummary(filter);
         }}
       />
@@ -225,11 +311,14 @@ export function SplitRulesPage() {
       />
 
       <DestinationSuccessModal
-        open={successOpen}
-        title="Split Rule Created"
-        description="Your split rule has been created successfully!"
-        onClose={() => setSuccessOpen(false)}
+        open={Boolean(successInfo)}
+        title={successInfo?.title ?? 'Split Rule Created'}
+        description={
+          successInfo?.description ??
+          'Your split rule has been created successfully!'
+        }
+        onClose={() => setSuccessInfo(null)}
       />
-    </div>
+    </>
   );
 }

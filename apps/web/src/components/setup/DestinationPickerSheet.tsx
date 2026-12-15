@@ -58,12 +58,12 @@ export function DestinationPickerSheet({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-slate-950/60 backdrop-blur-[1px] sm:items-center sm:p-4"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-slate-950/50 backdrop-blur-[5px] sm:items-center sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-label={title}
     >
-      <div className="relative w-full max-w-[430px] overflow-hidden rounded-t-3xl bg-white pb-8 shadow-xl sm:rounded-3xl">
+      <div className="relative w-full max-w-[430px] overflow-hidden rounded-t-[28px] bg-white pb-8 shadow-xl sm:rounded-3xl">
         <WaveModalHeader
           title={title}
           description={description}
@@ -98,7 +98,7 @@ export function DestinationPickerSheet({
                     {item.dotClass ? (
                       <span
                         className={cn(
-                          'size-3.5 shrink-0 rounded-full',
+                          'size-5 shrink-0 rounded-full',
                           item.dotClass,
                         )}
                       />
@@ -109,7 +109,7 @@ export function DestinationPickerSheet({
                         {item.title}
                       </p>
                       {item.subtitle ? (
-                        <p className="text-[14px] text-slate-500">
+                        <p className="text-[12px] text-slate-400">
                           {item.subtitle}
                         </p>
                       ) : null}

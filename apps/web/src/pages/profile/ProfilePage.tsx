@@ -20,6 +20,7 @@ import {
 } from '@/api/profile-api';
 import { tokenStorage } from '@/api/token-storage';
 import { DeleteAccountModal } from '@/components/profile/DeleteAccountModal';
+import { DesktopProfileSettingsView } from '@/components/profile/DesktopProfileSettingsView';
 import { ProfileSubpageShell } from '@/components/profile/ProfileSubpageShell';
 import { useAuth } from '@/context/useAuth';
 import { cn } from '@/lib/utils';
@@ -38,7 +39,7 @@ function SettingsRowLink({ to, icon, label, subtitle }: SettingsRowProps) {
       className="flex items-center justify-between gap-3 px-4 py-3.5 transition-colors hover:bg-slate-50"
     >
       <div className="flex items-center gap-3">
-        <span className="inline-flex size-8 items-center justify-center rounded-xl bg-slate-100 text-slate-600">
+        <span className="inline-flex size-8 items-center justify-center rounded-xl bg-[#EBF6FE] text-[#33A7F5]">
           {icon}
         </span>
         <div>
@@ -110,7 +111,15 @@ export function ProfilePage() {
   }
 
   return (
-    <ProfileSubpageShell title="Profile" backTo="/dashboard">
+    <>
+      <DesktopProfileSettingsView
+        biometricsEnabled={biometricsEnabled}
+        onToggleBiometrics={() => void handleToggleBiometrics()}
+        onOpenDeleteAccount={() => setDeleteModalOpen(true)}
+      />
+
+      <div className="md:hidden">
+        <ProfileSubpageShell title="Profile" backTo="/dashboard">
       <div className="space-y-5">
         {/* Identity summary card matching Figma top Profile card */}
         <div className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-2xs">
@@ -159,7 +168,7 @@ export function ProfilePage() {
                 </>
               ) : (
                 <>
-                  <Copy className="size-3.5" />
+                  <Copy className="size-3.5 text-[#33A7F5]" />
                   <span>Copy</span>
                 </>
               )}
@@ -206,7 +215,7 @@ export function ProfilePage() {
 
             <div className="flex items-center justify-between gap-3 px-4 py-3.5">
               <div className="flex items-center gap-3">
-                <span className="inline-flex size-8 items-center justify-center rounded-xl bg-slate-100 text-slate-600">
+                <span className="inline-flex size-8 items-center justify-center rounded-xl bg-[#EBF6FE] text-[#33A7F5]">
                   <ScanFace className="size-4" />
                 </span>
                 <span className="text-[14px] font-medium text-slate-900">
@@ -277,5 +286,7 @@ export function ProfilePage() {
         onAccountClosed={handleAccountClosed}
       />
     </ProfileSubpageShell>
+      </div>
+    </>
   );
 }

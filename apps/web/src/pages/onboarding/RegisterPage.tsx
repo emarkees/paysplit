@@ -119,7 +119,7 @@ export function RegisterPage() {
             <span className="md:hidden">Create Account</span>
           </h1>
           <p className="mt-1.5 text-[14px] text-[#475467]">
-            Enter your details to create your account
+            Enter your details, to create your account
           </p>
         </div>
 
@@ -132,7 +132,7 @@ export function RegisterPage() {
               <Input
                 id="register-first-name"
                 autoComplete="given-name"
-                placeholder="Enter first name"
+                placeholder="e.g. John"
                 value={firstName}
                 onChange={(event) => setFirstName(event.target.value)}
                 className="focus-visible:bg-white"
@@ -147,7 +147,7 @@ export function RegisterPage() {
               <Input
                 id="register-last-name"
                 autoComplete="family-name"
-                placeholder="Enter last name"
+                placeholder="e.g. Doe"
                 value={lastName}
                 onChange={(event) => setLastName(event.target.value)}
                 className="focus-visible:bg-white"
@@ -164,7 +164,7 @@ export function RegisterPage() {
               id="register-email"
               type="email"
               autoComplete="email"
-              placeholder="Enter your email"
+              placeholder="e.g. John@gmail.com"
               value={email}
               onChange={(event) => setEmail(event.target.value)}
               className="focus-visible:bg-white"
@@ -186,7 +186,7 @@ export function RegisterPage() {
             />
           </div>
 
-          <ul className="grid grid-cols-1 gap-1 rounded-xl bg-white/90 px-3.5 py-2.5 text-[12px] text-slate-600 md:grid-cols-2 md:border md:border-slate-200/80 md:bg-slate-50/70">
+          <ul className="grid grid-cols-1 gap-1 rounded-xl border border-slate-200/80 bg-white px-3.5 py-2.5 text-[12px] text-slate-600 md:grid-cols-2 md:bg-slate-50/70">
             {passwordChecks.map((check) => (
               <li
                 key={check.label}

@@ -69,6 +69,20 @@ export function BeneficiaryFormModal({
       return;
     }
 
+    setSelectedBankCode(initialBeneficiary?.bankCode ?? '');
+    setAccountNumber('');
+    setResolvedAccountName(initialBeneficiary?.accountName ?? null);
+    setLookupError(null);
+    setCategory(initialBeneficiary?.category ?? 'Family');
+    setNarration(initialBeneficiary?.narration ?? '');
+    setErrorMessage(null);
+  }, [initialBeneficiary, open]);
+
+  useEffect(() => {
+    if (!open) {
+      return;
+    }
+
     let active = true;
     async function loadBanks() {
       try {
@@ -221,13 +235,13 @@ export function BeneficiaryFormModal({
       aria-modal="true"
       aria-label={isEdit ? 'Edit Beneficiary' : 'Add Beneficiary'}
     >
-      <div className="relative w-full max-w-[430px] overflow-hidden rounded-t-3xl bg-white pb-8 shadow-xl sm:rounded-3xl">
+      <div className="relative w-full max-w-[430px] overflow-hidden rounded-t-3xl bg-white pb-8 shadow-xl sm:max-w-[678px] sm:rounded-[20px]">
         <WaveModalHeader
-          title={isEdit ? 'Edit Beneficiary' : 'Add Beneficiary'}
+          title={isEdit ? 'Edit Beneficiary' : 'Add Recipient/Beneficiary'}
           onClose={onClose}
         />
 
-        <form onSubmit={handleSubmit} className="space-y-4 px-6" noValidate>
+        <form onSubmit={handleSubmit} className="space-y-4 px-6 sm:px-7" noValidate>
           <div className="space-y-1.5">
             <Label htmlFor="modal-ben-bank" className="text-[14px] text-slate-700">
               Bank Name *
@@ -247,61 +261,63 @@ export function BeneficiaryFormModal({
             </select>
           </div>
 
-          <div className="space-y-1.5">
-            <Label
-              htmlFor="modal-ben-account"
-              className="text-[14px] text-slate-700"
-            >
-              Account Number (10 Digits)
-            </Label>
-            <Input
-              id="modal-ben-account"
-              inputMode="numeric"
-              maxLength={10}
-              placeholder={
-                isEdit
-                  ? `Leave blank to keep ${initialBeneficiary?.accountNumberMasked}`
-                  : '10 digits account number'
-              }
-              value={accountNumber}
-              onChange={(event) =>
-                setAccountNumber(event.target.value.replace(/\D/g, ''))
-              }
-              className="h-11 rounded-xl border-slate-200 bg-slate-50/70 text-[14px] focus-visible:bg-white"
-            />
-            {isLookingUp ? (
-              <p className="text-[14px] text-slate-500">Verifying account...</p>
-            ) : resolvedAccountName ? (
-              <p className="flex items-center gap-1.5 text-[14px] font-medium text-emerald-600">
-                <span>{resolvedAccountName}</span>
-                <CheckCircle2 className="size-3.5 fill-emerald-600 text-white" />
-              </p>
-            ) : lookupError ? (
-              <p className="text-[14px] text-red-600">{lookupError}</p>
-            ) : null}
-          </div>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div className="space-y-1.5">
+              <Label
+                htmlFor="modal-ben-account"
+                className="text-[14px] text-slate-700"
+              >
+                Account Number (10 Digits)
+              </Label>
+              <Input
+                id="modal-ben-account"
+                inputMode="numeric"
+                maxLength={10}
+                placeholder={
+                  isEdit
+                    ? `Leave blank to keep ${initialBeneficiary?.accountNumberMasked}`
+                    : 'e.g 1234567898'
+                }
+                value={accountNumber}
+                onChange={(event) =>
+                  setAccountNumber(event.target.value.replace(/\D/g, ''))
+                }
+                className="h-11 rounded-xl border-slate-200 bg-slate-50/70 text-[14px] focus-visible:bg-white"
+              />
+              {isLookingUp ? (
+                <p className="text-[13px] text-slate-500">Verifying account...</p>
+              ) : resolvedAccountName ? (
+                <p className="flex items-center gap-1.5 text-[13px] font-medium text-emerald-600">
+                  <span>{resolvedAccountName}</span>
+                  <CheckCircle2 className="size-3.5 fill-emerald-600 text-white" />
+                </p>
+              ) : lookupError ? (
+                <p className="text-[13px] text-red-600">{lookupError}</p>
+              ) : null}
+            </div>
 
-          <div className="space-y-1.5">
-            <Label
-              htmlFor="modal-ben-category"
-              className="text-[14px] text-slate-700"
-            >
-              Select Category
-            </Label>
-            <select
-              id="modal-ben-category"
-              value={category}
-              onChange={(event) =>
-                setCategory(event.target.value as BeneficiaryCategory)
-              }
-              className="flex h-11 w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3 text-[14px] text-slate-900 focus-visible:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#33A7F5]"
-            >
-              {BENEFICIARY_CATEGORIES.map((option) => (
-                <option key={option} value={option}>
-                  {option}
-                </option>
-              ))}
-            </select>
+            <div className="space-y-1.5">
+              <Label
+                htmlFor="modal-ben-category"
+                className="text-[14px] text-slate-700"
+              >
+                Select Category
+              </Label>
+              <select
+                id="modal-ben-category"
+                value={category}
+                onChange={(event) =>
+                  setCategory(event.target.value as BeneficiaryCategory)
+                }
+                className="flex h-11 w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3 text-[14px] text-slate-900 focus-visible:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#33A7F5]"
+              >
+                {BENEFICIARY_CATEGORIES.map((option) => (
+                  <option key={option} value={option}>
+                    {option}
+                  </option>
+                ))}
+              </select>
+            </div>
           </div>
 
           <div className="space-y-1.5">
@@ -309,11 +325,11 @@ export function BeneficiaryFormModal({
               htmlFor="modal-ben-narration"
               className="text-[14px] text-slate-700"
             >
-              Payment Narration (optional)
+              Payment Narration / Reference Note (optional)
             </Label>
             <Input
               id="modal-ben-narration"
-              placeholder="e.g payment for rent"
+              placeholder="e.g., payment for rent"
               value={narration}
               onChange={(event) => setNarration(event.target.value)}
               className="h-11 rounded-xl border-slate-200 bg-slate-50/70 text-[14px] focus-visible:bg-white"

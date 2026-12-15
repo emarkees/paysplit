@@ -16,7 +16,13 @@ import {
   type TransactionRecord,
   type TransactionType,
 } from '@/api/history-api';
+import { listInAppNotifications } from '@/api/notifications-api';
+import { DesktopTransactionsView } from '@/components/history/DesktopTransactionsView';
 import { StatementExportModal } from '@/components/history/StatementExportModal';
+import {
+  formatTransactionDestinationName,
+  groupByMonthSection,
+} from '@/components/history/transaction-formatters';
 import { AppBottomNav } from '@/components/layout/AppBottomNav';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -34,14 +40,6 @@ function mapTabToTxType(tab: HistoryFilterTab): TransactionType | undefined {
   return undefined;
 }
 
-function formatMonthHeading(isoDate: string): string {
-  const date = new Date(isoDate);
-  if (Number.isNaN(date.getTime())) {
-    return 'Earlier';
-  }
-  return date.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
-}
-
 function formatRowDate(isoDate: string): string {
   const date = new Date(isoDate);
   if (Number.isNaN(date.getTime())) {
@@ -52,16 +50,6 @@ function formatRowDate(isoDate: string): string {
     day: 'numeric',
     year: 'numeric',
   });
-}
-
-function formatRowTitle(tx: TransactionRecord): string {
-  if (tx.destination.startsWith('Wallet: ')) {
-    return tx.destination.slice('Wallet: '.length);
-  }
-  if (tx.destination && tx.destination !== 'External') {
-    return tx.destination;
-  }
-  return tx.description;
 }
 
 function TransactionIconBadge({ txType }: { txType: TransactionType }) {
@@ -107,6 +95,8 @@ export function HistoryPage() {
   const [transactions, setTransactions] = useState<TransactionRecord[]>([]);
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
+  const [totalEntries, setTotalEntries] = useState(0);
+  const [hasUnreadNotifications, setHasUnreadNotifications] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [isLoadingMore, setIsLoadingMore] = useState(false);
   const [exportOpen, setExportOpen] = useState(false);
@@ -122,6 +112,22 @@ export function HistoryPage() {
     };
   }, [searchInput]);
 
+  useEffect(() => {
+    let active = true;
+    listInAppNotifications()
+      .then((list) => {
+        if (active) {
+          setHasUnreadNotifications(list.some((item) => !item.readAt));
+        }
+      })
+      .catch(() => {
+        // Non-blocking notification indicator check.
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
   const fetchPage = useCallback(
     async (targetPage: number, append: boolean) => {
       setErrorMessage(null);
@@ -134,7 +140,7 @@ export function HistoryPage() {
       try {
         const result = await listTransactions({
           page: targetPage,
-          limit: 20,
+          limit: 10,
           ...(debouncedQuery ? { q: debouncedQuery } : {}),
           ...(mapTabToTxType(activeTab)
             ? { txType: mapTabToTxType(activeTab) }
@@ -146,6 +152,7 @@ export function HistoryPage() {
         );
         setPage(result.pagination.page);
         setTotalPages(Math.max(1, result.pagination.totalPages));
+        setTotalEntries(result.pagination.total);
       } catch (err) {
         setErrorMessage(
           err instanceof Error
@@ -164,18 +171,28 @@ export function HistoryPage() {
     void fetchPage(1, false);
   }, [fetchPage]);
 
-  // Group transactions cleanly by Month + Year (`January 2025`, `December 2024`).
-  const groupedByMonth = new Map<string, TransactionRecord[]>();
-  for (const tx of transactions) {
-    const label = formatMonthHeading(tx.createdAt);
-    const list = groupedByMonth.get(label) ?? [];
-    list.push(tx);
-    groupedByMonth.set(label, list);
-  }
+  const groupedEntries = groupByMonthSection(transactions);
 
   return (
-    <div className="flex min-h-screen w-full justify-center bg-slate-100 sm:p-6">
-      <div className="flex min-h-screen w-full max-w-[430px] flex-col justify-between overflow-hidden bg-slate-50 sm:min-h-[820px] sm:rounded-3xl sm:border sm:border-slate-200 sm:shadow-sm">
+    <>
+      <DesktopTransactionsView
+        transactions={transactions}
+        totalEntries={totalEntries}
+        page={page}
+        totalPages={totalPages}
+        activeTab={activeTab}
+        searchInput={searchInput}
+        isLoading={isLoading}
+        errorMessage={errorMessage}
+        hasUnreadNotifications={hasUnreadNotifications}
+        onSearchChange={setSearchInput}
+        onTabChange={setActiveTab}
+        onPageChange={(targetPage) => void fetchPage(targetPage, false)}
+        onOpenExportModal={() => setExportOpen(true)}
+      />
+
+      <div className="flex min-h-screen w-full justify-center bg-[#F7F7F7] sm:p-6 md:hidden">
+      <div className="flex min-h-screen w-full max-w-[430px] flex-col justify-between overflow-x-clip bg-[#F7F7F7] sm:min-h-[820px] sm:rounded-3xl sm:border sm:border-slate-200 sm:shadow-sm">
         <div className="flex flex-1 flex-col">
           {/* Search & Filters Header */}
           <header className="border-b border-slate-200/70 bg-white px-5 pb-4 pt-6">
@@ -274,7 +291,7 @@ export function HistoryPage() {
               </div>
             ) : (
               <div className="space-y-5">
-                {Array.from(groupedByMonth.entries()).map(([month, rows]) => (
+                {groupedEntries.map(([month, rows]) => (
                   <section key={month} className="space-y-2.5">
                     <h2 className="text-[14px] font-medium text-slate-500">
                       {month}
@@ -297,7 +314,7 @@ export function HistoryPage() {
                               <TransactionIconBadge txType={tx.txType} />
                               <div className="min-w-0">
                                 <p className="truncate text-[14px] font-semibold text-slate-900">
-                                  {formatRowTitle(tx)}
+                                  {formatTransactionDestinationName(tx)}
                                 </p>
                                 <p className="mt-0.5 text-[11px] text-slate-400">
                                   {formatRowDate(tx.createdAt)}
@@ -310,8 +327,8 @@ export function HistoryPage() {
                                 className={cn(
                                   'text-[14px] font-bold',
                                   outgoing
-                                    ? 'text-red-500'
-                                    : 'text-emerald-600',
+                                    ? 'text-[#F04438]'
+                                    : 'text-[#12B76A]',
                                 )}
                               >
                                 {outgoing ? '-' : '+'}
@@ -319,12 +336,12 @@ export function HistoryPage() {
                               </p>
                               <span
                                 className={cn(
-                                  'mt-0.5 inline-block rounded-full px-1.5 py-0.5 text-[10px] font-medium',
+                                  'mt-0.5 block text-[10px] font-medium',
                                   tx.status === 'posted'
-                                    ? 'bg-emerald-50 text-emerald-700'
+                                    ? 'text-[#12B76A]'
                                     : tx.status === 'failed'
-                                      ? 'bg-red-50 text-red-600'
-                                      : 'bg-amber-50 text-amber-700',
+                                      ? 'text-[#F04438]'
+                                      : 'text-amber-600',
                                 )}
                               >
                                 {statusLabel}
@@ -355,11 +372,12 @@ export function HistoryPage() {
 
         <AppBottomNav />
       </div>
+      </div>
 
       <StatementExportModal
         open={exportOpen}
         onClose={() => setExportOpen(false)}
       />
-    </div>
+    </>
   );
 }

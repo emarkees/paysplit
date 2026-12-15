@@ -29,7 +29,7 @@ export function AccountCreatedPage() {
   const dashboardDestination = isAuthenticated ? '/dashboard' : '/login';
 
   return (
-    <div className="relative flex min-h-screen w-full justify-center bg-slate-50 md:items-center md:p-6">
+    <div className="relative flex min-h-screen w-full justify-center bg-[#F7F7F7] md:items-center md:bg-slate-50 md:p-6">
       {/* Blurred Landing Page Backdrop on Desktop (`md+`) matching Figma Welcome Modal */}
       <div
         aria-hidden="true"
@@ -41,11 +41,11 @@ export function AccountCreatedPage() {
         <div className="absolute inset-0 bg-black/40" />
       </div>
 
-      <main className="relative z-10 flex min-h-screen w-full max-w-[430px] flex-col justify-between overflow-hidden bg-white px-6 pb-8 pt-12 md:min-h-0 md:max-w-[803px] md:rounded-[20px] md:border md:border-slate-200/70 md:px-12 md:pb-10 md:pt-12 md:shadow-[0_8px_8px_-4px_rgba(16,24,40,0.04),0_20px_24px_-4px_rgba(16,24,40,0.10)]">
+      <main className="relative z-10 flex min-h-screen w-full max-w-[430px] flex-col justify-between overflow-hidden bg-[#F7F7F7] px-6 pb-8 pt-12 md:min-h-0 md:max-w-[803px] md:rounded-[20px] md:border md:border-slate-200/70 md:bg-white md:px-12 md:pb-10 md:pt-12 md:shadow-[0_8px_8px_-4px_rgba(16,24,40,0.04),0_20px_24px_-4px_rgba(16,24,40,0.10)]">
         {/* Soft radial burst behind the confirmation badge, echoing the Figma hero */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 h-64 bg-[radial-gradient(circle_at_50%_28%,rgba(29,155,240,0.12),transparent_68%)]"
+          className="pointer-events-none absolute inset-x-0 top-0 h-72 bg-[radial-gradient(circle_at_50%_24%,rgba(51,167,245,0.14),transparent_68%),linear-gradient(to_bottom,#ffffff,rgba(247,247,247,0))] md:h-64 md:bg-[radial-gradient(circle_at_50%_28%,rgba(29,155,240,0.12),transparent_68%)]"
         />
 
         <div className="relative flex flex-col items-center">
@@ -85,7 +85,7 @@ export function AccountCreatedPage() {
               <div className="h-6 border-l border-dashed border-slate-300" />
             </div>
 
-            <div className="rounded-2xl border border-slate-200 bg-slate-50/60 p-4">
+            <div className="rounded-2xl border border-slate-200/90 bg-white p-4 shadow-xs">
               <Badge
                 variant="secondary"
                 className="gap-1 rounded-full bg-slate-200/80 px-2.5 py-0.5 text-[11px] font-semibold text-slate-600"
@@ -107,7 +107,7 @@ export function AccountCreatedPage() {
           <Button
             asChild
             variant="outline"
-            className="h-12 rounded-xl border-slate-200 text-[16px] font-semibold text-primary hover:bg-sky-50 hover:text-primary md:text-slate-700 md:hover:bg-slate-50"
+            className="h-12 rounded-xl border-slate-200 bg-white text-[16px] font-semibold text-[#33A7F5] hover:bg-sky-50 hover:text-[#33A7F5] md:text-slate-700 md:hover:bg-slate-50"
           >
             <Link to={dashboardDestination}>Go to Dashboard</Link>
           </Button>

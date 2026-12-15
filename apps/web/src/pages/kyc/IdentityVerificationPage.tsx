@@ -8,10 +8,12 @@ import {
   type KycIdType,
 } from '@/api/kyc-api';
 import { KycShell } from '@/components/kyc/KycShell';
+import { OtpCodeInput } from '@/components/onboarding/OtpCodeInput';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useAuth } from '@/context/useAuth';
+import { cn } from '@/lib/utils';
 import {
   INTERNATIONAL_ID_OPTIONS,
   NIGERIAN_ID_OPTIONS,
@@ -108,7 +110,7 @@ export function IdentityVerificationPage() {
     setIdNumber('');
     setPendingVerificationId(null);
     setChallengeMessage(null);
-    setIdType(nextMethod === 'nigeria' ? 'bvn' : 'drivers_license');
+    setIdType(nextMethod === 'nigeria' ? 'bvn' : 'passport');
   }
 
   function handleFileChange(event: ChangeEvent<HTMLInputElement>) {
@@ -240,12 +242,12 @@ export function IdentityVerificationPage() {
   return (
     <KycShell currentStep={2} backTo="/onboarding/profile">
       <div className="flex flex-1 flex-col justify-between gap-6">
-        <div className="space-y-5">
+        <div className="space-y-5 md:space-y-6">
           <div>
-            <h2 className="text-xl font-bold tracking-tight text-slate-900">
+            <h2 className="text-[20px] font-semibold tracking-tight text-[#171918] md:text-[28px] md:font-medium md:leading-tight">
               Select Verification Region
             </h2>
-            <p className="mt-1 text-[14px] leading-relaxed text-slate-500">
+            <p className="mt-1.5 text-[14px] leading-relaxed text-[#475467] md:text-[18px] md:leading-[25px]">
               Provide government identification credentials corresponding to your
               country.
             </p>
@@ -283,20 +285,14 @@ export function IdentityVerificationPage() {
                 {challengeMessage}
               </div>
 
-              <div className="space-y-1.5">
-                <Label
-                  htmlFor="kyc-challenge-code"
-                  className="text-[14px] text-slate-700"
-                >
-                  Verification Code
-                </Label>
-                <Input
-                  id="kyc-challenge-code"
-                  placeholder="Enter provider verification code"
+              <div className="space-y-2 text-center">
+                <p className="text-[16px] font-semibold text-slate-900">
+                  Verify {idType.toUpperCase()}
+                </p>
+                <OtpCodeInput
                   value={challengeCode}
-                  onChange={(event) => setChallengeCode(event.target.value)}
-                  className="h-12 rounded-xl border-slate-200 bg-slate-50/70 text-[14px] focus-visible:bg-white"
-                  required
+                  onChange={setChallengeCode}
+                  autoPasteFromClipboard
                 />
               </div>
             </form>
@@ -304,24 +300,126 @@ export function IdentityVerificationPage() {
             <form
               id="kyc-identity-form"
               onSubmit={handleIdentitySubmit}
-              className="space-y-4"
+              className="space-y-5"
               noValidate
             >
-              <div className="space-y-1.5">
-                <Label htmlFor="kyc-method" className="text-[14px] text-slate-700">
-                  Identity Verification Method
-                </Label>
-                <select
-                  id="kyc-method"
-                  value={method}
-                  onChange={(event) =>
-                    handleMethodChange(event.target.value as VerificationMethod)
-                  }
-                  className="flex h-12 w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3 text-[14px] text-slate-900 focus-visible:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#33A7F5]"
+              {/* Mobile Select Controls matching Figma `Select Verification Region` (`6165-6834`) */}
+              <div className="space-y-3.5 md:hidden">
+                <div className="space-y-1.5">
+                  <Label
+                    htmlFor="kyc-mobile-method"
+                    className="text-[14px] text-[#344054]"
+                  >
+                    Identity Verification Method
+                  </Label>
+                  <select
+                    id="kyc-mobile-method"
+                    value={method}
+                    onChange={(event) =>
+                      handleMethodChange(event.target.value as VerificationMethod)
+                    }
+                    className="flex h-[50px] w-full rounded-[12px] border border-[#D0D5DD] bg-white px-3.5 text-[14px] text-slate-900 shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#33A7F5]"
+                  >
+                    <option value="nigeria">Nigerian Identity</option>
+                    <option value="international">International Identity</option>
+                  </select>
+                </div>
+
+                <div className="space-y-1.5">
+                  <Label htmlFor="kyc-mobile-id-type" className="sr-only">
+                    Document Type
+                  </Label>
+                  <select
+                    id="kyc-mobile-id-type"
+                    value={idType}
+                    onChange={(event) => {
+                      setIdType(event.target.value as KycIdType);
+                      setErrorMessage(null);
+                    }}
+                    className="flex h-[50px] w-full rounded-[12px] border border-[#D0D5DD] bg-white px-3.5 text-[14px] text-slate-900 shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#33A7F5]"
+                  >
+                    {activeIdOptions.map((option) => (
+                      <option key={option.value} value={option.value}>
+                        {option.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              {/* Desktop Region Radio Cards matching Figma `Select Verification Region` */}
+              <div
+                role="radiogroup"
+                aria-label="Verification region"
+                className="hidden grid-cols-1 gap-3 sm:grid-cols-2 md:grid"
+              >
+                <button
+                  type="button"
+                  role="radio"
+                  aria-checked={method === 'nigeria'}
+                  onClick={() => handleMethodChange('nigeria')}
+                  className={cn(
+                    'flex cursor-pointer items-start justify-between rounded-[12px] border bg-white px-4 py-3.5 text-left transition-colors',
+                    method === 'nigeria'
+                      ? 'border-[#171918] ring-1 ring-[#171918]'
+                      : 'border-[#D0D5DD] hover:border-slate-400',
+                  )}
                 >
-                  <option value="nigeria">Nigerian Identity</option>
-                  <option value="international">International Identity</option>
-                </select>
+                  <div>
+                    <p className="text-[14px] font-medium text-[#171918]">
+                      Nigeria Identity
+                    </p>
+                    <p className="mt-0.5 text-[12px] text-[#667085]">
+                      BVN + NIN
+                    </p>
+                  </div>
+                  <span
+                    className={cn(
+                      'mt-0.5 flex size-4 shrink-0 items-center justify-center rounded-full border',
+                      method === 'nigeria'
+                        ? 'border-[#171918]'
+                        : 'border-slate-300',
+                    )}
+                  >
+                    {method === 'nigeria' ? (
+                      <span className="size-2 rounded-full bg-[#171918]" />
+                    ) : null}
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  role="radio"
+                  aria-checked={method === 'international'}
+                  onClick={() => handleMethodChange('international')}
+                  className={cn(
+                    'flex cursor-pointer items-start justify-between rounded-[12px] border bg-white px-4 py-3.5 text-left transition-colors',
+                    method === 'international'
+                      ? 'border-[#171918] ring-1 ring-[#171918]'
+                      : 'border-[#D0D5DD] hover:border-slate-400',
+                  )}
+                >
+                  <div>
+                    <p className="text-[14px] font-medium text-[#171918]">
+                      International ID
+                    </p>
+                    <p className="mt-0.5 text-[12px] text-[#667085]">
+                      Passport / Driver&apos;s License
+                    </p>
+                  </div>
+                  <span
+                    className={cn(
+                      'mt-0.5 flex size-4 shrink-0 items-center justify-center rounded-full border',
+                      method === 'international'
+                        ? 'border-[#171918]'
+                        : 'border-slate-300',
+                    )}
+                  >
+                    {method === 'international' ? (
+                      <span className="size-2 rounded-full bg-[#171918]" />
+                    ) : null}
+                  </span>
+                </button>
               </div>
 
               {isRegionMismatch ? (
@@ -343,31 +441,48 @@ export function IdentityVerificationPage() {
                 </div>
               ) : null}
 
-              <div className="space-y-1.5">
-                <Label htmlFor="kyc-id-type" className="text-[14px] text-slate-700">
-                  {method === 'nigeria' ? 'Credential Type' : 'Document Type'}
-                </Label>
-                <select
-                  id="kyc-id-type"
-                  value={idType}
-                  onChange={(event) =>
-                    setIdType(event.target.value as KycIdType)
-                  }
-                  className="flex h-12 w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3 text-[14px] text-slate-900 focus-visible:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#33A7F5]"
-                >
-                  {activeIdOptions.map((option) => (
-                    <option key={option.value} value={option.value}>
-                      {option.label}
-                    </option>
-                  ))}
-                </select>
+              {/* Desktop Segmented Pill Toggle (`Select Identity Verification Method *`) */}
+              <div className="hidden space-y-2 md:block">
+                <span className="block text-[14px] font-medium text-[#344054]">
+                  Select Identity Verification Method *
+                </span>
+                <div className="inline-flex flex-wrap gap-1 rounded-[10px] border border-slate-200/80 bg-[#F4F5F7] p-1">
+                  {activeIdOptions.map((option) => {
+                    const isSelected = idType === option.value;
+                    const displayLabel =
+                      option.value === 'bvn'
+                        ? 'Bank Verification Number (BVN)'
+                        : option.value === 'nin'
+                          ? 'National ID (NIN)'
+                          : option.label;
+
+                    return (
+                      <button
+                        key={option.value}
+                        type="button"
+                        onClick={() => {
+                          setIdType(option.value);
+                          setErrorMessage(null);
+                        }}
+                        className={cn(
+                          'cursor-pointer rounded-[8px] px-3 py-1.5 text-[13px] font-medium transition-colors',
+                          isSelected
+                            ? 'bg-white text-slate-900 shadow-xs'
+                            : 'text-slate-500 hover:text-slate-800',
+                        )}
+                      >
+                        {displayLabel}
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
 
               {method === 'nigeria' ? (
-                <div className="space-y-1.5">
+                <div className="space-y-2">
                   <Label
                     htmlFor="kyc-ng-number"
-                    className="text-[14px] text-slate-700"
+                    className="block text-[14px] font-medium text-[#344054] md:sr-only"
                   >
                     {idType.toUpperCase()}
                   </Label>
@@ -378,104 +493,124 @@ export function IdentityVerificationPage() {
                     placeholder="e.g., 22234918239"
                     value={idNumber}
                     onChange={(event) => setIdNumber(event.target.value)}
-                    className="h-12 rounded-xl border-slate-200 bg-slate-50/70 text-[14px] text-slate-900 placeholder:text-slate-400 focus-visible:bg-white"
+                    className="h-[50px] rounded-[12px] border-[#D0D5DD] bg-white text-[14px] text-slate-900 placeholder:text-slate-400 md:h-[58px]"
                     required
                   />
-                  {idType === 'bvn' ? (
-                    <p className="text-[14px] text-slate-500">
-                      Don&apos;t know your BVN?{' '}
-                      <span className="font-medium text-[#33A7F5]">
-                        Dial *565*0#
-                      </span>
-                    </p>
-                  ) : null}
+                  <p className="text-[12px] leading-relaxed text-[#667085]">
+                    {idType === 'bvn' ? (
+                      <>
+                        <span className="font-medium text-[#344054] md:hidden">
+                          Don&apos;t know your BVN?{' '}
+                        </span>
+                        <span className="hidden md:inline">Dial </span>
+                        <span className="font-medium text-[#33A7F5]">
+                          <span className="md:hidden">Dial *565*0#</span>
+                          <span className="hidden md:inline">*565*0#</span>
+                        </span>
+                        <span className="hidden md:inline">
+                          {' '}
+                          on your registered mobile number to check BVN.{' '}
+                        </span>
+                      </>
+                    ) : null}
+                    <span className="hidden md:inline">
+                      Your identifier is strictly encrypted and transmitted via
+                      secure TLS to the approved verification provider. It is
+                      never logged in plaintext.
+                    </span>
+                  </p>
                 </div>
               ) : (
                 <>
-                  <div className="space-y-1.5">
-                    <Label
-                      htmlFor="kyc-intl-number"
-                      className="text-[14px] text-slate-700"
-                    >
-                      Document Number
-                    </Label>
-                    <Input
-                      id="kyc-intl-number"
-                      placeholder="Enter document ID number"
-                      value={idNumber}
-                      onChange={(event) => setIdNumber(event.target.value)}
-                      className="h-12 rounded-xl border-slate-200 bg-slate-50/70 text-[14px] focus-visible:bg-white"
-                      required
-                    />
+                  <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                    <div className="space-y-1.5">
+                      <Label
+                        htmlFor="kyc-intl-number"
+                        className="text-[14px] text-[#344054]"
+                      >
+                        Document Number
+                      </Label>
+                      <Input
+                        id="kyc-intl-number"
+                        placeholder="Enter document ID number"
+                        value={idNumber}
+                        onChange={(event) => setIdNumber(event.target.value)}
+                        className="h-[50px] rounded-[12px] border-[#D0D5DD] bg-white text-[14px]"
+                        required
+                      />
+                    </div>
+
+                    <div className="space-y-1.5">
+                      <Label
+                        htmlFor="kyc-legal-name"
+                        className="text-[14px] text-[#344054]"
+                      >
+                        Full Legal Name
+                      </Label>
+                      <Input
+                        id="kyc-legal-name"
+                        placeholder="Full name on document"
+                        value={legalName}
+                        onChange={(event) => setLegalName(event.target.value)}
+                        className="h-[50px] rounded-[12px] border-[#D0D5DD] bg-white text-[14px]"
+                        required
+                      />
+                    </div>
+
+                    <div className="space-y-1.5">
+                      <Label htmlFor="kyc-dob" className="text-[14px] text-[#344054]">
+                        Date of Birth
+                      </Label>
+                      <Input
+                        id="kyc-dob"
+                        type="date"
+                        value={dateOfBirth}
+                        onChange={(event) => setDateOfBirth(event.target.value)}
+                        className="h-[50px] rounded-[12px] border-[#D0D5DD] bg-white text-[14px]"
+                        required
+                      />
+                    </div>
+
+                    <div className="space-y-1.5">
+                      <Label
+                        htmlFor="kyc-address"
+                        className="text-[14px] text-[#344054]"
+                      >
+                        Residential Address
+                      </Label>
+                      <Input
+                        id="kyc-address"
+                        placeholder="Street, city, postal code"
+                        value={residentialAddress}
+                        onChange={(event) =>
+                          setResidentialAddress(event.target.value)
+                        }
+                        className="h-[50px] rounded-[12px] border-[#D0D5DD] bg-white text-[14px]"
+                        required
+                      />
+                    </div>
                   </div>
 
                   <div className="space-y-1.5">
-                    <Label
-                      htmlFor="kyc-legal-name"
-                      className="text-[14px] text-slate-700"
-                    >
-                      Full Legal Name
-                    </Label>
-                    <Input
-                      id="kyc-legal-name"
-                      placeholder="Full name on document"
-                      value={legalName}
-                      onChange={(event) => setLegalName(event.target.value)}
-                      className="h-12 rounded-xl border-slate-200 bg-slate-50/70 text-[14px] focus-visible:bg-white"
-                      required
-                    />
-                  </div>
-
-                  <div className="space-y-1.5">
-                    <Label htmlFor="kyc-dob" className="text-[14px] text-slate-700">
-                      Date of Birth
-                    </Label>
-                    <Input
-                      id="kyc-dob"
-                      type="date"
-                      value={dateOfBirth}
-                      onChange={(event) => setDateOfBirth(event.target.value)}
-                      className="h-12 rounded-xl border-slate-200 bg-slate-50/70 text-[14px] focus-visible:bg-white"
-                      required
-                    />
-                  </div>
-
-                  <div className="space-y-1.5">
-                    <Label
-                      htmlFor="kyc-address"
-                      className="text-[14px] text-slate-700"
-                    >
-                      Residential Address
-                    </Label>
-                    <Input
-                      id="kyc-address"
-                      placeholder="Street, city, postal code"
-                      value={residentialAddress}
-                      onChange={(event) =>
-                        setResidentialAddress(event.target.value)
-                      }
-                      className="h-12 rounded-xl border-slate-200 bg-slate-50/70 text-[14px] focus-visible:bg-white"
-                      required
-                    />
-                  </div>
-
-                  <div className="space-y-1.5">
-                    <Label htmlFor="kyc-file-upload" className="text-[14px] text-slate-700">
-                      File Upload
+                    <Label htmlFor="kyc-file-upload" className="sr-only">
+                      Document upload
                     </Label>
                     <label
                       htmlFor="kyc-file-upload"
-                      className="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-sky-200 bg-sky-50/70 px-4 py-6 text-center transition-colors hover:bg-sky-50"
+                      className="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-[12px] border border-dashed border-[#D0D5DD] bg-white px-6 py-6 text-center transition-colors hover:border-[#33A7F5] hover:bg-sky-50/40"
                     >
-                      <span className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2 text-[14px] font-medium text-slate-700 shadow-xs">
-                        <UploadCloud className="size-4 text-[#33A7F5]" />
-                        {uploadedFileName ? 'Replace file' : 'Upload file'}
+                      <span className="flex size-10 items-center justify-center rounded-full bg-slate-100 text-slate-600">
+                        <UploadCloud className="size-5" aria-hidden="true" />
                       </span>
-                      {uploadedFileName ? (
-                        <span className="text-[14px] font-medium text-slate-700">
-                          {uploadedFileName}
-                        </span>
-                      ) : null}
+                      <span className="text-[14px] text-[#475467]">
+                        <span className="font-semibold text-[#171918]">
+                          Click to upload
+                        </span>{' '}
+                        or drag and drop
+                      </span>
+                      <span className="text-[12px] text-[#667085]">
+                        {uploadedFileName ?? 'PNG, JPG (up to 2MB)'}
+                      </span>
                       <input
                         id="kyc-file-upload"
                         type="file"
@@ -504,13 +639,28 @@ export function IdentityVerificationPage() {
           type="submit"
           form={pendingVerificationId ? 'kyc-challenge-form' : 'kyc-identity-form'}
           disabled={isSubmitting}
-          className="h-12 w-full rounded-xl bg-[#33A7F5] text-[16px] font-semibold text-white shadow-none hover:bg-[#2396e3]"
+          className="h-12 w-full rounded-[12px] bg-[#33A7F5] text-[16px] font-semibold text-white shadow-none hover:bg-[#2396e3] md:h-[60px]"
         >
-          {isSubmitting
-            ? 'Verifying...'
-            : pendingVerificationId
-              ? 'Verify Code'
-              : 'Continue'}
+          {isSubmitting ? (
+            'Verifying...'
+          ) : pendingVerificationId ? (
+            <>
+              <span className="md:hidden">Continue</span>
+              <span className="hidden md:inline">Verify Code</span>
+            </>
+          ) : method === 'nigeria' ? (
+            <>
+              <span className="md:hidden">Continue</span>
+              <span className="hidden md:inline">
+                Verify {idType.toUpperCase()}
+              </span>
+            </>
+          ) : (
+            <>
+              <span className="md:hidden">Continue</span>
+              <span className="hidden md:inline">Submit for verification</span>
+            </>
+          )}
         </Button>
       </div>
     </KycShell>

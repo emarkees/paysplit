@@ -104,7 +104,7 @@ export function CreateWalletStepPage() {
       >
         <div className="space-y-4">
           <div className="flex items-center justify-between gap-2">
-            <h2 className="text-base font-bold text-slate-900">
+            <h2 className="text-base font-bold text-slate-900 md:text-[18px]">
               Create First Wallet
             </h2>
             <Link
@@ -115,91 +115,93 @@ export function CreateWalletStepPage() {
             </Link>
           </div>
 
-          <div className="space-y-1.5">
-            <Label htmlFor="wallet-name" className="text-[14px] text-slate-700">
-              Wallet Name*
-            </Label>
-            <Input
-              id="wallet-name"
-              placeholder="e.g Children School fees"
-              value={name}
-              onChange={(event) => setName(event.target.value)}
-              className="h-12 rounded-xl border-slate-200 bg-slate-50/70 text-[14px] focus-visible:bg-white"
-              required
-            />
-          </div>
-
-          <div className="space-y-1.5">
-            <Label htmlFor="wallet-category" className="text-[14px] text-slate-700">
-              Select Category
-            </Label>
-            <select
-              id="wallet-category"
-              value={category}
-              onChange={(event) =>
-                setCategory(event.target.value as WalletCategory)
-              }
-              className="flex h-12 w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3 text-[14px] text-slate-900 focus-visible:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#33A7F5]"
-            >
-              {WALLET_CATEGORY_OPTIONS.map((option) => (
-                <option key={option} value={option}>
-                  {option}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div className="space-y-2">
-            <Label htmlFor="wallet-target" className="text-[14px] text-slate-700">
-              Budget Target Amount (₦)
-            </Label>
-            <Input
-              id="wallet-target"
-              inputMode="decimal"
-              disabled={noTargetAmount}
-              placeholder="e.g ₦1,500,000"
-              value={targetAmountNaira}
-              onChange={(event) => setTargetAmountNaira(event.target.value)}
-              className="h-12 rounded-xl border-slate-200 bg-slate-50/70 text-[14px] focus-visible:bg-white"
-            />
-
-            <label className="flex cursor-pointer items-center gap-2 text-[14px] text-slate-600">
-              <input
-                type="checkbox"
-                checked={noTargetAmount}
-                onChange={(event) => setNoTargetAmount(event.target.checked)}
-                className="size-4 rounded border-slate-300 accent-[#33A7F5]"
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+            <div className="space-y-1.5">
+              <Label htmlFor="wallet-name" className="text-[14px] text-[#344054]">
+                Wallet Name *
+              </Label>
+              <Input
+                id="wallet-name"
+                placeholder="e.g Children school fees"
+                value={name}
+                onChange={(event) => setName(event.target.value)}
+                className="h-[50px] rounded-[12px] border-[#D0D5DD] bg-white text-[14px] focus-visible:bg-white"
+                required
               />
-              <span>No Targeted Amount</span>
-            </label>
-          </div>
+            </div>
 
-          <div className="space-y-1.5">
-            <Label htmlFor="wallet-accent" className="text-[14px] text-slate-700">
-              Accent Color
-            </Label>
-            <div className="relative flex items-center">
-              <span
-                aria-hidden="true"
-                className={cn(
-                  'pointer-events-none absolute left-3.5 size-4 rounded-full',
-                  selectedColorObj?.dotClass,
-                )}
-              />
+            <div className="space-y-1.5">
+              <Label htmlFor="wallet-category" className="text-[14px] text-[#344054]">
+                Select Category
+              </Label>
               <select
-                id="wallet-accent"
-                value={accentColor}
+                id="wallet-category"
+                value={category}
                 onChange={(event) =>
-                  setAccentColor(event.target.value as AccentColorOption['id'])
+                  setCategory(event.target.value as WalletCategory)
                 }
-                className="flex h-12 w-full rounded-xl border border-slate-200 bg-slate-50/70 pl-10 pr-3 text-[14px] text-slate-900 focus-visible:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#33A7F5]"
+                className="flex h-[50px] w-full rounded-[12px] border border-[#D0D5DD] bg-white px-3.5 text-[14px] text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#33A7F5]"
               >
-                {WALLET_ACCENT_COLORS.map((color) => (
-                  <option key={color.id} value={color.id}>
-                    {color.label}
+                {WALLET_CATEGORY_OPTIONS.map((option) => (
+                  <option key={option} value={option}>
+                    {option}
                   </option>
                 ))}
               </select>
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="wallet-target" className="text-[14px] text-[#344054]">
+                Budget Target Amount (₦)
+              </Label>
+              <Input
+                id="wallet-target"
+                inputMode="decimal"
+                disabled={noTargetAmount}
+                placeholder="e.g ₦1,500,000"
+                value={targetAmountNaira}
+                onChange={(event) => setTargetAmountNaira(event.target.value)}
+                className="h-[50px] rounded-[12px] border-[#D0D5DD] bg-white text-[14px] focus-visible:bg-white"
+              />
+
+              <label className="flex cursor-pointer items-center gap-2 text-[14px] text-slate-600">
+                <input
+                  type="checkbox"
+                  checked={noTargetAmount}
+                  onChange={(event) => setNoTargetAmount(event.target.checked)}
+                  className="size-4 rounded border-slate-300 accent-[#33A7F5]"
+                />
+                <span>No Targeted Amount</span>
+              </label>
+            </div>
+
+            <div className="space-y-1.5">
+              <Label htmlFor="wallet-accent" className="text-[14px] text-[#344054]">
+                Accent Color
+              </Label>
+              <div className="relative flex items-center">
+                <span
+                  aria-hidden="true"
+                  className={cn(
+                    'pointer-events-none absolute left-3.5 size-4 rounded-full',
+                    selectedColorObj?.dotClass,
+                  )}
+                />
+                <select
+                  id="wallet-accent"
+                  value={accentColor}
+                  onChange={(event) =>
+                    setAccentColor(event.target.value as AccentColorOption['id'])
+                  }
+                  className="flex h-[50px] w-full rounded-[12px] border border-[#D0D5DD] bg-white pl-10 pr-3.5 text-[14px] text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#33A7F5]"
+                >
+                  {WALLET_ACCENT_COLORS.map((color) => (
+                    <option key={color.id} value={color.id}>
+                      {color.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
             </div>
           </div>
 
@@ -213,13 +215,23 @@ export function CreateWalletStepPage() {
           ) : null}
         </div>
 
-        <Button
-          type="submit"
-          disabled={isSubmitting}
-          className="h-12 w-full rounded-xl bg-[#33A7F5] text-[16px] font-semibold text-white shadow-none hover:bg-[#2396e3]"
-        >
-          {isSubmitting ? 'Creating Wallet...' : 'Next'}
-        </Button>
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+          <Button
+            asChild
+            variant="outline"
+            className="hidden h-12 rounded-[12px] border-[#D0D5DD] bg-white text-[16px] font-medium text-slate-700 hover:bg-slate-50 md:inline-flex md:h-[56px]"
+          >
+            <Link to="/onboarding/setup">Go Back</Link>
+          </Button>
+
+          <Button
+            type="submit"
+            disabled={isSubmitting}
+            className="h-12 w-full rounded-[12px] bg-[#33A7F5] text-[16px] font-semibold text-white shadow-none hover:bg-[#2396e3] md:h-[56px]"
+          >
+            {isSubmitting ? 'Creating Wallet...' : 'Next'}
+          </Button>
+        </div>
       </form>
     </SetupShell>
   );

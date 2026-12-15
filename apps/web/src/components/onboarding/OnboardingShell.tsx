@@ -62,7 +62,7 @@ export function OnboardingShell({
 
       <main
         className={cn(
-          'relative z-10 flex min-h-screen w-full max-w-[430px] flex-col justify-between bg-gray-200 px-6 pb-8 pt-6 md:min-h-0 md:max-w-[540px] md:rounded-[20px] md:border md:border-slate-200/70 md:bg-white md:px-10 md:pb-8 md:pt-7 md:shadow-[0_8px_8px_-4px_rgba(16,24,40,0.04),0_20px_24px_-4px_rgba(16,24,40,0.10)]',
+          'relative z-10 flex min-h-screen w-full max-w-[430px] flex-col justify-between bg-[#F7F7F7] px-6 pb-8 pt-6 md:min-h-0 md:max-w-[540px] md:rounded-[20px] md:border md:border-slate-200/70 md:bg-white md:px-10 md:pb-8 md:pt-7 md:shadow-[0_8px_8px_-4px_rgba(16,24,40,0.04),0_20px_24px_-4px_rgba(16,24,40,0.10)]',
           className,
         )}
       >

@@ -239,39 +239,56 @@ export function BiometricsLivenessPage() {
   }
 
   return (
-    <KycShell title="" backTo="/onboarding/kyc">
-      <div className="flex flex-1 flex-col items-center justify-between gap-6">
-        <div className="flex flex-1 flex-col items-center justify-center text-center">
-          <div className="relative flex h-72 w-56 items-center justify-center overflow-hidden rounded-[999px] border-2 border-dashed border-[#33A7F5] bg-slate-100 p-1.5">
-            <video
-              ref={videoRef}
-              autoPlay
-              playsInline
-              muted
-              className={
-                cameraReady && !uploadedSelfie
-                  ? 'size-full rounded-[999px] object-cover'
-                  : 'hidden'
-              }
-            />
+    <KycShell currentStep={3} title="" backTo="/onboarding/kyc">
+      <div className="flex flex-1 flex-col justify-between gap-6">
+        <div className="hidden text-left md:block">
+          <h2 className="text-[28px] font-medium leading-tight tracking-tight text-[#171918]">
+            Biometric Liveness Verification
+          </h2>
+          <p className="mt-1.5 text-[18px] leading-[25px] text-[#475467]">
+            Ensure you are in good lighting. Look directly into the camera frame.
+          </p>
+        </div>
 
-            {uploadedSelfie ? (
-              <img
-                src={uploadedSelfie}
-                alt="Selfie preview"
-                className="size-full rounded-[999px] object-cover"
+        <div className="flex flex-1 flex-col items-center justify-center text-center">
+          <div className="w-full md:flex md:min-h-[340px] md:items-center md:justify-center md:rounded-2xl md:border md:border-slate-200 md:bg-[#F4F5F7] md:p-6">
+            <div
+              className={`relative mx-auto flex h-72 w-56 items-center justify-center overflow-hidden rounded-[999px] bg-slate-100 p-1.5 md:size-64 ${
+                cameraReady || uploadedSelfie
+                  ? 'border-[3px] border-[#16A34A]'
+                  : 'border-2 border-dashed border-[#33A7F5]'
+              }`}
+            >
+              <video
+                ref={videoRef}
+                autoPlay
+                playsInline
+                muted
+                className={
+                  cameraReady && !uploadedSelfie
+                    ? 'size-full rounded-[999px] object-cover'
+                    : 'hidden'
+                }
               />
-            ) : !cameraReady ? (
-              <div className="flex size-full flex-col items-center justify-center gap-2 rounded-[999px] bg-gradient-to-b from-slate-100 to-slate-200/80 px-4 text-slate-500">
-                <UserRound className="size-16 text-slate-400" />
-                <span className="inline-flex items-center gap-1 text-[11px] text-slate-500">
-                  <Camera className="size-3.5 text-[#33A7F5]" />
-                  {cameraUnavailable
-                    ? 'Camera unavailable — upload selfie below'
-                    : 'Initializing camera...'}
-                </span>
-              </div>
-            ) : null}
+
+              {uploadedSelfie ? (
+                <img
+                  src={uploadedSelfie}
+                  alt="Selfie preview"
+                  className="size-full rounded-[999px] object-cover"
+                />
+              ) : !cameraReady ? (
+                <div className="flex size-full flex-col items-center justify-center gap-2 rounded-[999px] bg-gradient-to-b from-slate-100 to-slate-200/80 px-4 text-slate-500">
+                  <UserRound className="size-16 text-slate-400" />
+                  <span className="inline-flex items-center gap-1 text-[11px] text-slate-500">
+                    <Camera className="size-3.5 text-[#33A7F5]" />
+                    {cameraUnavailable
+                      ? 'Camera unavailable — upload selfie below'
+                      : 'Initializing camera...'}
+                  </span>
+                </div>
+              ) : null}
+            </div>
           </div>
 
           <input
@@ -284,10 +301,14 @@ export function BiometricsLivenessPage() {
             className="sr-only"
           />
 
-          <h2 className="mt-7 text-xl font-bold tracking-tight text-slate-900">
+          <p className="mt-4 hidden text-[14px] font-medium text-[#171918] md:block">
+            Position your face inside the oval
+          </p>
+
+          <h2 className="mt-7 text-xl font-bold tracking-tight text-slate-900 md:hidden">
             Checking your Face
           </h2>
-          <p className="mt-1.5 max-w-xs text-[14px] leading-relaxed text-slate-500">
+          <p className="mt-1.5 max-w-xs text-[14px] leading-relaxed text-slate-500 md:hidden">
             Keep your face within the frame and follow the instructions.
           </p>
         </div>
@@ -306,7 +327,7 @@ export function BiometricsLivenessPage() {
             type="button"
             disabled={isSubmitting}
             onClick={handleTakeShot}
-            className="h-12 w-full rounded-xl bg-[#33A7F5] text-[16px] font-semibold text-white shadow-none hover:bg-[#2396e3]"
+            className="h-12 w-full rounded-[12px] bg-[#33A7F5] text-[16px] font-semibold text-white shadow-none hover:bg-[#2396e3] md:h-[60px]"
           >
             {isSubmitting
               ? 'Verifying Face...'
@@ -320,7 +341,7 @@ export function BiometricsLivenessPage() {
             variant="outline"
             disabled={isSubmitting}
             onClick={() => fileInputRef.current?.click()}
-            className="h-11 w-full rounded-xl border-slate-200 bg-white text-[16px] font-medium text-slate-700 hover:bg-slate-50"
+            className="h-11 w-full rounded-[12px] border-slate-200 bg-white text-[16px] font-medium text-slate-700 hover:bg-slate-50"
           >
             <Upload className="mr-2 size-4" />
             {uploadedSelfie ? 'Choose Different Selfie' : 'Upload Selfie Photo'}

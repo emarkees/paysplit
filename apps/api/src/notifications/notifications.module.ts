@@ -5,6 +5,7 @@ import { EMAIL_PROVIDER } from './email.port';
 import { NotificationsController } from './notifications.controller';
 import { NotificationsService } from './notifications.service';
 import { ResendEmailAdapter } from './resend-email.adapter';
+import { ZeptoMailEmailAdapter } from './zeptomail-email.adapter';
 
 @Global()
 @Module({
@@ -12,16 +13,29 @@ import { ResendEmailAdapter } from './resend-email.adapter';
   providers: [
     ConsoleEmailAdapter,
     ResendEmailAdapter,
+    ZeptoMailEmailAdapter,
     {
       provide: EMAIL_PROVIDER,
-      inject: [ConfigService, ConsoleEmailAdapter, ResendEmailAdapter],
+      inject: [
+        ConfigService,
+        ConsoleEmailAdapter,
+        ResendEmailAdapter,
+        ZeptoMailEmailAdapter,
+      ],
       useFactory: (
         configService: ConfigService,
         consoleAdapter: ConsoleEmailAdapter,
         resendAdapter: ResendEmailAdapter,
+        zeptoMailAdapter: ZeptoMailEmailAdapter,
       ) => {
         const provider = configService.get<string>('EMAIL_PROVIDER', 'console');
-        return provider === 'resend' ? resendAdapter : consoleAdapter;
+        if (provider === 'resend') {
+          return resendAdapter;
+        }
+        if (provider === 'zeptomail') {
+          return zeptoMailAdapter;
+        }
+        return consoleAdapter;
       },
     },
     NotificationsService,

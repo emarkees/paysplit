@@ -7,6 +7,10 @@ interface SalaryPartitionCardProps {
   beneficiariesTotalMinor: bigint;
   remainderMinor: bigint;
   salaryReceivedMinor: bigint;
+  /** Desktop dashboard places the card header inside the white bordered container. */
+  headerInsideCard?: boolean;
+  /** Optional custom action link label (`See rules`, `Edit rule`). */
+  headerActionLabel?: string;
 }
 
 function polarToCartesian(
@@ -45,6 +49,8 @@ export function SalaryPartitionCard({
   beneficiariesTotalMinor,
   remainderMinor,
   salaryReceivedMinor,
+  headerInsideCard = false,
+  headerActionLabel,
 }: SalaryPartitionCardProps) {
   const denominator =
     salaryReceivedMinor > 0n
@@ -92,22 +98,35 @@ export function SalaryPartitionCard({
   const rightEnd = 402;
   const rightActiveEnd = rightStart + (rightEnd - rightStart) * beneficiaryProgress;
 
-  return (
-    <section className="space-y-2.5">
-      <div className="flex items-center justify-between px-0.5">
-        <h2 className="text-[14px] font-semibold text-slate-900">
-          Salary Partition
-        </h2>
-        <Link
-          to="/split-rules"
-          className="inline-flex items-center gap-0.5 text-[14px] font-medium text-[#33A7F5] underline underline-offset-2"
-        >
-          <span>See Rules</span>
-          <ChevronRight className="size-3.5" />
-        </Link>
-      </div>
+  const headerRow = (
+    <div className="flex items-center justify-between px-0.5">
+      <h2 className="text-[14px] font-semibold text-slate-900 md:text-[15px]">
+        Salary Partition
+      </h2>
+      <Link
+        to="/split-rules"
+        className="inline-flex items-center gap-0.5 text-[14px] font-medium text-[#33A7F5] hover:underline"
+      >
+        <span>
+          {headerActionLabel ?? (headerInsideCard ? 'See rules' : 'See Rules')}
+        </span>
+        <ChevronRight className="size-3.5" />
+      </Link>
+    </div>
+  );
 
-      <div className="rounded-3xl border border-slate-200/80 bg-white px-5 pb-5 pt-4 shadow-xs">
+  return (
+    <section className={headerInsideCard ? 'h-full' : 'space-y-2.5'}>
+      {!headerInsideCard ? headerRow : null}
+
+      <div
+        className={
+          headerInsideCard
+            ? 'flex h-full flex-col justify-between rounded-[20px] border border-[#EAECF0] bg-white p-5 shadow-xs'
+            : 'rounded-3xl border border-slate-200/80 bg-white px-5 pb-5 pt-4 shadow-xs'
+        }
+      >
+        {headerInsideCard ? headerRow : null}
         <div className="flex flex-col items-center">
           <div className="relative flex h-[176px] w-[200px] items-center justify-center">
             <svg className="size-full" viewBox="0 0 200 180" aria-hidden="true">
@@ -175,13 +194,21 @@ export function SalaryPartitionCard({
 
             <div className="absolute inset-0 flex flex-col items-center justify-center px-6 pt-1 text-center">
               <span className="max-w-[92px] text-[10px] font-medium leading-tight text-slate-700">
-                Spend Account Remainder
+                {headerInsideCard ? 'Salary Remaining' : 'Spend Account Remainder'}
               </span>
               <span className="mt-1 text-[20px] font-bold tracking-tight text-slate-950">
                 {formatMinorNaira(remainderMinor)}
               </span>
-              <span className="mt-0.5 text-[10px] font-medium text-slate-500">
-                {leftPercent}% Left for Living
+              <span
+                className={
+                  headerInsideCard
+                    ? 'mt-0.5 text-[11px] font-medium text-[#12B76A]'
+                    : 'mt-0.5 text-[10px] font-medium text-slate-500'
+                }
+              >
+                {headerInsideCard
+                  ? `${leftPercent}% Left`
+                  : `${leftPercent}% Left for Living`}
               </span>
             </div>
           </div>
