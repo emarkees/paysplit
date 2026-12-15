@@ -19,8 +19,8 @@ export function ProfileSubpageShell({
   const navigate = useNavigate();
 
   return (
-    <div className="flex min-h-screen w-full justify-center bg-slate-100 sm:p-6">
-      <main className="flex min-h-screen w-full max-w-[430px] flex-col bg-slate-50 px-5 pb-8 pt-6 sm:min-h-[820px] sm:rounded-3xl sm:border sm:border-slate-200 sm:shadow-sm">
+    <div className="flex min-h-screen w-full justify-center bg-[#F7F7F7] sm:p-6">
+      <main className="flex min-h-screen w-full max-w-[430px] flex-col bg-[#F7F7F7] px-5 pb-8 pt-6 sm:min-h-[820px] sm:rounded-3xl sm:border sm:border-slate-200 sm:bg-white sm:shadow-sm">
         <header className="flex items-center justify-between gap-3">
           <button
             type="button"

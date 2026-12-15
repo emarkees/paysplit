@@ -93,3 +93,30 @@ export function getLedgerStatusBadgeClass(status: TransactionStatus): string {
   }
   return 'bg-amber-50 text-amber-700';
 }
+
+/**
+ * Formats a month section heading (e.g. `January`) or `Earlier` for mobile ledger feeds.
+ */
+export function formatMonthSectionHeading(isoDate: string): string {
+  const date = new Date(isoDate);
+  if (Number.isNaN(date.getTime())) {
+    return 'Earlier';
+  }
+  return date.toLocaleDateString('en-US', { month: 'long' });
+}
+
+/**
+ * Groups chronologically ordered records under month section labels while preserving order.
+ */
+export function groupByMonthSection<T extends { createdAt: string }>(
+  items: readonly T[],
+): Array<[string, T[]]> {
+  const grouped = new Map<string, T[]>();
+  for (const item of items) {
+    const label = formatMonthSectionHeading(item.createdAt);
+    const bucket = grouped.get(label) ?? [];
+    bucket.push(item);
+    grouped.set(label, bucket);
+  }
+  return Array.from(grouped.entries());
+}

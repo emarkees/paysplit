@@ -89,6 +89,7 @@ export function HomepagePage() {
   const [rulesCount, setRulesCount] = useState(0);
   const [beneficiariesCount, setBeneficiariesCount] = useState(0);
   const [hideBalance, setHideBalance] = useState(false);
+  const [mobileKpiIndex, setMobileKpiIndex] = useState(0);
 
   const [setupModalOpen, setSetupModalOpen] = useState(false);
   const [accountModalOpen, setAccountModalOpen] = useState(false);
@@ -206,11 +207,11 @@ export function HomepagePage() {
       </div>
 
       {/* Mobile PWA Dashboard (`< md`) */}
-      <div className="flex min-h-screen w-full justify-center bg-slate-100 md:hidden">
-        <div className="flex min-h-screen w-full max-w-[430px] flex-col justify-between overflow-hidden bg-slate-50">
+      <div className="flex min-h-screen w-full justify-center bg-[#F7F7F7] md:hidden">
+        <div className="flex min-h-screen w-full max-w-[430px] flex-col justify-between overflow-x-clip bg-[#F7F7F7]">
         <div className="flex-1 pb-6">
           {/* Top Hero Section matching Figma Frame 2147228524 (`390x372`) */}
-          <section className="relative overflow-hidden bg-[linear-gradient(180deg,#000000_0%,#121212_100%)] px-5 pb-7 pt-6 text-white">
+          <section className="relative overflow-hidden bg-[linear-gradient(180deg,#000000_0%,#121212_100%)] px-5 pb-16 pt-6 text-white">
             {/* Soft #33A7F5 radial glow accents from Figma Colors panel */}
             <div
               aria-hidden="true"
@@ -288,51 +289,166 @@ export function HomepagePage() {
               </Link>
             ) : null}
 
-            {/* White Salary Account Balance Card */}
-            <div className="relative z-10 mt-4 rounded-2xl bg-white p-4 text-slate-900 shadow-sm">
-              <div className="flex items-center justify-between">
-                <span className="text-[14px] font-medium text-slate-500">
+          </section>
+
+          {/* 4-Card Horizontal KPI Carousel overlapping the dark header boundary matching Figma Mobile Homepage */}
+          <div className="relative z-10 -mt-11 px-5">
+            <div
+              onScroll={(event) => {
+                const el = event.currentTarget;
+                const idx = Math.round(
+                  el.scrollLeft / Math.max(1, el.clientWidth * 0.85),
+                );
+                setMobileKpiIndex(Math.min(3, Math.max(0, idx)));
+              }}
+              className="flex snap-x snap-mandatory gap-3 overflow-x-auto pb-1"
+            >
+              {/* Slide 1: Salary Account Balance */}
+              <div className="w-[92%] shrink-0 snap-center rounded-2xl border border-[#E6F1FB] bg-white p-4 text-slate-900 shadow-sm">
+                <span className="block text-[13px] font-medium text-slate-500">
                   Salary Account Balance
                 </span>
-                <button
-                  type="button"
-                  onClick={() => setHideBalance((prev) => !prev)}
-                  aria-label={hideBalance ? 'Show balance' : 'Hide balance'}
-                  className="inline-flex size-7 items-center justify-center rounded-full text-slate-500 hover:bg-slate-100"
-                >
-                  {hideBalance ? (
-                    <EyeOff className="size-4" />
-                  ) : (
-                    <Eye className="size-4" />
-                  )}
-                </button>
+
+                <div className="mt-1 flex items-center gap-2">
+                  <p className="text-2xl font-bold tracking-tight text-slate-900 tabular-nums">
+                    {hideBalance
+                      ? '₦••••••'
+                      : formatMinorNaira(
+                        dashboard?.summary.salaryRemainingMinor ?? '0',
+                      )}
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => setHideBalance((prev) => !prev)}
+                    aria-label={hideBalance ? 'Show balance' : 'Hide balance'}
+                    className="inline-flex size-7 items-center justify-center rounded-full text-slate-500 hover:bg-slate-100"
+                  >
+                    {hideBalance ? (
+                      <EyeOff className="size-4" />
+                    ) : (
+                      <Eye className="size-4" />
+                    )}
+                  </button>
+                </div>
+
+                <div className="mt-2.5 flex items-center justify-between border-t border-slate-100 pt-2.5 text-[11px]">
+                  <span className="text-slate-500">
+                    {dashboard?.salaryAccount
+                      ? `${maskAccountDigits(dashboard.salaryAccount.accountNumber)} ${dashboard.salaryAccount.accountName}`
+                      : 'Dedicated salary account not active'}
+                  </span>
+
+                  <button
+                    type="button"
+                    onClick={() => setAccountModalOpen(true)}
+                    className="font-semibold text-[#33A7F5] hover:underline"
+                  >
+                    View Account Details
+                  </button>
+                </div>
               </div>
 
-              <p className="mt-1 text-2xl font-bold tracking-tight text-slate-900">
-                {hideBalance
-                  ? '₦••••••'
-                  : formatMinorNaira(
-                    dashboard?.summary.salaryRemainingMinor ?? '0',
+              {/* Slide 2: Split Allocation */}
+              <Link
+                to="/split-rules"
+                className="flex w-[92%] shrink-0 snap-center flex-col justify-between rounded-2xl border border-[#E6F1FB] bg-gradient-to-br from-[#F4FAFF] to-white p-4 text-slate-900 shadow-sm"
+              >
+                <div className="flex items-center justify-between text-[13px] font-medium text-slate-500">
+                  <span>Split Allocation</span>
+                  <ChevronRight className="size-4 text-slate-400" />
+                </div>
+                <p className="mt-1 text-2xl font-bold tracking-tight text-slate-900 tabular-nums">
+                  {formatMinorNaira(
+                    dashboard?.summary.totalAllocatedMinor ?? '0',
                   )}
-              </p>
+                </p>
+                <div className="mt-2.5 flex items-center justify-between border-t border-slate-100 pt-2.5 text-[11px]">
+                  <span className="text-slate-500">
+                    {rulesCount} {rulesCount === 1 ? 'Split' : 'Splits'} running
+                  </span>
+                  <span className="font-semibold text-[#12B76A]">
+                    {salaryReceivedMinor > 0n
+                      ? `${Math.min(100, Math.round((Number(BigInt(dashboard?.summary.totalAllocatedMinor ?? '0')) / Number(salaryReceivedMinor)) * 100))}% of Salary`
+                      : '0% of Salary'}
+                  </span>
+                </div>
+              </Link>
 
-              <div className="mt-2.5 flex items-center justify-between border-t border-slate-100 pt-2.5 text-[11px]">
-                <span className="text-slate-500">
-                  {dashboard?.salaryAccount
-                    ? `${maskAccountDigits(dashboard.salaryAccount.accountNumber)} ${dashboard.salaryAccount.accountName}`
-                    : 'Dedicated salary account not active'}
-                </span>
+              {/* Slide 3: Total in Wallets */}
+              <Link
+                to="/destinations?tab=wallet"
+                className="flex w-[92%] shrink-0 snap-center flex-col justify-between rounded-2xl border border-[#E6F1FB] bg-white p-4 text-slate-900 shadow-sm"
+              >
+                <div className="flex items-center justify-between text-[13px] font-medium text-slate-500">
+                  <span>Total in Wallets</span>
+                  <ChevronRight className="size-4 text-slate-400" />
+                </div>
+                <p className="mt-1 text-2xl font-bold tracking-tight text-slate-900 tabular-nums">
+                  {formatMinorNaira(
+                    dashboard?.summary.totalWalletBalanceMinor ?? '0',
+                  )}
+                </p>
+                <div className="mt-2.5 flex items-center justify-between border-t border-slate-100 pt-2.5 text-[11px]">
+                  <span className="text-slate-500">Active wallets</span>
+                  <span className="font-semibold text-slate-800">
+                    {dashboard?.wallets.length ?? 0} Target{' '}
+                    {(dashboard?.wallets.length ?? 0) === 1
+                      ? 'wallet'
+                      : 'wallets'}
+                  </span>
+                </div>
+              </Link>
 
-                <button
-                  type="button"
-                  onClick={() => setAccountModalOpen(true)}
-                  className="font-semibold text-[#33A7F5] hover:underline"
-                >
-                  View Account Details
-                </button>
-              </div>
+              {/* Slide 4: Expected Next Split Run */}
+              <Link
+                to="/analytics"
+                className="flex w-[92%] shrink-0 snap-center flex-col justify-between rounded-2xl border border-[#E6F1FB] bg-white p-4 text-slate-900 shadow-sm"
+              >
+                <div className="flex items-center justify-between text-[13px] font-medium text-slate-500">
+                  <span>Expected Next Split Run</span>
+                  <ChevronRight className="size-4 text-slate-400" />
+                </div>
+                <p className="mt-1 text-2xl font-bold tracking-tight text-slate-900">
+                  {dashboard?.schedule.nextExpectedSplitDate
+                    ? new Date(
+                      dashboard.schedule.nextExpectedSplitDate,
+                    ).toLocaleDateString('en-US', {
+                      month: 'short',
+                      day: 'numeric',
+                      year: 'numeric',
+                    })
+                    : '-'}
+                </p>
+                <div className="mt-2.5 flex items-center justify-between border-t border-slate-100 pt-2.5 text-[11px]">
+                  <span className="text-slate-500">Fund Status:</span>
+                  <span
+                    className={
+                      dashboard?.schedule.salaryStatusForPeriod === 'received'
+                        ? 'rounded-full bg-[#ECFDF3] px-2 py-0.5 font-medium text-[#12B76A]'
+                        : 'rounded-full bg-[#FEF3F2] px-2 py-0.5 font-medium text-[#F04438]'
+                    }
+                  >
+                    {dashboard?.schedule.salaryStatusForPeriod === 'received'
+                      ? 'Ready'
+                      : 'Unavailable'}
+                  </span>
+                </div>
+              </Link>
             </div>
-          </section>
+
+            <div className="mt-2 flex justify-center gap-1">
+              {[0, 1, 2, 3].map((dotIdx) => (
+                <span
+                  key={dotIdx}
+                  className={
+                    dotIdx === mobileKpiIndex
+                      ? 'h-1 w-6 rounded-full bg-slate-900 transition-all'
+                      : 'h-1 w-2.5 rounded-full bg-slate-300 transition-all'
+                  }
+                />
+              ))}
+            </div>
+          </div>
 
           <div className="space-y-4 px-5 pt-4">
             {state.setupCompletedMessage ? (
@@ -358,15 +474,15 @@ export function HomepagePage() {
               <button
                 type="button"
                 onClick={() => setSetupModalOpen(true)}
-                className="flex w-full items-center justify-between gap-3 rounded-2xl border border-sky-200 bg-white p-4 text-left shadow-xs transition-colors hover:bg-sky-50/40"
+                className="flex w-full items-center justify-between gap-3 rounded-2xl border border-[#CBE6FB] bg-[#F4FAFF] p-4 text-left shadow-xs transition-colors hover:bg-sky-50"
               >
                 <div className="flex items-start gap-3">
-                  <span className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-xl bg-sky-50 text-[#33A7F5]">
+                  <span className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-xl bg-white text-[#33A7F5] shadow-2xs">
                     <ShieldCheck className="size-4" />
                   </span>
                   <div>
                     <p className="text-[14px] font-bold text-[#33A7F5]">
-                      Complete Onboarding ({setupPercent}%)
+                      Complete Onboarding
                     </p>
                     <p className="mt-0.5 text-[11px] leading-relaxed text-slate-600">
                       {!kycApproved
@@ -375,7 +491,7 @@ export function HomepagePage() {
                     </p>
                   </div>
                 </div>
-                <ChevronRight className="size-4 shrink-0 text-slate-400" />
+                <ChevronRight className="size-4 shrink-0 text-[#33A7F5]" />
               </button>
             ) : null}
 

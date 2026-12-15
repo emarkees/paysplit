@@ -39,7 +39,7 @@ function SettingsRowLink({ to, icon, label, subtitle }: SettingsRowProps) {
       className="flex items-center justify-between gap-3 px-4 py-3.5 transition-colors hover:bg-slate-50"
     >
       <div className="flex items-center gap-3">
-        <span className="inline-flex size-8 items-center justify-center rounded-xl bg-slate-100 text-slate-600">
+        <span className="inline-flex size-8 items-center justify-center rounded-xl bg-[#EBF6FE] text-[#33A7F5]">
           {icon}
         </span>
         <div>
@@ -168,7 +168,7 @@ export function ProfilePage() {
                 </>
               ) : (
                 <>
-                  <Copy className="size-3.5" />
+                  <Copy className="size-3.5 text-[#33A7F5]" />
                   <span>Copy</span>
                 </>
               )}
@@ -215,7 +215,7 @@ export function ProfilePage() {
 
             <div className="flex items-center justify-between gap-3 px-4 py-3.5">
               <div className="flex items-center gap-3">
-                <span className="inline-flex size-8 items-center justify-center rounded-xl bg-slate-100 text-slate-600">
+                <span className="inline-flex size-8 items-center justify-center rounded-xl bg-[#EBF6FE] text-[#33A7F5]">
                   <ScanFace className="size-4" />
                 </span>
                 <span className="text-[14px] font-medium text-slate-900">
