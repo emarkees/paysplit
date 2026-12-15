@@ -33,6 +33,17 @@ describe('validateEnv', () => {
     );
     expect(resendParsed.DOJAH_PUBLIC_KEY).toBe('prod_pk_example');
     expect(resendParsed.DOJAH_FACE_MATCH_THRESHOLD).toBe(80);
+    expect(resendParsed.ZEPTOMAIL_API_URL).toBe(
+      'https://api.zeptomail.com/v1.1/email',
+    );
+
+    const zeptoParsed = validateEnv({
+      ...validEnv,
+      EMAIL_PROVIDER: 'zeptomail',
+      ZEPTOMAIL_TOKEN: 'zepto_test_token',
+    });
+    expect(zeptoParsed.EMAIL_PROVIDER).toBe('zeptomail');
+    expect(zeptoParsed.ZEPTOMAIL_TOKEN).toBe('zepto_test_token');
   });
 
   it('fails fast when required secrets or encryption key are invalid', () => {
