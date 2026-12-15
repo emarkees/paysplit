@@ -16,7 +16,7 @@ export default defineConfig({
         short_name: 'PaySplit',
         description:
           'Automatically route confirmed salary into goal Wallets and Beneficiaries.',
-        theme_color: '#0f172a',
+        theme_color: '#33A7F5',
         background_color: '#ffffff',
         display: 'standalone',
         start_url: '/',
