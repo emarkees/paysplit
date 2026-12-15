@@ -1,6 +1,8 @@
 import type { ReactNode } from 'react';
 import { ArrowLeft } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import { WebTopNav } from '@/components/layout/WebTopNav';
+import { WaveModalHeader } from '@/components/ui/WaveModalHeader';
 import {
   SetupProgressBar,
   type SetupStepNumber,
@@ -12,9 +14,48 @@ interface SetupShellProps {
   backTo?: string;
 }
 
+function DesktopDashboardBackdrop() {
+  return (
+    <div
+      aria-hidden="true"
+      className="pointer-events-none fixed inset-0 hidden select-none overflow-hidden bg-[#FBFDFF] md:block"
+    >
+      <WebTopNav activeTab="dashboard" />
+      <div className="bg-gradient-to-br from-[#06111c] via-[#071829] to-[#0a1d30] px-9 pb-20 pt-10 text-white">
+        <div className="mx-auto max-w-[1440px]">
+          <p className="text-[28px] font-semibold">Good Afternoon</p>
+          <p className="mt-1 text-[14px] text-slate-300">
+            Configure your salary automation rules
+          </p>
+        </div>
+      </div>
+      <div className="mx-auto -mt-12 grid max-w-[1440px] grid-cols-4 gap-4 px-9">
+        {['Salary Account Balance', 'Split Allocation', 'Total in Vaults', 'Next Split Run'].map(
+          (title) => (
+            <div
+              key={title}
+              className="h-28 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs"
+            >
+              <p className="text-[13px] text-slate-500">{title}</p>
+              <div className="mt-3 h-6 w-28 rounded-md bg-slate-100" />
+            </div>
+          ),
+        )}
+      </div>
+      <div className="mx-auto mt-5 grid max-w-[1440px] grid-cols-[1.6fr_1fr] gap-4 px-9">
+        <div className="h-72 rounded-2xl border border-slate-200 bg-white p-6" />
+        <div className="h-72 rounded-2xl border border-slate-200 bg-white p-6" />
+      </div>
+      <div className="absolute inset-0 bg-black/45 backdrop-blur-[2px]" />
+    </div>
+  );
+}
+
 /**
- * Mobile-first PWA container shared by all four Setup Checklist screens
- * ("Configure your Salary Partitions").
+ * Responsive container shared by all four Setup Checklist screens
+ * ("Configure your Salary Partitions"):
+ * - Mobile (`< md`): single-column card with back arrow & compact `SetupProgressBar`.
+ * - Desktop (`md+`): centered `678px` modal wizard with wave header and 4-icon stepper over dimmed Dashboard.
  */
 export function SetupShell({
   children,
@@ -32,9 +73,12 @@ export function SetupShell({
   }
 
   return (
-    <div className="flex min-h-screen w-full justify-center bg-slate-50 sm:items-center sm:p-6">
-      <main className="flex min-h-screen w-full max-w-[430px] flex-col bg-white px-6 pb-8 pt-6 sm:min-h-[780px] sm:rounded-3xl sm:border sm:border-slate-200/80 sm:shadow-sm">
-        <header className="space-y-4">
+    <div className="relative flex min-h-screen w-full justify-center bg-slate-50 md:items-center md:p-6">
+      <DesktopDashboardBackdrop />
+
+      <main className="relative z-10 flex min-h-screen w-full max-w-[430px] flex-col bg-white px-6 pb-8 pt-6 md:min-h-0 md:max-w-[678px] md:overflow-hidden md:rounded-[20px] md:border md:border-slate-200/70 md:p-0 md:shadow-[0_8px_8px_-4px_rgba(16,24,40,0.04),0_20px_24px_-4px_rgba(16,24,40,0.10)]">
+        {/* Mobile Header (`< md`) */}
+        <header className="space-y-4 md:hidden">
           <div className="flex items-center">
             <button
               type="button"
@@ -55,10 +99,24 @@ export function SetupShell({
             </p>
           </div>
 
-          <SetupProgressBar currentStep={currentStep} />
+          <SetupProgressBar currentStep={currentStep} variant="mobile" />
         </header>
 
-        <div className="mt-6 flex flex-1 flex-col">{children}</div>
+        {/* Desktop Wave Header + Horizontal Icon Stepper (`md+`) */}
+        <header className="hidden md:block">
+          <WaveModalHeader
+            title="Configure your Salary Partitions"
+            description="Complete 4 steps to activate automated payroll distribution."
+            onClose={() => navigate('/dashboard')}
+          />
+          <div className="px-8 pb-4">
+            <SetupProgressBar currentStep={currentStep} variant="desktop" />
+          </div>
+        </header>
+
+        <div className="mt-6 flex flex-1 flex-col md:mt-0 md:px-8 md:pb-8 md:pt-2">
+          {children}
+        </div>
       </main>
     </div>
   );

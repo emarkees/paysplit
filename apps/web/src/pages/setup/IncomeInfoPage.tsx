@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { updateExpectedSalaryDate } from '@/api/setup-api';
 import { SetupShell } from '@/components/setup/SetupShell';
 import { Button } from '@/components/ui/button';
@@ -80,12 +80,12 @@ export function IncomeInfoPage() {
         noValidate
       >
         <div className="space-y-4">
-          <h2 className="text-base font-bold text-slate-900">
+          <h2 className="text-base font-bold text-slate-900 md:text-[18px]">
             Salary Income Source
           </h2>
 
           <div className="space-y-1.5">
-            <Label htmlFor="income-employer" className="text-[14px] text-slate-700">
+            <Label htmlFor="income-employer" className="text-[14px] text-[#344054]">
               Employer
             </Label>
             <Input
@@ -93,48 +93,51 @@ export function IncomeInfoPage() {
               placeholder="e.g. Talent Nation"
               value={employerName}
               onChange={(event) => setEmployerName(event.target.value)}
-              className="h-12 rounded-xl border-slate-200 bg-slate-50/70 text-[14px] focus-visible:bg-white"
+              className="h-[50px] rounded-[12px] border-[#D0D5DD] bg-white text-[14px] focus-visible:bg-white"
               required
             />
           </div>
 
-          <div className="space-y-1.5">
-            <Label htmlFor="income-amount" className="text-[14px] text-slate-700">
-              Monthly Salary Amount (₦)
-            </Label>
-            <Input
-              id="income-amount"
-              inputMode="decimal"
-              placeholder="e.g. 500,000"
-              value={monthlySalaryAmount}
-              onChange={(event) => setMonthlySalaryAmount(event.target.value)}
-              className="h-12 rounded-xl border-slate-200 bg-slate-50/70 text-[14px] focus-visible:bg-white"
-            />
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+            <div className="space-y-1.5">
+              <Label htmlFor="income-amount" className="text-[14px] text-[#344054]">
+                Monthly Salary Amount (₦)
+              </Label>
+              <Input
+                id="income-amount"
+                inputMode="decimal"
+                placeholder="e.g. ₦850,000"
+                value={monthlySalaryAmount}
+                onChange={(event) => setMonthlySalaryAmount(event.target.value)}
+                className="h-[50px] rounded-[12px] border-[#D0D5DD] bg-white text-[14px] focus-visible:bg-white"
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <Label htmlFor="income-payday" className="text-[14px] text-[#344054]">
+                Expected Payday Day of Month
+              </Label>
+              <select
+                id="income-payday"
+                value={expectedSalaryDay}
+                onChange={(event) => setExpectedSalaryDay(event.target.value)}
+                className="flex h-[50px] w-full rounded-[12px] border border-[#D0D5DD] bg-white px-3.5 text-[14px] text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#33A7F5]"
+                required
+              >
+                <option value="">Select</option>
+                {DAYS_OF_MONTH.map((day) => (
+                  <option key={day} value={String(day)}>
+                    Day {day} of every month
+                  </option>
+                ))}
+              </select>
+            </div>
           </div>
 
-          <div className="space-y-1.5">
-            <Label htmlFor="income-payday" className="text-[14px] text-slate-700">
-              Expected Payday of Month
-            </Label>
-            <select
-              id="income-payday"
-              value={expectedSalaryDay}
-              onChange={(event) => setExpectedSalaryDay(event.target.value)}
-              className="flex h-12 w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3 text-[14px] text-slate-900 focus-visible:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#33A7F5]"
-              required
-            >
-              <option value="">Select</option>
-              {DAYS_OF_MONTH.map((day) => (
-                <option key={day} value={String(day)}>
-                  Day {day} of every month
-                </option>
-              ))}
-            </select>
-            <p className="text-[11px] text-slate-500">
-              Informational schedule used for pay-cycle reminders; splits run
-              when salary funds arrive.
-            </p>
-          </div>
+          <p className="text-[12px] text-slate-500">
+            Informational schedule used for pay-cycle reminders; splits run when
+            salary funds arrive.
+          </p>
 
           {errorMessage ? (
             <div
@@ -146,13 +149,23 @@ export function IncomeInfoPage() {
           ) : null}
         </div>
 
-        <Button
-          type="submit"
-          disabled={isSubmitting}
-          className="h-12 w-full rounded-xl bg-[#33A7F5] text-[16px] font-semibold text-white shadow-none hover:bg-[#2396e3]"
-        >
-          {isSubmitting ? 'Saving...' : 'Next'}
-        </Button>
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+          <Button
+            asChild
+            variant="outline"
+            className="hidden h-12 rounded-[12px] border-[#D0D5DD] bg-white text-[16px] font-medium text-slate-700 hover:bg-slate-50 md:inline-flex md:h-[56px]"
+          >
+            <Link to="/onboarding/setup/wallet">Skip</Link>
+          </Button>
+
+          <Button
+            type="submit"
+            disabled={isSubmitting}
+            className="h-12 w-full rounded-[12px] bg-[#33A7F5] text-[16px] font-semibold text-white shadow-none hover:bg-[#2396e3] md:h-[56px]"
+          >
+            {isSubmitting ? 'Saving...' : 'Next'}
+          </Button>
+        </div>
       </form>
     </SetupShell>
   );
