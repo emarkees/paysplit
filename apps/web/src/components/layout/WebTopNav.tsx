@@ -20,7 +20,7 @@ import { cn } from '@/lib/utils';
 export type WebNavTab = 'dashboard' | 'history' | 'destinations' | 'splits';
 
 interface WebTopNavProps {
-  activeTab?: WebNavTab;
+  activeTab?: WebNavTab | null;
   hasUnreadNotifications?: boolean;
 }
 

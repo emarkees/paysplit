@@ -20,6 +20,7 @@ import {
 } from '@/api/profile-api';
 import { tokenStorage } from '@/api/token-storage';
 import { DeleteAccountModal } from '@/components/profile/DeleteAccountModal';
+import { DesktopProfileSettingsView } from '@/components/profile/DesktopProfileSettingsView';
 import { ProfileSubpageShell } from '@/components/profile/ProfileSubpageShell';
 import { useAuth } from '@/context/useAuth';
 import { cn } from '@/lib/utils';
@@ -110,7 +111,15 @@ export function ProfilePage() {
   }
 
   return (
-    <ProfileSubpageShell title="Profile" backTo="/dashboard">
+    <>
+      <DesktopProfileSettingsView
+        biometricsEnabled={biometricsEnabled}
+        onToggleBiometrics={() => void handleToggleBiometrics()}
+        onOpenDeleteAccount={() => setDeleteModalOpen(true)}
+      />
+
+      <div className="md:hidden">
+        <ProfileSubpageShell title="Profile" backTo="/dashboard">
       <div className="space-y-5">
         {/* Identity summary card matching Figma top Profile card */}
         <div className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-2xs">
@@ -277,5 +286,7 @@ export function ProfilePage() {
         onAccountClosed={handleAccountClosed}
       />
     </ProfileSubpageShell>
+      </div>
+    </>
   );
 }
