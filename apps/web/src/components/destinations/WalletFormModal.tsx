@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { updateWallet } from '@/api/destinations-api';
 import {
@@ -65,6 +65,24 @@ export function WalletFormModal({
     useState<AccentColorOption['id']>('green');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!open) {
+      return;
+    }
+
+    const syncedTarget = initialWallet?.targetAmountMinor
+      ? String(BigInt(initialWallet.targetAmountMinor) / 100n)
+      : '';
+
+    setName(initialWallet?.name ?? '');
+    setCategory(initialWallet?.category ?? 'Emergency');
+    setTargetAmountNaira(syncedTarget);
+    setNoTargetAmount(
+      Boolean(initialWallet && !initialWallet.targetAmountMinor),
+    );
+    setErrorMessage(null);
+  }, [initialWallet, open]);
 
   if (!open) {
     return null;
@@ -154,107 +172,111 @@ export function WalletFormModal({
       aria-modal="true"
       aria-label={isEdit ? 'Edit Wallet' : 'Create New Wallet'}
     >
-      <div className="relative w-full max-w-[430px] overflow-hidden rounded-t-3xl bg-white pb-8 shadow-xl sm:rounded-3xl">
+      <div className="relative w-full max-w-[430px] overflow-hidden rounded-t-3xl bg-white pb-8 shadow-xl sm:max-w-[678px] sm:rounded-[20px]">
         <WaveModalHeader
           title={isEdit ? 'Edit Wallet' : 'Create New Wallet'}
           onClose={onClose}
         />
 
-        <form onSubmit={handleSubmit} className="space-y-4 px-6" noValidate>
-          <div className="space-y-1.5">
-            <Label htmlFor="modal-wallet-name" className="text-[14px] text-slate-700">
-              Wallet Name *
-            </Label>
-            <Input
-              id="modal-wallet-name"
-              placeholder="e.g Children school fees"
-              value={name}
-              onChange={(event) => setName(event.target.value)}
-              className="h-11 rounded-xl border-slate-200 bg-slate-50/70 text-[14px] focus-visible:bg-white"
-              required
-            />
-          </div>
-
-          <div className="space-y-1.5">
-            <Label
-              htmlFor="modal-wallet-category"
-              className="text-[14px] text-slate-700"
-            >
-              Select Category
-            </Label>
-            <select
-              id="modal-wallet-category"
-              value={category}
-              onChange={(event) =>
-                setCategory(event.target.value as WalletCategory)
-              }
-              className="flex h-11 w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3 text-[14px] text-slate-900 focus-visible:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#33A7F5]"
-            >
-              {WALLET_CATEGORIES.map((option) => (
-                <option key={option} value={option}>
-                  {option}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div className="space-y-2">
-            <Label
-              htmlFor="modal-wallet-target"
-              className="text-[14px] text-slate-700"
-            >
-              Budget Target Amount (₦)
-            </Label>
-            <Input
-              id="modal-wallet-target"
-              inputMode="decimal"
-              disabled={noTargetAmount}
-              placeholder="e.g ₦1,500,000"
-              value={targetAmountNaira}
-              onChange={(event) => setTargetAmountNaira(event.target.value)}
-              className="h-11 rounded-xl border-slate-200 bg-slate-50/70 text-[14px] focus-visible:bg-white"
-            />
-
-            <label className="flex cursor-pointer items-center gap-2 text-[14px] text-slate-600">
-              <input
-                type="checkbox"
-                checked={noTargetAmount}
-                onChange={(event) => setNoTargetAmount(event.target.checked)}
-                className="size-4 rounded border-slate-300 accent-[#33A7F5]"
+        <form onSubmit={handleSubmit} className="space-y-4 px-6 sm:px-7" noValidate>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div className="space-y-1.5">
+              <Label htmlFor="modal-wallet-name" className="text-[14px] text-slate-700">
+                Wallet Name *
+              </Label>
+              <Input
+                id="modal-wallet-name"
+                placeholder="e.g Children school fees"
+                value={name}
+                onChange={(event) => setName(event.target.value)}
+                className="h-11 rounded-xl border-slate-200 bg-slate-50/70 text-[14px] focus-visible:bg-white"
+                required
               />
-              <span>No Targeted Amount</span>
-            </label>
-          </div>
+            </div>
 
-          <div className="space-y-1.5">
-            <Label
-              htmlFor="modal-wallet-accent"
-              className="text-[14px] text-slate-700"
-            >
-              Accent Color
-            </Label>
-            <div className="relative flex items-center">
-              <span
-                aria-hidden="true"
-                className={cn(
-                  'pointer-events-none absolute left-3.5 size-4 rounded-full',
-                  selectedColorObj?.dotClass,
-                )}
-              />
-              <select
-                id="modal-wallet-accent"
-                value={accentColor}
-                onChange={(event) =>
-                  setAccentColor(event.target.value as AccentColorOption['id'])
-                }
-                className="flex h-11 w-full rounded-xl border border-slate-200 bg-slate-50/70 pl-10 pr-3 text-[14px] text-slate-900 focus-visible:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#33A7F5]"
+            <div className="space-y-1.5">
+              <Label
+                htmlFor="modal-wallet-category"
+                className="text-[14px] text-slate-700"
               >
-                {WALLET_ACCENT_COLORS.map((color) => (
-                  <option key={color.id} value={color.id}>
-                    {color.label}
+                Select Category
+              </Label>
+              <select
+                id="modal-wallet-category"
+                value={category}
+                onChange={(event) =>
+                  setCategory(event.target.value as WalletCategory)
+                }
+                className="flex h-11 w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3 text-[14px] text-slate-900 focus-visible:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#33A7F5]"
+              >
+                {WALLET_CATEGORIES.map((option) => (
+                  <option key={option} value={option}>
+                    {option}
                   </option>
                 ))}
               </select>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div className="space-y-2">
+              <Label
+                htmlFor="modal-wallet-target"
+                className="text-[14px] text-slate-700"
+              >
+                Budget Target Amount (₦)
+              </Label>
+              <Input
+                id="modal-wallet-target"
+                inputMode="decimal"
+                disabled={noTargetAmount}
+                placeholder="e.g ₦1,500,000"
+                value={targetAmountNaira}
+                onChange={(event) => setTargetAmountNaira(event.target.value)}
+                className="h-11 rounded-xl border-slate-200 bg-slate-50/70 text-[14px] focus-visible:bg-white"
+              />
+
+              <label className="flex cursor-pointer items-center gap-2 text-[14px] text-slate-600">
+                <input
+                  type="checkbox"
+                  checked={noTargetAmount}
+                  onChange={(event) => setNoTargetAmount(event.target.checked)}
+                  className="size-4 rounded border-slate-300 accent-[#33A7F5]"
+                />
+                <span>No Targeted Amount</span>
+              </label>
+            </div>
+
+            <div className="space-y-1.5">
+              <Label
+                htmlFor="modal-wallet-accent"
+                className="text-[14px] text-slate-700"
+              >
+                Accent Color
+              </Label>
+              <div className="relative flex items-center">
+                <span
+                  aria-hidden="true"
+                  className={cn(
+                    'pointer-events-none absolute left-3.5 size-4 rounded-full',
+                    selectedColorObj?.dotClass,
+                  )}
+                />
+                <select
+                  id="modal-wallet-accent"
+                  value={accentColor}
+                  onChange={(event) =>
+                    setAccentColor(event.target.value as AccentColorOption['id'])
+                  }
+                  className="flex h-11 w-full rounded-xl border border-slate-200 bg-slate-50/70 pl-10 pr-3 text-[14px] text-slate-900 focus-visible:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#33A7F5]"
+                >
+                  {WALLET_ACCENT_COLORS.map((color) => (
+                    <option key={color.id} value={color.id}>
+                      {color.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
             </div>
           </div>
 
