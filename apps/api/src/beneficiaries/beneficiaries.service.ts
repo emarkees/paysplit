@@ -3,6 +3,7 @@ import {
   Inject,
   Injectable,
   NotFoundException,
+  Optional,
 } from '@nestjs/common';
 import { and, desc, eq, isNull, ne } from 'drizzle-orm';
 import { RequestMetadata } from '../auth/auth.service';
@@ -16,6 +17,7 @@ import {
   externalTransfers,
   splitRules,
 } from '../db/schema';
+import { NotificationsService } from '../notifications/notifications.service';
 import {
   PAYMENT_PROVIDER,
   PaymentProvider,
@@ -33,6 +35,7 @@ export class BeneficiariesService {
     private readonly encryptionService: EncryptionService,
     @Inject(PAYMENT_PROVIDER) private readonly paymentProvider: PaymentProvider,
     @Inject(AUDIT_LOGGER) private readonly auditLogger: AuditLoggerPort,
+    @Optional() private readonly notificationsService?: NotificationsService,
   ) {}
 
   async listBanks(countryCode = 'NG') {
@@ -145,6 +148,21 @@ export class BeneficiariesService {
         bankCode: created!.bankCode,
       },
     });
+
+    if (this.notificationsService) {
+      try {
+        await this.notificationsService.dispatch({
+          userId,
+          eventType: 'beneficiary_added',
+          idempotencyKey: `beneficiary-added:${created!.id}`,
+          title: 'Beneficiary Added',
+          body: `You added ${created!.name} (${created!.bankName}) as a payout destination.`,
+          metadata: { beneficiaryId: created!.id },
+        });
+      } catch {
+        // Non-blocking in-app alert; beneficiary creation already succeeded.
+      }
+    }
 
     return {
       id: created!.id,

@@ -22,6 +22,7 @@ import {
   VerifyKycCodeDto,
 } from './dto/kyc.dto';
 import { VerificationRegionRouter } from './verification-region.router';
+import { KycIdType } from './ports/verification-provider.port';
 
 @Injectable()
 export class KycService {
@@ -336,9 +337,14 @@ export class KycService {
     }
 
     const adapter = this.regionRouter.getAdapterByProviderName(record.provider);
+    const decryptedIdNumber = record.encryptedIdentifier
+      ? this.encryptionService.decrypt(record.encryptedIdentifier)
+      : undefined;
     const liveness = await adapter.submitLiveness({
       providerReference: record.providerReference,
       captureToken: dto.captureToken,
+      idType: record.idType as KycIdType,
+      idNumber: decryptedIdNumber,
     });
 
     // Overall KYC becomes approved ONLY when liveness passed AND provider result is approved (PRD FR-04 / §9.5)
