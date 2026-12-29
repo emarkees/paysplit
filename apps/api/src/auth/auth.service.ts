@@ -5,7 +5,9 @@ import {
   ForbiddenException,
   Inject,
   Injectable,
+  Logger,
   NotFoundException,
+  ServiceUnavailableException,
   UnauthorizedException,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
@@ -59,6 +61,8 @@ const REFRESH_TOKEN_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 
 @Injectable()
 export class AuthService {
+  private readonly logger = new Logger(AuthService.name);
+
   constructor(
     private readonly databaseService: DatabaseService,
     private readonly passwordService: PasswordService,
@@ -68,14 +72,48 @@ export class AuthService {
     @Inject(AUDIT_LOGGER) private readonly auditLogger: AuditLoggerPort,
   ) {}
 
+  private async dispatchVerificationEmail(
+    user: { id: string; firstName: string; email: string },
+    otpCode: string,
+    tokenHash: string,
+    prefix: 'welcome-verify' | 'resend-verify',
+  ): Promise<void> {
+    const webUrl = this.configService.getOrThrow<string>('APP_WEB_URL');
+    const verifyUrl = `${webUrl}/verify-email?email=${encodeURIComponent(user.email)}&token=${encodeURIComponent(otpCode)}`;
+    const isResend = prefix === 'resend-verify';
+
+    try {
+      await this.emailProvider.sendEmail({
+        to: user.email,
+        subject: `${otpCode} is your PaySplit verification code`,
+        text: `Hi ${user.firstName},\n\n${isResend ? 'Your new 6-digit PaySplit verification code is' : 'Your 6-digit PaySplit verification code is'}: ${otpCode}\n\nOr click this link to verify immediately: ${verifyUrl}`,
+        html: `<div style="font-family:sans-serif;max-width:480px;margin:0 auto;padding:24px;"><p>Hi ${user.firstName},</p><p>${isResend ? 'Your new 6-digit verification code is:' : 'Use this 6-digit code to verify your PaySplit email address:'}</p><div style="margin:20px 0;padding:16px;border-radius:12px;background:#f1f5f9;text-align:center;font-size:28px;font-weight:700;letter-spacing:8px;color:#0f172a;">${otpCode}</div><p>Or <a href="${verifyUrl}">verify automatically with one click</a>.</p></div>`,
+        idempotencyKey: `${prefix}:${user.id}:${tokenHash.slice(0, 16)}`,
+      });
+    } catch (err) {
+      const reason = err instanceof Error ? err.message : String(err);
+      this.logger.error(
+        `Verification email delivery failed (${prefix}) for user ${user.id}: ${reason}`,
+      );
+      throw new ServiceUnavailableException({
+        code: 'VERIFICATION_EMAIL_FAILED',
+        message:
+          'Unable to send verification code email right now. Please try again or use resend verification.',
+      });
+    }
+  }
+
   async register(dto: RegisterDto, meta: RequestMetadata) {
     const [existing] = await this.databaseService.db
-      .select({ id: users.id })
+      .select({
+        id: users.id,
+        emailVerifiedAt: users.emailVerifiedAt,
+      })
       .from(users)
       .where(eq(users.email, dto.email))
       .limit(1);
 
-    if (existing) {
+    if (existing && existing.emailVerifiedAt !== null) {
       throw new ConflictException({
         code: 'EMAIL_ALREADY_EXISTS',
         message: 'An account with this email address already exists.',
@@ -85,29 +123,79 @@ export class AuthService {
     const passwordHash = await this.passwordService.hash(dto.password);
     const otpCode = generateNumericOtp(6);
     const tokenHash = sha256Hex(`${dto.email}:${otpCode}`);
-    const expiresAt = new Date(Date.now() + EMAIL_VERIFY_TTL_MS);
+    const now = new Date();
+    const expiresAt = new Date(now.getTime() + EMAIL_VERIFY_TTL_MS);
 
     const createdUser = await this.databaseService.db.transaction(
       async (tx) => {
-        const [user] = await tx
-          .insert(users)
-          .values({
-            firstName: dto.firstName,
-            lastName: dto.lastName,
-            email: dto.email,
-            passwordHash,
-            kycStatus: 'not_started',
-          })
-          .returning({
-            id: users.id,
-            firstName: users.firstName,
-            lastName: users.lastName,
-            email: users.email,
-            kycStatus: users.kycStatus,
-          });
+        let user:
+          | {
+              id: string;
+              firstName: string;
+              lastName: string;
+              email: string;
+              kycStatus: typeof users.$inferSelect.kycStatus;
+            }
+          | undefined;
+
+        if (existing) {
+          // Reuse unverified pending signup so failed email delivery never locks out the email.
+          const [updated] = await tx
+            .update(users)
+            .set({
+              firstName: dto.firstName,
+              lastName: dto.lastName,
+              passwordHash,
+              updatedAt: now,
+            })
+            .where(
+              and(eq(users.id, existing.id), isNull(users.emailVerifiedAt)),
+            )
+            .returning({
+              id: users.id,
+              firstName: users.firstName,
+              lastName: users.lastName,
+              email: users.email,
+              kycStatus: users.kycStatus,
+            });
+          user = updated;
+
+          if (user) {
+            await tx
+              .update(emailVerificationTokens)
+              .set({ consumedAt: now })
+              .where(
+                and(
+                  eq(emailVerificationTokens.userId, user.id),
+                  isNull(emailVerificationTokens.consumedAt),
+                ),
+              );
+          }
+        } else {
+          const [inserted] = await tx
+            .insert(users)
+            .values({
+              firstName: dto.firstName,
+              lastName: dto.lastName,
+              email: dto.email,
+              passwordHash,
+              kycStatus: 'not_started',
+            })
+            .returning({
+              id: users.id,
+              firstName: users.firstName,
+              lastName: users.lastName,
+              email: users.email,
+              kycStatus: users.kycStatus,
+            });
+          user = inserted;
+        }
 
         if (!user) {
-          throw new Error('Failed to create user record.');
+          throw new ConflictException({
+            code: 'EMAIL_ALREADY_EXISTS',
+            message: 'An account with this email address already exists.',
+          });
         }
 
         await tx.insert(emailVerificationTokens).values({
@@ -120,21 +208,17 @@ export class AuthService {
       },
     );
 
-    const webUrl = this.configService.getOrThrow<string>('APP_WEB_URL');
-    const verifyUrl = `${webUrl}/verify-email?email=${encodeURIComponent(createdUser.email)}&token=${encodeURIComponent(otpCode)}`;
-
-    await this.emailProvider.sendEmail({
-      to: createdUser.email,
-      subject: `${otpCode} is your PaySplit verification code`,
-      text: `Hi ${createdUser.firstName},\n\nYour 6-digit PaySplit verification code is: ${otpCode}\n\nOr click this link to verify immediately: ${verifyUrl}`,
-      html: `<div style="font-family:sans-serif;max-width:480px;margin:0 auto;padding:24px;"><p>Hi ${createdUser.firstName},</p><p>Use this 6-digit code to verify your PaySplit email address:</p><div style="margin:20px 0;padding:16px;border-radius:12px;background:#f1f5f9;text-align:center;font-size:28px;font-weight:700;letter-spacing:8px;color:#0f172a;">${otpCode}</div><p>Or <a href="${verifyUrl}">verify automatically with one click</a>.</p></div>`,
-      idempotencyKey: `welcome-verify:${createdUser.id}`,
-    });
+    await this.dispatchVerificationEmail(
+      createdUser,
+      otpCode,
+      tokenHash,
+      'welcome-verify',
+    );
 
     await this.auditLogger.record({
       actorType: 'customer',
       actorId: createdUser.id,
-      action: 'USER_REGISTERED',
+      action: existing ? 'USER_REGISTRATION_RETRIED' : 'USER_REGISTERED',
       resourceType: 'user',
       resourceId: createdUser.id,
       requestId: meta.requestId,
@@ -245,16 +329,12 @@ export class AuthService {
         });
       });
 
-      const webUrl = this.configService.getOrThrow<string>('APP_WEB_URL');
-      const verifyUrl = `${webUrl}/verify-email?email=${encodeURIComponent(user.email)}&token=${encodeURIComponent(otpCode)}`;
-
-      await this.emailProvider.sendEmail({
-        to: user.email,
-        subject: `${otpCode} is your PaySplit verification code`,
-        text: `Hi ${user.firstName},\n\nYour new 6-digit PaySplit verification code is: ${otpCode}\n\nOr click this link to verify immediately: ${verifyUrl}`,
-        html: `<div style="font-family:sans-serif;max-width:480px;margin:0 auto;padding:24px;"><p>Hi ${user.firstName},</p><p>Your new 6-digit verification code is:</p><div style="margin:20px 0;padding:16px;border-radius:12px;background:#f1f5f9;text-align:center;font-size:28px;font-weight:700;letter-spacing:8px;color:#0f172a;">${otpCode}</div><p>Or <a href="${verifyUrl}">verify automatically with one click</a>.</p></div>`,
-        idempotencyKey: `resend-verify:${user.id}:${tokenHash.slice(0, 16)}`,
-      });
+      await this.dispatchVerificationEmail(
+        user,
+        otpCode,
+        tokenHash,
+        'resend-verify',
+      );
 
       await this.auditLogger.record({
         actorType: 'customer',

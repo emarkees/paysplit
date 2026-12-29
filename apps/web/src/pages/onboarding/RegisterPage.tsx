@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { CheckCircle2 } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
+import { ApiClientError } from '@/api/api-error';
 import { registerCustomer } from '@/api/auth-api';
 import { OnboardingShell } from '@/components/onboarding/OnboardingShell';
 import { PasswordInput } from '@/components/onboarding/PasswordInput';
@@ -37,12 +38,16 @@ export function RegisterPage() {
   const [confirmPassword, setConfirmPassword] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [recoveryAction, setRecoveryAction] = useState<
+    'verify' | 'login' | null
+  >(null);
 
   const passwordChecks = getPasswordChecks(password);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setErrorMessage(null);
+    setRecoveryAction(null);
 
     if (!firstName.trim() || !lastName.trim() || !email.trim()) {
       setErrorMessage('Please fill in your name and email address.');
@@ -78,6 +83,13 @@ export function RegisterPage() {
         },
       });
     } catch (err) {
+      if (err instanceof ApiClientError) {
+        if (err.code === 'VERIFICATION_EMAIL_FAILED') {
+          setRecoveryAction('verify');
+        } else if (err.code === 'EMAIL_ALREADY_EXISTS') {
+          setRecoveryAction('login');
+        }
+      }
       setErrorMessage(
         err instanceof Error
           ? err.message
@@ -224,7 +236,43 @@ export function RegisterPage() {
               role="alert"
               className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-[14px] text-red-700"
             >
-              {errorMessage}
+              <p>{errorMessage}</p>
+              {recoveryAction === 'verify' && email.trim() ? (
+                <Link
+                  to="/check-email"
+                  state={{
+                    email: email.trim(),
+                    firstName: firstName.trim(),
+                    purpose: 'verify-email',
+                  }}
+                  className="mt-1.5 inline-block font-semibold text-[#33A7F5] underline"
+                >
+                  Open email verification &amp; resend code
+                </Link>
+              ) : null}
+              {recoveryAction === 'login' ? (
+                <div className="mt-1.5 flex flex-wrap gap-3 text-[13px]">
+                  <Link
+                    to="/login"
+                    className="font-semibold text-[#33A7F5] underline"
+                  >
+                    Log in instead
+                  </Link>
+                  {email.trim() ? (
+                    <Link
+                      to="/check-email"
+                      state={{
+                        email: email.trim(),
+                        firstName: firstName.trim(),
+                        purpose: 'verify-email',
+                      }}
+                      className="font-semibold text-[#33A7F5] underline"
+                    >
+                      Verify / resend OTP
+                    </Link>
+                  ) : null}
+                </div>
+              ) : null}
             </div>
           ) : null}
 

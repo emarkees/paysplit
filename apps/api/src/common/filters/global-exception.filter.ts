@@ -73,7 +73,9 @@ export class GlobalExceptionFilter implements ExceptionFilter {
         error: {
           code: parsed.code,
           message:
-            status >= 500 && isProduction
+            status >= 500 &&
+            isProduction &&
+            parsed.code !== 'VERIFICATION_EMAIL_FAILED'
               ? 'An unexpected internal error occurred.'
               : parsed.message,
           ...(parsed.details !== undefined ? { details: parsed.details } : {}),
